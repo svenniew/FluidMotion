@@ -130,14 +130,72 @@ body{margin:0;font:var(--fs-text)/1.45 system-ui,"Segoe UI",sans-serif;backgroun
 #rGrip::after{left:2px}
 #palParts{flex:1;overflow-y:auto;margin-top:10px;padding-top:6px;padding-right:4px;border-top:1px solid var(--border);
   display:flex;flex-direction:column;gap:10px}
+/* Steckt kein Dock mehr in der linken Leiste, schrumpft sie auf das Simulationsfenster */
+body.palleer #palParts{display:none}
+body.palleer #palette{width:auto}
 /* Jeder Baukasten ist eine eigene Karte in der Farbe seines Plans — blau für die
    Pneumatik, bernstein für den Stromlaufplan. Die Farbe hängt am Inhalt, nicht daran,
    wo der Kasten gerade steht oder welcher Plan aktiv ist.
    Die Kachelspalten richten sich nach der Breite: bei breiter Leiste werden es drei oder mehr. */
-.pbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;align-content:start;
+/* Der Rahmen gehoert jetzt dem Dock, das Kachelgitter sitzt darin und rollt fuer sich. */
+.dock{display:flex;flex-direction:column;min-width:0;
   border:1px solid color-mix(in srgb,var(--palakz) 32%,var(--border));border-radius:11px;
-  padding:8px 8px 10px;background:color-mix(in srgb,var(--palakz) 8%,var(--panel));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 3px rgba(0,0,0,.10)}
+  background:color-mix(in srgb,var(--palakz) 8%,var(--panel));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 3px rgba(0,0,0,.10);overflow:hidden}
+.pbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;align-content:start;
+  padding:8px 8px 10px;min-height:0}
+/* In der linken Leiste waechst das Dock mit seinem Inhalt, die Leiste rollt.
+   Ueberall sonst hat es eine feste Hoehe und rollt selbst. */
+#palParts>.dock{flex:0 0 auto}
+#palParts>.dock>.pbox{overflow:visible}
+.dock.d-rechts,.dock.d-frei,.dock.d-plan{min-height:0}
+.dock.d-rechts>.pbox,.dock.d-frei>.pbox,.dock.d-plan>.pbox{flex:1 1 0;overflow-y:auto}
+.dockhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;
+  padding:5px 8px;font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.09em;font-weight:600;
+  color:color-mix(in srgb,var(--palakz) 80%,var(--muted));user-select:none;cursor:grab;
+  border-bottom:1px solid color-mix(in srgb,var(--palakz) 22%,var(--border));
+  background:color-mix(in srgb,var(--palakz) 10%,transparent)}
+.dockhead:active{cursor:grabbing}
+.dockbtn{display:flex;align-items:center;gap:4px}
+.dockbtn button{padding:1px 5px;line-height:1;border-radius:5px;height:20px;display:flex;align-items:center}
+/* Feste Kopfhoehe: sonst macht das Kreuz den einen Kasten einen Punkt hoeher als den anderen */
+.dockhead{min-height:29px;box-sizing:border-box}
+/* Frei schwebend und am Planrand: das Dock traegt seine Groesse selbst */
+.dock.d-frei{position:absolute;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.38);pointer-events:auto}
+.dock.d-plan{position:absolute;top:6px;bottom:6px;z-index:6;box-shadow:0 6px 22px rgba(0,0,0,.30)}
+.dockgriff{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 48%,var(--muted) 48%,var(--muted) 60%,transparent 60%,
+    transparent 72%,var(--muted) 72%,var(--muted) 84%,transparent 84%);opacity:.6}
+.dockgriff:hover{opacity:1}
+.dockkante{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:2}
+.dockkante:hover{background:color-mix(in srgb,var(--palakz) 34%,transparent)}
+/* Die freien Docks liegen in einer eigenen Ebene ueber allem */
+#dockFrei{position:fixed;inset:0;pointer-events:none;z-index:8}
+#dockMenu{position:fixed;z-index:30;background:var(--panel);border:1px solid var(--border);
+  border-radius:9px;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.36);display:flex;flex-direction:column;
+  gap:2px;min-width:200px}
+#dockMenu button{text-align:left;padding:5px 9px;font-size:var(--fs-neben);border:none;background:none;
+  color:var(--text);border-radius:6px;cursor:pointer}
+#dockMenu button:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+#dockZonen{position:fixed;inset:0;pointer-events:none;z-index:20;display:none}
+#dockZonen.an{display:block}
+.dzone{position:fixed;border:2px dashed color-mix(in srgb,var(--accent) 70%,transparent);
+  border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent);
+  display:flex;align-items:center;justify-content:center;font-size:var(--fs-mini);
+  color:var(--text);text-align:center;padding:4px}
+.dzone.hot{border-style:solid;border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 26%,transparent)}
+/* Die rechte Leiste kann zwei Docks uebereinander tragen */
+#rTeile{display:flex;flex-direction:column;gap:0;min-height:0}
+#rTeile .rslot{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+/* Ein Dock im Fach fuellt es aus — sonst faellt es auf seine Kopfleiste zusammen */
+#rTeile .rslot>.dock{flex:1 1 0;min-height:120px}
+#rTeile .rslot:empty{display:none}
+#rSplit{flex:0 0 8px;cursor:ns-resize;position:relative}
+#rSplit::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:3px;margin:-1.5px 0 0 -17px;
+  border-radius:2px;background:var(--muted);opacity:.5}
+#rSplit:hover::after{opacity:.95}
+body:not(.rzwei) #rSplit{display:none}
 #palP{--palakz:var(--accent);--palpap:#ffffff}
 #palE{--palakz:#b45309;--palpap:#fffcf5}
 #palW{--palakz:#1f6b4f;--palpap:#f7fbf9}
@@ -145,14 +203,14 @@ body{margin:0;font:var(--fs-text)/1.45 system-ui,"Segoe UI",sans-serif;backgroun
   :root:not([data-theme="light"]) #palW{--palakz:#48a184}}
 :root[data-theme="dark"] #palE{--palakz:#e8a33a}
 :root[data-theme="dark"] #palW{--palakz:#48a184}
-.pbox .grp,.pbox .palhead{grid-column:1/-1;color:color-mix(in srgb,var(--palakz) 80%,var(--muted))}
+.pbox .grp{grid-column:1/-1;color:color-mix(in srgb,var(--palakz) 80%,var(--muted))}
 .pbox .pal svg{background:var(--palpap)}
 .pbox .pal:hover{border-color:var(--palakz);background:color-mix(in srgb,var(--palakz) 12%,var(--panel))}
 .pbox .pal.on{outline-color:var(--palakz)}
 /* Ohne Elektropneumatik gibt es nur einen Kasten — dann braucht er keine Überschrift */
-body:not(.ep) #palP>.palhead{display:none}
+body:not(.ep) #palP>.dockhead>span:first-child{opacity:.75}
 .pbox .grp{margin:11px 0 -2px}
-.pbox .grp:first-child,.pbox .palhead+.grp{margin-top:2px}
+.pbox .grp:first-child{margin-top:2px}
 /* Die Bauteilliste trägt die Farbe des Plans, in dem gerade gearbeitet wird: blau für den
    pneumatischen Plan, bernstein für den Stromlaufplan. Auch die Kachelflächen bekommen den
    Papierton der jeweiligen Seite — so sieht man schon in der Leiste, worauf man setzt. */
@@ -202,21 +260,15 @@ body.dev #palParts .pal,body.dev #palParts .grp{cursor:grab}
 /* Links steht immer genau EIN Baukasten: der des aktiven Plans, sofern er nicht
    nach rechts gewandert ist — sonst der pneumatische. Welcher das ist, entscheidet
    `renderRBar` und schreibt es als Klasse an den Kasten. */
-#palParts>.pbox{display:none}
-#palParts.links-p>#palP,#palParts.links-e>#palE,#palParts.links-w>#palW{display:grid}
-/* Rechts liegen unter Umständen beide angedockten Kästen — gezeigt wird einer */
-#rTeile>.pbox{display:none}
-#rTeile.rechts-e>#palE,#rTeile.rechts-w>#palW{display:grid}
-.palhead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px;
-  margin:0 0 2px;font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.09em;font-weight:600}
-/* Der Andock-Knopf darf die Zeile nicht höher machen als die des anderen Kastens */
-.palhead button{padding:1px 5px;line-height:1;border-radius:5px}
-.palheadbtn{display:flex;align-items:center;gap:4px}
+/* In der linken Leiste steht immer nur EIN Dock vorne: das des aktiven Plans */
+#palParts>.dock{display:none}
+#palParts.links-p>#palP,#palParts.links-e>#palE,#palParts.links-w>#palW{display:flex}
+
 /* Das × schließt die angedockte Leiste — links in der Leiste gibt es nichts zu schließen */
 .pxclose{border:none;background:none;color:var(--muted);font-size:16px;padding:0 3px}
 .pxclose:hover{color:#e5534b}
-body:not(.rdock) #btnPalEClose{display:none}
-.palhead .ic{width:13px;height:13px;vertical-align:-2px}
+.dock.d-links [data-dockhome]{display:none}
+.dockhead .ic{width:13px;height:13px;vertical-align:-2px}
 /* Die rechte Leiste liegt ÜBER der Zeichenfläche — als Spalte würde sie das Blatt
    schmaler machen und die Zeichnung dadurch verschieben und zoomen. Alle Inhalte
    (Bauteilkasten, Bibliothek, Aufgaben, Bedienung) teilen sich diesen einen Rahmen. */
@@ -228,7 +280,9 @@ body:not(.rdock) #btnPalEClose{display:none}
 #rbody{flex:1;min-height:0;display:flex}
 #rbody>*{display:none;flex:1;min-height:0;overflow-y:auto;padding:12px 10px 20px}
 #rbody>.an{display:block}
-#rbody>#rTeile.an{display:block}
+/* Die Teilebox traegt zwei Faecher untereinander — sie muss selbst ein Flex-Kasten
+   bleiben, sonst greift die Hoehenteilung nicht. */
+#rbody>#rTeile.an{display:flex;flex-direction:column}
 #lib hr{border:none;border-top:1px solid var(--border);margin:12px 0 4px}
 .libhead{display:flex;align-items:center;gap:5px;margin:12px 0 4px;padding:3px 2px}
 .libhead span{flex:1;font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
@@ -684,8 +738,9 @@ g.comp{cursor:move}
     <button id="btnRedo" title="Wiederholen (Strg+Y)">Wiederholen</button>
   </div>
   <div id="palParts">
-  <div id="palP" class="pbox">
-  <div class="palhead"><span>Pneumatik</span></div>
+  <div id="palP" class="dock">
+  <div class="dockhead" data-dockdrag="palP"><span>Pneumatik</span><span class="dockbtn"><button data-dockmenu="palP" title="Wohin mit dem Baukasten?"></button></span></div>
+  <div class="pbox">
   <div class="grp">Leitungen</div>
   <button class="pal" data-type="leitung" title="Leitung zeichnen — Klick auf eine bestehende Leitung beginnt dort mit einem Knoten">Leitung / Abzweig</button>
   <div class="grp">Versorgung</div>
@@ -712,9 +767,10 @@ g.comp{cursor:move}
   <button class="pal" data-type="zeitventil" title="Zeitverzögerungsventil — anzugs- oder abfallverzögert (im Fenster umschaltbar)">Zeitverzögerungsventil</button>
   <div class="grp">Beschriftung</div>
   <button class="pal" data-type="text">Textfeld</button>
-  </div>
-  <div id="palE" class="pbox">
-  <div class="palhead"><span>Elektropneumatik</span><span class="palheadbtn"><button id="btnDockR" data-dock="e" title="Bauteilkasten an den rechten Rand andocken"></button><button id="btnPalEClose" data-palclose="e" class="pxclose" title="Leiste schließen — der Baukasten geht zurück in die linke Leiste">×</button></span></div>
+  </div></div>
+  <div id="palE" class="dock">
+  <div class="dockhead" data-dockdrag="palE"><span>Elektropneumatik</span><span class="dockbtn"><button id="btnDockR" data-dockmenu="palE" title="Wohin mit dem Baukasten?"></button><button id="btnPalEClose" data-dockhome="palE" class="pxclose" title="Zurück in die linke Leiste">×</button></span></div>
+  <div class="pbox">
   <div class="grp">Leitungen</div>
   <button class="pal" data-type="leitung" title="Leitung zeichnen — Klick auf eine bestehende Leitung beginnt dort mit einem Knoten">Leitung / Abzweig</button>
   <div class="grp">Energieversorgung</div>
@@ -741,9 +797,10 @@ g.comp{cursor:move}
   <button class="pal" data-type="elampe" title="Meldeleuchte — leuchtet, solange Strom fließt">Meldeleuchte</button>
   <div class="grp">Beschriftung</div>
   <button class="pal" data-type="text">Textfeld</button>
-  </div>
-  <div id="palW" class="pbox">
-  <div class="palhead"><span>Funktionsdiagramm</span><span class="palheadbtn"><button id="btnDockW" data-dock="w" title="Baukasten an den rechten Rand andocken"></button><button id="btnPalWClose" data-palclose="w" class="pxclose" title="Leiste schließen — der Baukasten geht zurück in die linke Leiste">×</button></span></div>
+  </div></div>
+  <div id="palW" class="dock">
+  <div class="dockhead" data-dockdrag="palW"><span>Funktionsdiagramm</span><span class="dockbtn"><button id="btnDockW" data-dockmenu="palW" title="Wohin mit dem Baukasten?"></button><button id="btnPalWClose" data-dockhome="palW" class="pxclose" title="Zurück in die linke Leiste">×</button></span></div>
+  <div class="pbox">
   <div class="grp">Eingabeelemente, muskelkraftbetätigt</div>
   <button class="pal" data-wsym="start" title="Eingabeelement über dem Raster — setzt das Symbol am Start des Diagramms">EIN / START</button>
   <button class="pal" data-wsym="stop" title="Eingabeelement über dem Raster — setzt das Symbol am Start des Diagramms">AUS / STOP</button>
@@ -752,7 +809,7 @@ g.comp{cursor:move}
   <button class="pal" data-wsym="auto" title="Eingabeelement über dem Raster — setzt das Symbol am Start des Diagramms">Automatik-EIN</button>
   <button class="pal" data-wsym="gefahr" title="Eingabeelement über dem Raster — setzt das Symbol am Start des Diagramms">Gefahrenabschaltung</button>
   <button class="pal" data-wsym="zweihand" title="Eingabeelement über dem Raster — setzt das Symbol am Start des Diagramms">Zweihandrückführung</button>
-  </div>
+  </div></div>
   </div>
   <div id="symList"></div>
   <div class="bgrip" id="palGrip" title="Breite ziehen — rastet auf der Vorgabebreite ein"></div>
@@ -768,8 +825,8 @@ g.comp{cursor:move}
       <button data-w="start" title="Startknopf über dem Diagramm — von ihm zieht die Signallinie zum ersten Schritt">Start</button>
       <button data-w="istweg" title="Die blaue Linie aus der Simulation entfernen">Ist löschen</button>
       <button data-w="leer" title="Alle gezeichneten Linien auf null zurücksetzen">Zurücksetzen</button>
-    </div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib"></div><div id="aufgBox"></div>  <div id="helpBox"><header><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 31.08.2026 &middot; 19:40</span><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+    </div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
+      <div id="rbody"><div id="rTeile"><div class="rslot" data-rslot="0"></div><div class="rsplit" id="rSplit" title="Höhe der beiden Baukästen teilen"></div><div class="rslot" data-rslot="1"></div></div><div id="lib"></div><div id="aufgBox"></div>  <div id="helpBox"><header><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 01.09.2026 &middot; 11:20</span><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -993,15 +1050,15 @@ const palKey=b=>b.classList.contains('grp')?('#'+b.textContent.trim())
   :(b.classList.contains('pal')?(b.dataset.wsym?('w:'+b.dataset.wsym):advKey(b.dataset.type,b.dataset.var)):'~');
 function palOrder(){
   const o={};
-  for(const box of[el('palP'),el('palE'),el('palW')])
-    if(box)o[box.id]=[...box.children].map(palKey).filter(k=>k!=='~');
+  for(const box of DOCKID.map(palBox))
+    if(box)o[box.parentElement.id]=[...box.children].map(palKey).filter(k=>k!=='~');
   return o;
 }
 function palApplyOrd(){
   if(!palOrd)return;
-  for(const box of[el('palP'),el('palE'),el('palW')]){
+  for(const box of DOCKID.map(palBox)){
     if(!box)continue;
-    const want=palOrd[box.id];
+    const want=palOrd[box.parentElement.id];
     if(!Array.isArray(want))continue;
     const map=new Map();
     for(const k of box.children)map.set(palKey(k),k);
@@ -1260,34 +1317,57 @@ function cfgFor(type,varr){
    Bauteilkasten, Bibliothek, Aufgaben und Bedienung teilen sich einen Rahmen. Sichtbar ist
    immer nur eines: öffnet man eine Leiste, tritt der angedockte Bauteilkasten zurück und
    kommt wieder, sobald sie geschlossen wird. */
-let libW=360,palW=334,rDock=false,rDockW=false,rPanel=null,barDrag=null,rLetzt=null;
+let libW=360,palW=334,rPanel=null,barDrag=null;
+/* ---------- Docks ----------
+   Jeder Baukasten ist ein Dock und kennt vier Zuhause:
+     {wo:'links'}                                  in der linken Leiste, hintereinander
+     {wo:'rechts',i:0|1}                           in der rechten Leiste, oben oder unten
+     {wo:'frei',x,y,w,h}                           frei schwebend, beliebige Groesse
+     {wo:'plan',plan:'p'|'e'|'w',seite:'l'|'r',w}  am Rand eines Plans, volle Planhoehe
+   Wo welches steckt, gilt fuer den ganzen Browser — nicht je Blatt. */
+const DOCKID=['palP','palE','palW'];
+const DOCKPLAN={palP:'p',palE:'e',palW:'w'};
+const DOCKNAME={palP:'Pneumatik',palE:'Elektropneumatik',palW:'Funktionsdiagramm'};
+const PANEID={p:'paneL',e:'paneE',w:'paneW'};
+const palBox=id=>{const d=el(id);return d?d.querySelector('.pbox'):null;};
+let docks={},rTeil=0.5,dockDrag=null,dockZ=[],dockGr=null;
 /* Welcher der drei Pläne ist gerade der aktive? Danach richtet sich, welcher Baukasten
    vorne steht. 'p' pneumatischer Plan, 'e' Stromlaufplan, 'w' Funktionsdiagramm. */
 let planFokus='p';
-/* Wo die beiden Baukästen stehen, gilt für den ganzen Browser — nicht je Plan */
-try{rDock=localStorage.getItem('pneu-rdock')==='1';}catch(e){}
-try{rDockW=localStorage.getItem('pneu-rdockw')==='1';}catch(e){}
+function dockVorgabe(){return{palP:{wo:'links'},palE:{wo:'links'},palW:{wo:'links'}};}
+docks=dockVorgabe();
+try{
+  const g=JSON.parse(localStorage.getItem('pneu-docks')||'null');
+  if(g&&g.d){docks=g.d;if(g.t)rTeil=g.t;}
+  else{
+    /* Umzug aus der alten Fassung mit zwei Andock-Schaltern */
+    if(localStorage.getItem('pneu-rdock')==='1')docks.palE={wo:'rechts',i:0};
+    if(localStorage.getItem('pneu-rdockw')==='1')docks.palW={wo:'rechts',i:1};
+  }
+}catch(e){docks=dockVorgabe();}
+for(const id of DOCKID)if(!docks[id]||!docks[id].wo)docks[id]={wo:'links'};
 function saveDock(){try{
-  localStorage.setItem('pneu-rdock',rDock?'1':'0');
-  localStorage.setItem('pneu-rdockw',rDockW?'1':'0');
+  localStorage.setItem('pneu-docks',JSON.stringify({d:docks,t:rTeil}));
 }catch(e){}}
-/* Welcher angedockte Baukasten steht rechts? Der des aktiven Plans — und wenn dessen
-   Kasten geschlossen ist (also links liegt), bleibt der andere stehen. */
-function rTeileWahl(){
-  const c=[];
-  if(rDock&&epOn())c.push('e');
-  if(rDockW&&wsdOn())c.push('w');
-  if(!c.length)return null;
-  if(c.indexOf(planFokus)>=0){rLetzt=planFokus;return planFokus;}
-  return(rLetzt&&c.indexOf(rLetzt)>=0)?rLetzt:c[0];
+/* Ist der Plan offen, zu dem dieses Dock gehoert? Der pneumatische ist immer da. */
+const planOffen=p=>p==='e'?epOn():(p==='w'?wsdOn():true);
+const dockOffen=id=>planOffen(DOCKPLAN[id]);
+/* Wo steckt es wirklich? Ein Dock am Rand eines geschlossenen Plans weicht in die
+   linke Leiste aus — sein gemerktes Zuhause bleibt davon unberuehrt. */
+function dockOrt(id){
+  const d=docks[id];
+  if(d.wo==='plan'&&!planOffen(d.plan))return{wo:'links'};
+  return d;
 }
-/* Links steht der Kasten des aktiven Plans, sofern er nicht nach rechts gewandert ist */
+const dockIn=wo=>DOCKID.filter(id=>dockOffen(id)&&dockOrt(id).wo===wo);
+/* Links steht das Dock des aktiven Plans, sofern es dort einsortiert ist */
 function palLinksWahl(){
-  if(planFokus==='e'&&epOn()&&!rDock)return'e';
-  if(planFokus==='w'&&wsdOn()&&!rDockW)return'w';
-  return'p';
+  const da=dockIn('links');
+  const eigen=DOCKID.find(id=>DOCKPLAN[id]===planFokus);
+  if(eigen&&da.indexOf(eigen)>=0)return planFokus;
+  return da.length?DOCKPLAN[da[0]]:'p';
 }
-const rAktiv=()=>rPanel||(rTeileWahl()?'teile':null);
+const rAktiv=()=>rPanel||(dockIn('rechts').length?'teile':null);
 function rShow(k){rPanel=k;renderRBar();}
 function rHide(k){if(!k||rPanel===k)rPanel=null;renderRBar();}
 function rToggle(k){rPanel=(rPanel===k)?null:k;renderRBar();}
@@ -1295,24 +1375,12 @@ function renderRBar(){
   const a=rAktiv();
   el('rbar').classList.toggle('open',!!a);
   document.body.classList.toggle('rbaroffen',!!a);
-  document.body.classList.toggle('rdock',rDock);
+
   for(const p of[['teile','rTeile'],['lib','lib'],['aufg','aufgBox'],['hilfe','helpBox']]){
     const e=el(p[1]);
     if(e)e.classList.toggle('an',p[0]===a);
   }
-  /* Die Baukästen wandern zwischen linker und rechter Leiste */
-  for(const[bid,dock]of[['palE',rDock],['palW',rDockW]]){
-    const bx=el(bid),ziel=dock?el('rTeile'):el('palParts');
-    if(bx&&ziel&&bx.parentElement!==ziel)ziel.appendChild(bx);
-  }
-  for(const[bid,dock]of[['btnDockR',rDock],['btnDockW',rDockW]]){
-    const db=el(bid);
-    if(!db)continue;
-    db.innerHTML=dock?ICO.dockL:ICO.dockR;
-    db.title=dock?'Baukasten zurück in die linke Leiste':'Baukasten an den rechten Rand andocken';
-  }
-  const rw=rTeileWahl(),rt=el('rTeile');
-  if(rt){rt.classList.remove('rechts-e','rechts-w');if(rw)rt.classList.add('rechts-'+rw);}
+  dockPlatz();
   palLinksSetz();
   aufgOpen=(a==='aufg');
   applyBars();
@@ -7292,6 +7360,65 @@ function applySplit(){
 const BEIDE=new Set(['leitung','text']);
 /* Gehört ein Werkzeug auf diese Seite? */
 const werkzeugHier=(typ,pane)=>!epOn()||!typ||BEIDE.has(typ)||ELPARTS.has(typ)===(pane===1);
+/* Jedes Dock in sein Zuhause haengen und dort passend gross machen. */
+function dockPlatz(){
+  const frei=el('dockFrei');
+  let zwei=0;
+  for(const id of DOCKID){
+    const bx=el(id);
+    if(!bx)continue;
+    const d=dockOrt(id);
+    bx.classList.remove('d-links','d-rechts','d-frei','d-plan');
+    bx.classList.add('d-'+d.wo);
+    bx.style.cssText='';
+    bx.querySelectorAll(':scope>.dockgriff,:scope>.dockkante').forEach(e2=>e2.remove());
+    /* Ein Dock eines geschlossenen Plans wird versteckt — es soll aber nicht in einem
+       zugeklappten Bereich haengen bleiben, sonst findet es niemand wieder. */
+    if(!dockOffen(id)){
+      bx.style.display='none';
+      const zu=el('palParts');
+      if(zu&&bx.parentElement!==zu)zu.appendChild(bx);
+      continue;
+    }
+    let host=null;
+    if(d.wo==='rechts'){
+      const rt=el('rTeile');
+      host=rt?rt.querySelector('.rslot[data-rslot="'+(d.i?1:0)+'"]'):null;
+      zwei++;
+    }else if(d.wo==='frei'){
+      host=frei;
+      const b=dockFreiMasse(d);
+      bx.style.left=b.x+'px';bx.style.top=b.y+'px';
+      bx.style.width=b.w+'px';bx.style.height=b.h+'px';
+      bx.insertAdjacentHTML('beforeend','<div class="dockgriff" data-dockgr="'+id+'" title="Größe ziehen"></div>');
+    }else if(d.wo==='plan'){
+      host=el(PANEID[d.plan]);
+      const w=Math.max(150,Math.min(560,d.w||240));
+      bx.style.width=w+'px';
+      bx.style[d.seite==='l'?'left':'right']='6px';
+      bx.insertAdjacentHTML('beforeend','<div class="dockkante" data-dockkante="'+id+'" style="'+
+        (d.seite==='l'?'right:-4px':'left:-4px')+'" title="Breite ziehen"></div>');
+    }else host=el('palParts');
+    if(host&&bx.parentElement!==host)host.appendChild(bx);
+  }
+  /* Zwei Docks in der rechten Leiste teilen sich die Hoehe */
+  const rt=el('rTeile');
+  const s0=rt&&rt.querySelector('.rslot[data-rslot="0"]'),s1=rt&&rt.querySelector('.rslot[data-rslot="1"]');
+  const voll0=!!(s0&&s0.children.length),voll1=!!(s1&&s1.children.length);
+  document.body.classList.toggle('rzwei',voll0&&voll1);
+  if(s0)s0.style.flex=(voll0&&voll1)?('0 0 '+(rTeil*100).toFixed(1)+'%'):'1 1 0';
+  if(s1)s1.style.flex='1 1 0';
+  /* Steckt gar kein Dock in der linken Leiste, schrumpft sie auf die Simulation */
+  document.body.classList.toggle('palleer',dockIn('links').length===0);
+}
+/* Ein frei schwebendes Dock bleibt im Fenster und behaelt eine brauchbare Groesse */
+function dockFreiMasse(d){
+  const W=window.innerWidth||1200,H=window.innerHeight||800;
+  const w=Math.max(190,Math.min(d.w||300,W-40));
+  const h=Math.max(140,Math.min(d.h||420,H-40));
+  return{w,h,x:Math.max(0,Math.min(d.x!=null?d.x:120,W-w)),
+         y:Math.max(0,Math.min(d.y!=null?d.y:80,H-h))};
+}
 /* Welcher Baukasten links vorne steht, und welche Diagramm-Kachel als gewählt gilt */
 function palLinksSetz(){
   const pl=el('palParts');
@@ -8200,7 +8327,7 @@ function applyMode(){
     b.style.display=(frei?(!frei.has(ky)||ADVPARTS.has(ky)):(simpleMode&&ADVPARTS.has(ky)))?'none':'';
   });
   /* Überschriften ohne sichtbare Kachel verschwinden mit — je Palettensatz getrennt */
-  for(const box of[el('palP'),el('palE'),el('palW')]){
+  for(const box of DOCKID.map(palBox)){
     if(!box)continue;
     let grp=null,sicht=false;
     for(const k of box.children){
@@ -9719,6 +9846,10 @@ function refreshPal(){
   });
 }
 refreshPal();
+for(const id of DOCKID){
+  const b=document.querySelector('[data-dockmenu="'+id+'"]');
+  if(b)b.innerHTML=ICO.dockR;
+}
 el('icSim').innerHTML=ICO.sim;
 el('frmRot').innerHTML=ICO.rotate;
 el('frmWsd').innerHTML=ICO.diag;
@@ -9799,13 +9930,159 @@ function applySpeed(){
 }
 el('selSpeed').addEventListener('change',applySpeed);
 el('selSpeed').addEventListener('input',applySpeed);
-for(const wo of['palette','rbar'])el(wo).addEventListener('click',e=>{
+/* ---------- Docks bedienen ----------
+   Die Kopfleiste zieht das Dock, das Kreuz schickt es zurueck in die linke Leiste,
+   der Knopf daneben oeffnet die Liste der vier Zuhause. */
+function dockSetz(id,d){docks[id]=d;saveDock();renderRBar();applyView();}
+function dockZonenBau(){
+  const z=[],W=window.innerWidth,H=window.innerHeight;
+  const rb=el('rbar'),offen=rb&&rb.classList.contains('open')&&dockIn('rechts').length>0;
+  if(offen){
+    const r=rb.getBoundingClientRect();
+    z.push({k:'rechts:0',x:r.left,y:r.top,w:r.width,h:r.height/2,t:'Rechte Leiste — oben'});
+    z.push({k:'rechts:1',x:r.left,y:r.top+r.height/2,w:r.width,h:r.height/2,t:'Rechte Leiste — unten'});
+  }else{
+    z.push({k:'rechts:0',x:W-90,y:0,w:90,h:H,t:'Rechte Leiste'});
+  }
+  const pal=el('palette').getBoundingClientRect();
+  z.push({k:'links',x:pal.left,y:pal.top,w:pal.width,h:pal.height,t:'Linke Leiste'});
+  for(const p of['p','e','w']){
+    if(!planOffen(p))continue;
+    const pe=el(PANEID[p]);
+    if(!pe||!pe.offsetParent)continue;
+    const r=pe.getBoundingClientRect();
+    if(r.width<160||r.height<80)continue;
+    const bw=Math.min(150,r.width*0.3);
+    const nm=p==='p'?'am pneumatischen Plan':(p==='e'?'am Stromlaufplan':'am Diagramm');
+    z.push({k:'plan:'+p+':l',x:r.left,y:r.top,w:bw,h:r.height,t:'Links '+nm});
+    z.push({k:'plan:'+p+':r',x:Math.max(r.left,r.right-bw-(offen?0:90)),y:r.top,w:bw,h:r.height,t:'Rechts '+nm});
+  }
+  return z;
+}
+function dockZoneUnter(x,y){
+  for(const z of dockZ)if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return z;
+  return null;
+}
+function dockZonenZeig(hot){
+  const box=el('dockZonen');
+  if(!box)return;
+  box.classList.add('an');
+  box.innerHTML=dockZ.map(z=>`<div class="dzone${hot&&hot.k===z.k?' hot':''}" `+
+    `style="left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px"><span>${z.t}</span></div>`).join('');
+}
+function dockZonenWeg(){const b=el('dockZonen');if(b){b.classList.remove('an');b.innerHTML='';}}
+document.addEventListener('pointerdown',e=>{
   if(!e.target.closest)return;
-  const zu=e.target.closest('[data-palclose]');
-  if(zu){if(zu.dataset.palclose==='e')rDock=false;else rDockW=false;saveDock();renderRBar();return;}
-  const dk=e.target.closest('[data-dock]');
-  if(dk){if(dk.dataset.dock==='e')rDock=!rDock;else rDockW=!rDockW;saveDock();renderRBar();}
+  const gr=e.target.closest('[data-dockgr]');
+  if(gr){
+    const id=gr.dataset.dockgr,b=el(id).getBoundingClientRect();
+    dockGr={id,art:'frei',sx:e.clientX,sy:e.clientY,w:b.width,h:b.height};
+    e.preventDefault();return;
+  }
+  const ka=e.target.closest('[data-dockkante]');
+  if(ka){
+    const id=ka.dataset.dockkante,b=el(id).getBoundingClientRect();
+    dockGr={id,art:'plan',sx:e.clientX,w:b.width,seite:dockOrt(id).seite};
+    e.preventDefault();return;
+  }
+  const kf=e.target.closest('[data-dockdrag]');
+  if(kf&&!e.target.closest('button')){
+    const id=kf.dataset.dockdrag,bx=el(id),b=bx.getBoundingClientRect();
+    dockDrag={id,dx:e.clientX-b.left,dy:e.clientY-b.top,
+      w:Math.round(b.width),h:Math.round(b.height),alt:JSON.parse(JSON.stringify(docks[id])),zog:false};
+    e.preventDefault();return;
+  }
 });
+window.addEventListener('pointermove',e=>{
+  if(dockGr){
+    const id=dockGr.id,d=docks[id];
+    if(dockGr.art==='frei'&&d.wo==='frei'){
+      d.w=Math.max(190,dockGr.w+e.clientX-dockGr.sx);
+      d.h=Math.max(140,dockGr.h+e.clientY-dockGr.sy);
+    }else if(dockGr.art==='plan'&&d.wo==='plan'){
+      const vz=dockGr.seite==='l'?1:-1;
+      d.w=Math.max(150,Math.min(560,dockGr.w+vz*(e.clientX-dockGr.sx)));
+    }
+    dockPlatz();
+    return;
+  }
+  if(!dockDrag)return;
+  if(!dockDrag.zog){
+    if(Math.abs(e.clientX-(dockDrag.dx+el(dockDrag.id).getBoundingClientRect().left))<0&&false)return;
+    dockDrag.zog=true;
+    dockZ=dockZonenBau();
+    /* waehrend des Ziehens schwebt es unter dem Zeiger */
+    docks[dockDrag.id]={wo:'frei',x:e.clientX-dockDrag.dx,y:e.clientY-dockDrag.dy,
+      w:dockDrag.w,h:Math.min(dockDrag.h,Math.round(window.innerHeight*0.7))};
+    renderRBar();
+  }
+  const d=docks[dockDrag.id];
+  d.x=e.clientX-dockDrag.dx;d.y=e.clientY-dockDrag.dy;
+  dockPlatz();
+  dockZonenZeig(dockZoneUnter(e.clientX,e.clientY));
+});
+window.addEventListener('pointerup',e=>{
+  if(dockGr){dockGr=null;saveDock();return;}
+  if(!dockDrag)return;
+  const id=dockDrag.id,zog=dockDrag.zog;
+  dockDrag=null;
+  dockZonenWeg();
+  if(!zog)return;
+  const z=dockZoneUnter(e.clientX,e.clientY);
+  if(z){
+    const t=z.k.split(':');
+    if(t[0]==='links')docks[id]={wo:'links'};
+    else if(t[0]==='rechts')docks[id]={wo:'rechts',i:+t[1]};
+    else docks[id]={wo:'plan',plan:t[1],seite:t[2],w:docks[id].w||240};
+  }
+  saveDock();renderRBar();applyView();
+});
+/* Der Knopf in der Kopfleiste: die vier Zuhause zum Anklicken */
+const DOCKZIEL=[['links','In die linke Leiste'],['rechts:0','Rechte Leiste — oben'],
+  ['rechts:1','Rechte Leiste — unten'],['frei','Frei schwebend'],
+  ['plan:l','Links am eigenen Plan'],['plan:r','Rechts am eigenen Plan']];
+function dockMenuZeig(id,btn){
+  const alt=el('dockMenu');
+  if(alt)alt.remove();
+  const b=btn.getBoundingClientRect();
+  const m=document.createElement('div');
+  m.id='dockMenu';
+  m.innerHTML=DOCKZIEL.map(z=>`<button data-dz="${z[0]}">${z[1]}</button>`).join('');
+  document.body.appendChild(m);
+  m.style.left=Math.min(b.left,window.innerWidth-210)+'px';
+  m.style.top=(b.bottom+4)+'px';
+  m.addEventListener('click',ev=>{
+    const w=ev.target.closest('[data-dz]');
+    if(!w)return;
+    const t=w.dataset.dz.split(':');
+    if(t[0]==='links')docks[id]={wo:'links'};
+    else if(t[0]==='rechts')docks[id]={wo:'rechts',i:+t[1]};
+    else if(t[0]==='frei')docks[id]={wo:'frei',x:160,y:90,w:320,h:460};
+    else docks[id]={wo:'plan',plan:DOCKPLAN[id],seite:t[1],w:240};
+    m.remove();saveDock();renderRBar();applyView();
+  });
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest)return;
+  const zu=e.target.closest('[data-dockhome]');
+  if(zu){docks[zu.dataset.dockhome]={wo:'links'};saveDock();renderRBar();applyView();return;}
+  const mn=e.target.closest('[data-dockmenu]');
+  if(mn){dockMenuZeig(mn.dataset.dockmenu,mn);e.stopPropagation();return;}
+  const m=el('dockMenu');
+  if(m&&!e.target.closest('#dockMenu'))m.remove();
+});
+/* Die Grenze zwischen zwei Docks in der rechten Leiste */
+let rSplitDrag=false;
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest&&e.target.closest('#rSplit')){rSplitDrag=true;e.preventDefault();}
+});
+window.addEventListener('pointermove',e=>{
+  if(!rSplitDrag)return;
+  const rt=el('rTeile').getBoundingClientRect();
+  rTeil=Math.max(0.15,Math.min(0.85,(e.clientY-rt.top)/rt.height));
+  dockPlatz();
+});
+window.addEventListener('pointerup',()=>{if(rSplitDrag){rSplitDrag=false;saveDock();}});
 document.querySelectorAll('.pal').forEach(b=>{
   b.addEventListener('click',e=>{
     /* Wer eben eine Kachel verschoben hat, wollte kein Werkzeug wählen */
