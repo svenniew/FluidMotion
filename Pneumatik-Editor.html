@@ -19,22 +19,29 @@
    nimmt dort umgekehrt das Blau der pneumatischen Seite. */
 #paneE{--accent:#b45309;--sel:#0e6fb8;
   --paper:#fffcf5;--grid:#cbbda3;--wire:#b5813a;--wireoff:#d3c8b4;--hot:#c2410c;--hotw:2.6;}
+/* Der dritte Plan hat seine eigene Farbe: Dunkelgrün. Hellgrün (--link) bleibt den
+   Verknüpfungen vorbehalten und Blau (--wire) der Aufzeichnung — beide werden hier
+   NICHT umdefiniert, sonst verlöre die Zeichnung ihre Bedeutung. */
+#paneW{--accent:#1f6b4f;--sel:#0e6fb8}
 @media (prefers-color-scheme: dark){
   :root{--bg:#161b20;--panel:#1f262d;--text:#e4e9ee;--muted:#94a0ab;--border:#38424c;
     --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;
   --arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.6 6 6.4 11 1.6' fill='none' stroke='%2394a0ab' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");}
   #paneE{--accent:#e8a33a;--sel:#5aa7e8;
     --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
+  #paneW{--accent:#48a184;--sel:#5aa7e8}
 }
 :root[data-theme="light"]{--bg:#eef1f4;--panel:#fbfcfd;--text:#22303c;--muted:#6b7885;--border:#d3dae1;
   --paper:#ffffff;--ink:#1c1c1c;--grid:#b9c4d0;--wire:#0e6fb8;--wireoff:#a7b2be;--hot:#0a2e6e;--hotw:2.6;--inkmuted:#8a8a8a;--lbl:#777777;--link:#00875a;--frame:#2ea043;}
 :root[data-theme="light"] #paneE{--accent:#b45309;--sel:#0e6fb8;
   --paper:#fffcf5;--grid:#cbbda3;--wire:#b5813a;--wireoff:#d3c8b4;--hot:#c2410c;--hotw:2.6;}
+:root[data-theme="light"] #paneW{--accent:#1f6b4f;--sel:#0e6fb8}
 :root[data-theme="dark"]{--bg:#161b20;--panel:#1f262d;--text:#e4e9ee;--muted:#94a0ab;--border:#38424c;
   --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;
   --arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.6 6 6.4 11 1.6' fill='none' stroke='%2394a0ab' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");}
 :root[data-theme="dark"] #paneE{--accent:#e8a33a;--sel:#5aa7e8;
   --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
+:root[data-theme="dark"] #paneW{--accent:#48a184;--sel:#5aa7e8}
 /* Symbol-Editor (Entwickler) */
 #symed{position:fixed;right:14px;top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
   background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.3);font-size:var(--fs-neben)}
@@ -344,7 +351,12 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 #paneW>#wsdBar,#paneW>#svgW{margin-left:var(--wdockL,0px);margin-right:var(--wdockR,0px);width:auto}
 #wsdBar{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:5px 10px;border-bottom:1px solid var(--border);background:var(--panel);font-size:var(--fs-neben)}
-#wsdBar .wtitel{font-size:var(--fs-mikro);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+/* Dasselbe Namensschild wie an den beiden anderen Plänen — nur sitzt es hier in
+   der Leiste statt über der Zeichnung, weil darüber schon die Leiste liegt. */
+#wsdBar .wtitel{font-size:var(--fs-mikro);letter-spacing:.09em;text-transform:uppercase;
+  color:color-mix(in srgb,var(--accent) 78%,var(--muted));
+  background:color-mix(in srgb,var(--paper) 80%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border));border-radius:5px;padding:2px 7px}
 #wsdBar .wsp{flex:1}
 #wsdBar button{padding:2px 8px;font-size:var(--fs-neben)}
 #wsdBar .wgrp{display:flex;align-items:center;gap:5px}
@@ -375,7 +387,8 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 /* auslaufende Betätigung: gestrichelt und etwas zurückgenommen */
 #svgW .wsollaus,.wsd .wsollaus{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linejoin:round;
   stroke-linecap:butt;stroke-dasharray:9 7;opacity:.55}
-#svgW .wist,.wsd .wist{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;opacity:1}
+/* Blau heisst „so lief es wirklich" — das bleibt blau, auch wenn der Plan gruen ist */
+#svgW .wist,.wsd .wist{fill:none;stroke:var(--wire);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;opacity:1}
 #svgW .wsig,.wsd .wsig{stroke:var(--muted);stroke-width:1.2;opacity:.85;fill:none}
 #svgW .wsig polygon,.wsd .wsig polygon{fill:var(--muted);stroke:none}
 #svgW .wcell,.wsd .wcell{fill:transparent;cursor:pointer}
@@ -418,7 +431,7 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 #svgW .wslbl,.wsd .wslbl{cursor:move}
 #svgW .wslbl text,.wsd .wslbl text{fill:var(--ink);font-size:12.5px;font-weight:600;stroke:none}
 #svgW .wslbl .lh,.wsd .wslbl .lh{fill:transparent;stroke:none}
-#svgW .wslbl.ok text,.wsd .wslbl.ok text{fill:var(--accent)}
+#svgW .wslbl.ok text,.wsd .wslbl.ok text{fill:var(--wire)}
 #svgW .wslbl.falsch text,.wsd .wslbl.falsch text{fill:#e08a2b}
 #svgW .wslbl:hover .lh{fill:var(--ink);opacity:.12}
 /* Die vier um 45° versetzten Punkte — sie erscheinen nur, solange man eine Linie legt */
@@ -848,8 +861,9 @@ g.comp{cursor:move}
       <button data-w="start" title="Startknopf über dem Diagramm — von ihm zieht die Signallinie zum ersten Schritt">Start</button>
       <button data-w="istweg" title="Die blaue Linie aus der Simulation entfernen">Ist löschen</button>
       <button data-w="leer" title="Alle gezeichneten Linien auf null zurücksetzen">Zurücksetzen</button>
+      <span class="wgrp"><button data-w="fitb" title="Volle Breite ins Bild">Breite</button><button data-w="fitg" title="Den ganzen Plan ins Bild">Ganz</button></span>
     </div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 02.09.2026 &middot; 15:40</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 03.09.2026 &middot; 09:20</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -1307,6 +1321,11 @@ let svg=svgP,activePane=0,curPane=0,epSplit=0.58,splitDrag=null;
 let wsdSplit=0.55,splitHDrag=null;
 /* Wartet der Editor darauf, dass ein Bauteil für eine neue Zeile angeklickt wird? */
 let wsdPick=false,wsdDrag=null,wsdStartPick=false,wslDrag=null;
+/* Das Diagramm ist ein Plan wie die anderen: es hat einen Ausschnitt, den man
+   verschieben und zoomen kann. Von Haus aus liegt die volle Breite im Bild —
+   die Zeilen nutzen also den ganzen Platz, notfalls scrollt man nach unten. */
+let viewW={x:0,y:0,w:0,h:0},wsdSicht='breite',wPan=null;
+function wsdSichtSetz(k){wsdSicht=k;render();}
 /* Zieht gerade jemand an einem Ende einer Versorgungsleitung? */
 let pgrip=null;
 /* Eine Signallinie entsteht in vier Klicks: Punkt 1, sein versetzter Punkt, Punkt 2,
@@ -7107,8 +7126,20 @@ function renderWSD(){
   }
   if(!nz)s+=`<text class="whin" x="${G.LW}" y="${G.TOP+18}">Noch keine Zeile — lege einen Zylinder in den Plan.</text>`;
   svgW.innerHTML=s;
-  svgW.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svgW.setAttribute('preserveAspectRatio','xMinYMin meet');
+  /* Der Ausschnitt bekommt immer das Seitenverhältnis der Fläche — dann wird nichts
+     verzerrt und nichts eingerahmt, egal wie schmal der Bereich gerade ist. */
+  const rb=svgW.getBoundingClientRect();
+  const ar=(rb.width>4&&rb.height>4)?(rb.height/rb.width):(H/Math.max(1,W));
+  if(wsdSicht==='breite')viewW={x:0,y:0,w:W,h:W*ar};
+  else if(wsdSicht==='ganz'){
+    const w2=Math.max(W,H/Math.max(0.05,ar));
+    viewW={x:(W-w2)/2,y:0,w:w2,h:w2*ar};
+  }else{
+    if(!(viewW.w>0))viewW={x:0,y:0,w:W,h:W*ar};
+    else viewW.h=viewW.w*ar;
+  }
+  svgW.setAttribute('viewBox',`${viewW.x.toFixed(2)} ${viewW.y.toFixed(2)} ${viewW.w.toFixed(2)} ${viewW.h.toFixed(2)}`);
+  svgW.setAttribute('preserveAspectRatio','xMidYMid meet');
   const nEl=el('wsdN');if(nEl)nEl.textContent=w.schritte;
   const sig=el('wsdSig');if(sig)sig.checked=!!w.sig;
 }
@@ -9717,6 +9748,8 @@ el('wsdBar').addEventListener('click',e=>{
     }
     else if(k==='istweg'){w.ist=null;}
     else if(k==='leer'){pushUndo();w.zeilen.forEach(r=>{r.soll=r.soll.map(()=>0);});}
+    else if(k==='fitb'){wsdSicht='breite';}
+    else if(k==='fitg'){wsdSicht='ganz';}
     render();saveWS();
     return;
   }
@@ -9739,7 +9772,29 @@ svgW.addEventListener('pointermove',e=>{
 svgW.addEventListener('pointerleave',()=>{
   if(wsdHover!=null){wsdHover=null;render();}
 });
+svgW.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(!(viewW.w>0))return;
+  const m=wsdPunkt(e);
+  const f=e.deltaY>0?1.15:1/1.15;
+  const nw=Math.max(140,Math.min(30000,viewW.w*f));
+  const sc=nw/viewW.w;
+  viewW.x=m.x-(m.x-viewW.x)*sc;
+  viewW.y=m.y-(m.y-viewW.y)*sc;
+  viewW.w=nw;viewW.h=viewW.h*sc;
+  wsdSicht='frei';
+  render();
+},{passive:false});
+svgW.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});
 svgW.addEventListener('pointerdown',e=>{
+  /* Mittlere Taste schiebt den Ausschnitt — wie in den beiden anderen Plänen */
+  if(e.button===1){
+    e.preventDefault();
+    const m=svgW.getScreenCTM();
+    wPan={mx:e.clientX,my:e.clientY,vx:viewW.x,vy:viewW.y,sc:m?1/m.a:1};
+    try{svgW.setPointerCapture(e.pointerId);}catch(err){}
+    return;
+  }
   if(e.button!==0)return;
   const w=wsdInit();
   wsdFokus();
@@ -9871,6 +9926,13 @@ svgW.addEventListener('pointerdown',e=>{
   }
 });
 window.addEventListener('pointermove',e=>{
+  if(wPan){
+    viewW.x=wPan.vx-(e.clientX-wPan.mx)*wPan.sc;
+    viewW.y=wPan.vy-(e.clientY-wPan.my)*wPan.sc;
+    wsdSicht='frei';
+    render();
+    return;
+  }
   if(wslDrag){
     const l=state.wsd&&state.wsd.sigl[wslDrag.i];
     if(l&&l.lbl){
@@ -10247,6 +10309,7 @@ window.addEventListener('pointermove',e=>{
   dockVorschau(dockZoneUnter(e.clientX,e.clientY));
 });
 window.addEventListener('pointerup',e=>{
+  if(wPan){wPan=null;return;}
   if(dockGr){dockGr=null;saveDock();return;}
   if(!dockDrag)return;
   const id=dockDrag.id,zog=dockDrag.zog;
