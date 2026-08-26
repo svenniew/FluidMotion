@@ -22,29 +22,34 @@
    nimmt dort umgekehrt das Blau der pneumatischen Seite. */
 #paneE{--accent:#b45309;--sel:#0e6fb8;
   --paper:#fffcf5;--grid:#cbbda3;--wire:#b5813a;--wireoff:#d3c8b4;--hot:#c2410c;--hotw:2.6;}
-/* Der dritte Plan hat seine eigene Farbe: Dunkelgrün. Hellgrün (--link) bleibt den
-   Verknüpfungen vorbehalten und Blau (--wire) der Aufzeichnung — beide werden hier
-   NICHT umdefiniert, sonst verlöre die Zeichnung ihre Bedeutung. */
-#paneW{--accent:#1a5c1a;--sel:#0e6fb8}
+/* Der dritte Plan hat seine eigene Farbwelt — dunkles Grün, so wie der
+   Stromlaufplan seine bernsteinfarbene hat. Papier, Raster und Aufzeichnung ziehen
+   mit. Nur --link bleibt unangetastet: das helle Smaragdgrün gehört den
+   Verknüpfungen und muss vom Plangrün unterscheidbar bleiben. */
+#paneW{--accent:#0f3d10;--sel:#0e6fb8;
+  --paper:#f7fbf4;--grid:#b7cdb0;--wire:#2f7a24;--wireoff:#c3d4be;--hot:#166534;--hotw:2.6;}
 @media (prefers-color-scheme: dark){
   :root{--bg:#161b20;--panel:#1f262d;--text:#e4e9ee;--muted:#94a0ab;--border:#38424c;
     --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;--elakz:#e8a33a;
   --arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.6 6 6.4 11 1.6' fill='none' stroke='%2394a0ab' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");}
   #paneE{--accent:#e8a33a;--sel:#5aa7e8;
     --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
-  #paneW{--accent:#5cb04a;--sel:#5aa7e8}
+  #paneW{--accent:#3f8f33;--sel:#5aa7e8;
+    --paper:#131a12;--grid:#8ba585;--wire:#5cb04a;--wireoff:#4c5a4a;--hot:#8bf06a;--hotw:3.4;}
 }
 :root[data-theme="light"]{--bg:#eef1f4;--panel:#fbfcfd;--text:#22303c;--muted:#6b7885;--border:#d3dae1;
   --paper:#ffffff;--ink:#1c1c1c;--grid:#b9c4d0;--wire:#0e6fb8;--wireoff:#a7b2be;--hot:#0a2e6e;--hotw:2.6;--inkmuted:#8a8a8a;--lbl:#777777;--link:#00875a;--frame:#2ea043;--kb:#0e6fb8;--elakz:#b45309;}
 :root[data-theme="light"] #paneE{--accent:#b45309;--sel:#0e6fb8;
   --paper:#fffcf5;--grid:#cbbda3;--wire:#b5813a;--wireoff:#d3c8b4;--hot:#c2410c;--hotw:2.6;}
-:root[data-theme="light"] #paneW{--accent:#1a5c1a;--sel:#0e6fb8}
+:root[data-theme="light"] #paneW{--accent:#0f3d10;--sel:#0e6fb8;
+  --paper:#f7fbf4;--grid:#b7cdb0;--wire:#2f7a24;--wireoff:#c3d4be;--hot:#166534;--hotw:2.6;}
 :root[data-theme="dark"]{--bg:#161b20;--panel:#1f262d;--text:#e4e9ee;--muted:#94a0ab;--border:#38424c;
   --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;--elakz:#e8a33a;
   --arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.6 6 6.4 11 1.6' fill='none' stroke='%2394a0ab' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");}
 :root[data-theme="dark"] #paneE{--accent:#e8a33a;--sel:#5aa7e8;
   --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
-:root[data-theme="dark"] #paneW{--accent:#5cb04a;--sel:#5aa7e8}
+:root[data-theme="dark"] #paneW{--accent:#3f8f33;--sel:#5aa7e8;
+  --paper:#131a12;--grid:#8ba585;--wire:#5cb04a;--wireoff:#4c5a4a;--hot:#8bf06a;--hotw:3.4;}
 /* Symbol-Editor (Entwickler) */
 #symed{position:fixed;right:14px;top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
   background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.3);font-size:var(--fs-neben)}
@@ -230,11 +235,11 @@ body.palleer #palette{width:auto}
    `var(--accent)` wurde er gruen, sobald man ihn ans Diagramm dockte. */
 #palP{--palakz:#0e6fb8;--palpap:#ffffff}
 #palE{--palakz:#b45309;--palpap:#fffcf5}
-#palW{--palakz:#1a5c1a;--palpap:#f7fbf9}
+#palW{--palakz:#0f3d10;--palpap:#f7fbf4}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #palE{--palakz:#e8a33a}
-  :root:not([data-theme="light"]) #palW{--palakz:#5cb04a}}
+  :root:not([data-theme="light"]) #palW{--palakz:#3f8f33}}
 :root[data-theme="dark"] #palE{--palakz:#e8a33a}
-:root[data-theme="dark"] #palW{--palakz:#5cb04a}
+:root[data-theme="dark"] #palW{--palakz:#3f8f33}
 .pbox .grp{grid-column:1/-1;color:color-mix(in srgb,var(--palakz) 80%,var(--muted))}
 .pbox .pal svg{background:var(--palpap)}
 .pbox .pal:hover{border-color:var(--palakz);background:color-mix(in srgb,var(--palakz) 12%,var(--panel))}
@@ -272,11 +277,11 @@ body:not(.ep) #palP>.dockhead>span:first-child{opacity:.75}
 #btnEP{min-width:168px}
 #btnHelp{min-width:126px}
 #btnEP.picking{outline:2px solid #b45309;outline-offset:-1px}
-#btnWSD.picking{outline:2px solid #1a5c1a;outline-offset:-1px}
+#btnWSD.picking{outline:2px solid #2f7a24;outline-offset:-1px}
 /* Der Ring sagt: der Plan ist offen. Die Fuellung sagt: er ist gerade der aktive —
    danach richtet sich, welcher Baukasten vorne steht. */
 #btnEP.aktiv{background:color-mix(in srgb,#b45309 26%,var(--panel))}
-#btnWSD.aktiv{background:color-mix(in srgb,#1a5c1a 26%,var(--panel))}
+#btnWSD.aktiv{background:color-mix(in srgb,#2f7a24 26%,var(--panel))}
 :root[data-theme="dark"] #btnEP.picking{outline-color:#e8a33a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #btnEP.picking{outline-color:#e8a33a}}
 /* Die Palette folgt der Seite, auf der gerade gearbeitet wird */
@@ -402,12 +407,14 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 /* auslaufende Betätigung: gestrichelt und etwas zurückgenommen */
 #svgW .wsollaus,.wsd .wsollaus{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linejoin:round;
   stroke-linecap:butt;stroke-dasharray:9 7;opacity:.55}
-/* Die Aufzeichnung trägt dieselbe Farbe wie das Bauteil, zu dem sie gehört:
-   blau für die Pneumatik, bernstein für den Stromlaufplan. */
-#svgW .wist,.wsd .wist{fill:none;stroke:var(--kb);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;opacity:1}
-#svgW .wrow.el .wist,.wsd .wrow.el .wist{stroke:var(--elakz)}
-#svgW .wsig,.wsd .wsig{stroke:var(--muted);stroke-width:1.2;opacity:.85;fill:none}
-#svgW .wsig polygon,.wsd .wsig polygon{fill:var(--muted);stroke:none}
+/* Die Aufzeichnung gehört dem Diagramm — also trägt sie dessen Farbe. Nur die
+   Namen der Zeilen bleiben in der Farbe ihres Herkunftsplans; daran sieht man, ob
+   die Zeile ein Arbeitsglied oder ein elektrisches Signalglied führt. */
+#svgW .wist,.wsd .wist{fill:none;stroke:var(--wire);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;opacity:1}
+/* Die Signallinien gehören zur Zeichnung, nicht zur Bedienung — also in der Tinte
+   des Blattes. In Grau gingen sie auf dem Papier unter, und mit ihnen die Spitzen. */
+#svgW .wsig,.wsd .wsig{stroke:var(--ink);stroke-width:1.3;opacity:.82;fill:none}
+#svgW .wsig polygon,.wsd .wsig polygon{fill:var(--ink);stroke:none}
 #svgW .wcell,.wsd .wcell{fill:transparent;cursor:pointer}
 #svgW .wcell:hover{fill:var(--accent);opacity:.10}
 /* Griff: sechs Punkte wie an einer Werkzeugleiste — das sieht man an und fasst es an */
@@ -436,7 +443,11 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 /* Die Kacheln des Diagramm-Baukastens zeichnen dieselben Symbole */
 .pal .sym .sf{fill:#1c1c1c}
 .pal .sym text.sa{fill:#1c1c1c}
-#svgW .wanch,.wsd .wanch{fill:var(--ink);opacity:.16;cursor:crosshair}
+/* Die Anfasser sind die Punkte, an denen eine Signallinie beginnt und endet.
+   Solange man eine legt, treten sie deutlich hervor — sonst sucht man das Ziel. */
+#svgW .wanch,.wsd .wanch{fill:var(--ink);opacity:.14;cursor:crosshair}
+body.wlegt #svgW .wanch{opacity:.6;fill:var(--accent)}
+body.wlegt #svgW .wanch:hover{opacity:1}
 #svgW .wstart .wanch{opacity:.001}
 #svgW .wstart:hover .wanch{opacity:.35;fill:var(--accent)}
 #svgW .wrow:hover .wanch{opacity:.4}
@@ -464,10 +475,10 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 /* Zwischenpunkte: kleiner und ruhiger als die vier am Start- und Zielpunkt */
 
 #svgW .wsig .sh,.wsd .wsig .sh{fill:none}
-#svgW .wsig .sp,.wsd .wsig .sp{fill:var(--muted);stroke:none}
+#svgW .wsig .sp,.wsd .wsig .sp{fill:var(--ink);stroke:none}
 /* Knotenpunkt: hier läuft eine zweite Bedingung in dieselbe Signallinie */
-#svgW .wsig .sk,.wsd .wsig .sk{fill:var(--muted);stroke:var(--paper);stroke-width:1.2}
-#svgW .wsig .sq,.wsd .wsig .sq{stroke:var(--muted);stroke-width:2.2;fill:none}
+#svgW .wsig .sk,.wsd .wsig .sk{fill:var(--ink);stroke:var(--paper);stroke-width:1.2}
+#svgW .wsig .sq,.wsd .wsig .sq{stroke:var(--ink);stroke-width:2.2;fill:none}
 #svgW .wsig:hover .sq{stroke:#e5534b}
 /* Ist ein Werkzeug gewählt, zeigt der Zeiger über einem Pfeil, dass es hier greift */
 body.wtool #svgW .wsig{cursor:pointer}
@@ -896,7 +907,7 @@ g.comp{cursor:move}
       <button data-w="leer" title="Alle gezeichneten Linien auf null zurücksetzen">Zurücksetzen</button>
       <span class="wgrp"><button data-w="fitb" title="Volle Breite ins Bild">Breite</button><button data-w="fitg" title="Den ganzen Plan ins Bild">Ganz</button></span>
     </div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 05.09.2026 &middot; 09:40</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 05.09.2026 &middot; 14:30</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -7034,6 +7045,7 @@ function renderWSD(){
      Rasterschritte, blasse dazwischen. Beim Legen einer Signallinie färbt es sich in
      die Planfarbe — dann sind die Punkte die Stützstellen. */
   const rasterAn=!!wsdSig;
+  document.body.classList.toggle('wlegt',rasterAn);
   /* Das Muster liegt in <defs> — seine Kreise sind KEINE Nachfahren der Gruppe, die
      es benutzt. Deshalb zwei fertige Muster statt einer Klasse am Behälter. */
   /* Alle Punkte gleich kräftig — im Diagramm gibt es keine Zwischenstufe, jeder
@@ -7170,7 +7182,7 @@ function renderWSD(){
       s+=`<rect class="wcell" data-cell="${ri}.${i}" x="${x(i)}" y="${oben(ri)}" width="${G.SW}" height="${G.RH}"/>`;
     /* Anfasser auf der Linie: von hier zieht man eine Signallinie zu einer anderen Zeile */
     for(let i=0;i<=w.schritte;i++)
-      s+=`<circle class="wanch" data-anch="${ri}.${i}" cx="${x(i)}" cy="${r.soll[i]?y1(ri):y0(ri)}" r="4.5"><title>Signallinie beginnen oder beenden</title></circle>`;
+      s+=`<circle class="wanch" data-anch="${ri}.${i}" cx="${x(i)}" cy="${r.soll[i]?y1(ri):y0(ri)}" r="8"><title>Signallinie beginnen oder beenden</title></circle>`;
     s+='</g>';
   });
   /* Signallinien — selbst gelegt */
