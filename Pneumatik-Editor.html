@@ -8,7 +8,7 @@
   --link:#00875a;--frame:#2ea043;
   /* Der Kennbuchstabe verbindet Zylinder und Diagrammzeile — er muss in beiden
      gleich aussehen und darf deshalb nicht an der Farbe des Plans haengen. */
-  --kb:#0e6fb8;
+  --kb:#0e6fb8;--elakz:#b45309;
   /* Ein Satz Schriftgrößen für die ganze Oberfläche — sechs Stufen, mehr nicht:
      mikro = Versalien-Kleinlabels, mini = Kachelnamen und Mini-Knöpfe,
      neben = Feldbeschriftungen und Hinweise, text = Grundschrift und Bedienelemente,
@@ -28,19 +28,19 @@
 #paneW{--accent:#1f6b4f;--sel:#0e6fb8}
 @media (prefers-color-scheme: dark){
   :root{--bg:#161b20;--panel:#1f262d;--text:#e4e9ee;--muted:#94a0ab;--border:#38424c;
-    --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;
+    --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;--elakz:#e8a33a;
   --arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.6 6 6.4 11 1.6' fill='none' stroke='%2394a0ab' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");}
   #paneE{--accent:#e8a33a;--sel:#5aa7e8;
     --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
   #paneW{--accent:#48a184;--sel:#5aa7e8}
 }
 :root[data-theme="light"]{--bg:#eef1f4;--panel:#fbfcfd;--text:#22303c;--muted:#6b7885;--border:#d3dae1;
-  --paper:#ffffff;--ink:#1c1c1c;--grid:#b9c4d0;--wire:#0e6fb8;--wireoff:#a7b2be;--hot:#0a2e6e;--hotw:2.6;--inkmuted:#8a8a8a;--lbl:#777777;--link:#00875a;--frame:#2ea043;--kb:#0e6fb8;}
+  --paper:#ffffff;--ink:#1c1c1c;--grid:#b9c4d0;--wire:#0e6fb8;--wireoff:#a7b2be;--hot:#0a2e6e;--hotw:2.6;--inkmuted:#8a8a8a;--lbl:#777777;--link:#00875a;--frame:#2ea043;--kb:#0e6fb8;--elakz:#b45309;}
 :root[data-theme="light"] #paneE{--accent:#b45309;--sel:#0e6fb8;
   --paper:#fffcf5;--grid:#cbbda3;--wire:#b5813a;--wireoff:#d3c8b4;--hot:#c2410c;--hotw:2.6;}
 :root[data-theme="light"] #paneW{--accent:#1f6b4f;--sel:#0e6fb8}
 :root[data-theme="dark"]{--bg:#161b20;--panel:#1f262d;--text:#e4e9ee;--muted:#94a0ab;--border:#38424c;
-  --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;
+  --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;--elakz:#e8a33a;
   --arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.6 6 6.4 11 1.6' fill='none' stroke='%2394a0ab' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");}
 :root[data-theme="dark"] #paneE{--accent:#e8a33a;--sel:#5aa7e8;
   --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
@@ -198,13 +198,12 @@ body.palleer #palette{width:auto}
 .dockkante:hover{background:color-mix(in srgb,var(--palakz) 34%,transparent)}
 /* Die freien Docks liegen in einer eigenen Ebene ueber allem */
 #dockFrei{position:fixed;inset:0;pointer-events:none;z-index:8}
-#wsigMenu.kmenu button.an{background:color-mix(in srgb,var(--accent) 30%,transparent);font-weight:600}
-#dockMenu,#wsigMenu{position:fixed;z-index:30;background:var(--panel);border:1px solid var(--border);
+#dockMenu{position:fixed;z-index:30;background:var(--panel);border:1px solid var(--border);
   border-radius:9px;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.36);display:flex;flex-direction:column;
   gap:2px;min-width:200px}
-#dockMenu button,#wsigMenu button{text-align:left;padding:5px 9px;font-size:var(--fs-neben);border:none;background:none;
+#dockMenu button{text-align:left;padding:5px 9px;font-size:var(--fs-neben);border:none;background:none;
   color:var(--text);border-radius:6px;cursor:pointer}
-#dockMenu button:hover,#wsigMenu button:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+#dockMenu button:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 #dockZonen{position:fixed;inset:0;pointer-events:none;z-index:20;display:none}
 #dockZonen.an{display:block}
 /* Eine einzige Vorschau: sie zeigt nicht die Zone, sondern das Ergebnis — genau den
@@ -374,6 +373,12 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 .pgrip .pg{stroke:var(--accent);stroke-width:2.2;opacity:0}
 .pgrip .ph{fill:transparent;cursor:ew-resize}
 [data-comp]:hover .pgrip .pg{opacity:1}
+/* Das Punktraster des Diagramms — dieselbe Anmutung wie in den anderen Plänen */
+#svgW .rp,.wsd .rp{fill:var(--grid);stroke:none}
+#svgW .rpa,.wsd .rpa{fill:var(--accent);stroke:none}
+/* Beim Legen fängt die ganze Fläche den Klick und rastet ihn auf den nächsten Punkt */
+#svgW .wfang{fill:transparent;cursor:crosshair}
+#svgW .wfangpkt{fill:var(--accent);stroke:var(--paper);stroke-width:1.4;pointer-events:none}
 #svgW .wgrid,.wsd .wgrid{stroke:var(--border);stroke-width:1}
 #svgW .wgrid.stark,.wsd .wgrid.stark{stroke:var(--muted);opacity:.5}
 /* Die angedeutete Spalte vor Schritt 1 — nur eine gestrichelte Kante, kein voller Schritt */
@@ -387,7 +392,11 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 #svgW text,.wsd text{fill:var(--lbl);font:var(--fs-neben) system-ui,"Segoe UI",sans-serif}
 #svgW .wnum,.wsd .wnum{fill:var(--muted);font-size:var(--fs-mini);text-anchor:middle}
 #svgW .wlvl,.wsd .wlvl{fill:var(--muted);font-size:var(--fs-mikro);text-anchor:end}
-#svgW .wname,.wsd .wname{fill:var(--ink);font-size:var(--fs-neben)}
+/* Ein Bauteil im Diagramm traegt die Akzentfarbe des Plans, aus dem es kommt:
+   blau fuer die Pneumatik, bernstein fuer den Stromlaufplan. */
+#svgW .wname,.wsd .wname{fill:var(--kb);font-size:var(--fs-neben)}
+#svgW .wrow.el .wname,.wsd .wrow.el .wname,
+#svgW .wrow.el .wkb,.wsd .wrow.el .wkb{fill:var(--elakz)}
 #svgW .wkb,.wsd .wkb{fill:var(--kb);font:700 var(--fs-text) system-ui,"Segoe UI",sans-serif}
 #svgW .wsoll,.wsd .wsoll{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
 /* auslaufende Betätigung: gestrichelt und etwas zurückgenommen */
@@ -458,10 +467,8 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 #svgW .wsig .sk,.wsd .wsig .sk{fill:var(--muted);stroke:var(--paper);stroke-width:1.2}
 #svgW .wsig .sq,.wsd .wsig .sq{stroke:var(--muted);stroke-width:2.2;fill:none}
 #svgW .wsig:hover .sq{stroke:#e5534b}
-/* Der ausgewählte Pfeil bleibt hervorgehoben, solange sein Menü offen ist */
-#svgW .wsig.gewaehlt line:not(.sh),#svgW .wsig.gewaehlt polyline:not(.sh){stroke:var(--accent)}
-#svgW .wsig.gewaehlt polygon{fill:var(--accent)}
-#svgW .wsig.gewaehlt .sk,#svgW .wsig.gewaehlt .sp{fill:var(--accent)}
+/* Ist ein Werkzeug gewählt, zeigt der Zeiger über einem Pfeil, dass es hier greift */
+body.wtool #svgW .wsig{cursor:pointer}
 #svgW .wsig:hover .sk{fill:#e5534b}
 /* Anhängepunkte auf bestehenden Linien, solange man eine neue legt */
 #svgW .wanh{fill:var(--paper);stroke:var(--muted);stroke-width:1.4;opacity:.8;cursor:pointer}
@@ -855,6 +862,12 @@ g.comp{cursor:move}
   <div id="palW" class="dock">
   <div class="dockhead" data-dockdrag="palW"><span>Funktionsdiagramm</span><span class="dockbtn"><button id="btnDockW" data-dockmenu="palW" title="Wohin mit dem Baukasten?"></button><button id="btnPalWClose" data-dockhome="palW" class="pxclose" title="Zurück in die linke Leiste">×</button></span></div>
   <div class="pbox">
+  <div class="grp">Werkzeuge</div>
+  <button class="pal" data-wtool="sig" title="Signalpfeil ziehen: vom Punkt auf einer Linie über beliebige Rasterpunkte zum Ziel">Signalpfeil</button>
+  <button class="pal" data-wtool="oder" title="ODER-Bedingung: auf die Vereinigungsstelle zweier Signallinien klicken — sie bekommt einen Punkt">ODER-Bedingung</button>
+  <button class="pal" data-wtool="und" title="UND-Bedingung: auf die Vereinigungsstelle zweier Signallinien klicken — sie bekommt einen Schrägstrich">UND-Bedingung</button>
+  <button class="pal" data-wtool="lbl" title="Bezeichnung: auf einen Signalpfeil klicken und eintragen, welches Signalglied meldet">Bezeichnung</button>
+  <button class="pal" data-wtool="weg" title="Löschen: auf einen Signalpfeil klicken, dann ist er weg">Löschen</button>
   <div class="grp">Eingabeelemente, muskelkraftbetätigt</div>
   <button class="pal" data-wsym="start" title="Eingabeelement über dem Raster — setzt das Symbol am Start des Diagramms">EIN / START</button>
   <button class="pal" data-wsym="stop" title="Eingabeelement über dem Raster — setzt das Symbol am Start des Diagramms">AUS / STOP</button>
@@ -881,7 +894,7 @@ g.comp{cursor:move}
       <button data-w="leer" title="Alle gezeichneten Linien auf null zurücksetzen">Zurücksetzen</button>
       <span class="wgrp"><button data-w="fitb" title="Volle Breite ins Bild">Breite</button><button data-w="fitg" title="Den ganzen Plan ins Bild">Ganz</button></span>
     </div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 03.09.2026 &middot; 17:10</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 04.09.2026 &middot; 15:20</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -1155,7 +1168,11 @@ const svgW=document.getElementById('svgW');
    schreibt die Simulation mit; wo beide auseinanderlaufen, sitzt der Fehler.
    `soll` hat einen Wert je Schrittgrenze, also einen mehr als es Schritte gibt:
    Index 0 ist der Ausgangszustand, zwischen Index i und i+1 liegt Schritt i+1. */
-const WSDG={LW:162,TOP:38,RH:52,GAP:12,SW:76,PADR:54,PADB:16,PLUS:34,DD:16,VOR:30,START:44};
+/* Rasterweite des Diagramms. ALLE Masse sind Vielfache davon, damit Schrittgrenzen,
+   Höhenlinien und Rasterpunkte zusammenfallen — genau wie im pneumatischen Plan. */
+const WR=20;
+const WSDG={LW:160,TOP:40,RH:60,GAP:20,SW:80,PADR:60,PADB:20,PLUS:40,VOR:40,START:40};
+const wSnap=v=>Math.round(v/WR)*WR;
 /* Welche Bauteile eine Zeile bekommen können, und was ihr oberer Zustand bedeutet */
 const WSDTYP={zylinder:'ausgefahren',ventil:'umgeschaltet',espule:'erregt',elampe:'leuchtet',
   relais:'angezogen',egrenz:'Signal',esensor:'Signal',eschalter:'betätigt',ekontakt:'geschlossen',
@@ -1170,7 +1187,10 @@ function wsdInit(){
      Löschen einer dritten nicht auf einmal eine falsche meinen. */
   if(!w.sigId)w.sigId=1;
   for(const l of w.sigl)if(l.id==null)l.id=w.sigId++;
-  if(typeof wsigSel==='number'&&!w.sigl[wsigSel])wsigSel=null;
+  /* Der Weg einer Signallinie lag frueher auf einem Hilfsgitter mit anderen Massen.
+     Diese Stuetzpunkte lassen sich nicht mehr deuten: die Linien bleiben, ihr Weg
+     wird zur geraden Verbindung und laesst sich neu legen. */
+  for(const l of w.sigl)if(l.v!==2){l.v=2;l.pfad=[];delete l.da;delete l.db;}
   if(w.start&&w.start.c!=null&&!comp(w.start.c))w.start.c=null;
   if(!w.schritte)w.schritte=4;
   /* Zylinder kommen von selbst hinein — sie sind die Arbeitsglieder, um die es geht.
@@ -1183,7 +1203,7 @@ function wsdInit(){
   w.zeilen=w.zeilen.filter(r=>!!comp(r.c));
   /* `a==='start'` ist der Startknopf und keine Zeile — der bleibt, solange es ihn gibt */
   const daZ=id=>id==='start'?!!w.start:w.zeilen.some(r=>r.c===id);
-  const okStuetz=l=>!l.pfad||l.pfad.every(q=>q.g?true:(daZ(q.a)&&q.i<=w.schritte));
+  const okStuetz=l=>!l.pfad||l.pfad.every(q=>!!q.g);
   /* Hängt eine Linie an einer anderen, muss es die andere noch geben */
   for(let runde=0;runde<4;runde++)
     w.sigl=w.sigl.filter(l=>!l.anSig||w.sigl.some(o=>o.id===l.anSig.id&&o!==l));
@@ -7004,9 +7024,26 @@ function renderWSD(){
   /* Ist der Startknopf da, rückt das Raster nach unten und macht ihm Platz */
   const T0=G.TOP+(w.start?G.START:0);
   const oben=r=>T0+r*(G.RH+G.GAP);
-  const y1=r=>oben(r)+11,y0=r=>oben(r)+G.RH-11;
+  /* Die beiden Höhenlinien liegen zwei Rasterschritte auseinander und selbst auf
+     Rasterlinien — dann treffen Linie und Rasterpunkt immer aufeinander. */
+  const y1=r=>oben(r)+WR,y0=r=>oben(r)+3*WR;
   const W=xn+G.PADR,H=T0+nz*(G.RH+G.GAP)+G.PLUS+G.PADB;
-  let s='';
+  /* Dasselbe Punktraster wie in den beiden anderen Plänen: kräftige Punkte alle zwei
+     Rasterschritte, blasse dazwischen. Beim Legen einer Signallinie färbt es sich in
+     die Planfarbe — dann sind die Punkte die Stützstellen. */
+  const rasterAn=!!wsdSig;
+  /* Das Muster liegt in <defs> — seine Kreise sind KEINE Nachfahren der Gruppe, die
+     es benutzt. Deshalb zwei fertige Muster statt einer Klasse am Behälter. */
+  const wpat=(id,cls,o1,o2)=>
+    `<pattern id="${id}F" width="${WR}" height="${WR}" patternUnits="userSpaceOnUse">`+
+      `<circle cx="0" cy="0" r="0.8" class="${cls}" opacity="${o1}"/></pattern>`+
+    `<pattern id="${id}" width="${WR*2}" height="${WR*2}" patternUnits="userSpaceOnUse">`+
+      `<rect width="${WR*2}" height="${WR*2}" fill="url(#${id}F)"/>`+
+      `<circle cx="0" cy="0" r="1.15" class="${cls} stark" opacity="${o2}"/></pattern>`;
+  let s='<defs>'+wpat('wrast','rp',0.38,1)+wpat('wrastA','rpa',0.55,0.95)+'</defs>'+
+    `<g class="wraster${rasterAn?' legt':''}"><rect x="0" y="0" width="${W}" height="${H}" `+
+      `fill="url(#${rasterAn?'wrastA':'wrast'})"/></g>`+
+    (rasterAn?`<rect class="wfang" data-wfang="1" x="0" y="0" width="${W}" height="${H}"/>`:'');
   /* Schrittnummern; die letzte wiederholt die erste, weil die Folge dort von vorn beginnt */
   for(let i=0;i<=nn;i++){
     s+=`<line class="wgrid${i===0||i===nn?' stark':''}" x1="${x(i)}" y1="${T0-16}" x2="${x(i)}" y2="${oben(nz)-G.GAP}"/>`;
@@ -7031,7 +7068,8 @@ function renderWSD(){
   }
   w.zeilen.forEach((r,ri)=>{
     const c=comp(r.c);
-    s+=`<g class="wrow${hi.has(r.c)?' hi':''}" data-row="${ri}">`;
+    /* Woher kommt das Bauteil? Die Zeile traegt die Farbe seines Plans. */
+    s+=`<g class="wrow${hi.has(r.c)?' hi':''}${(c&&ELPARTS.has(c.type))?' el':''}" data-row="${ri}">`;
     /* Eine unsichtbare Fläche über die ganze Zeile: sonst merkt der Zeiger die Zeile nur
        dort, wo tatsächlich eine Linie gezeichnet ist — Griff und Kreuz blieben unsichtbar. */
     s+=`<rect class="whit" x="0" y="${oben(ri)-G.GAP/2}" width="${W}" height="${G.RH+G.GAP}"/>`;
@@ -7132,6 +7170,8 @@ function renderWSD(){
   /* Signallinien — selbst gelegt */
   if(w.sig)s+=wsdSignale(x,y1,y0);
   s+=wsdBauVorschau(x,y1,y0);
+  /* Die Fangfläche liegt UNTER den Anfassern: ein Klick auf einen Anfasser gilt ihm,
+     alles andere rastet auf den nächsten Rasterpunkt. */
   /* Zeile hinzufügen */
   const py=oben(nz)-G.GAP+6,pw=Math.max(200,xn-4);
   s+=`<g class="wplus${wsdPick?' on':''}" data-plus="1">`+
@@ -7162,40 +7202,10 @@ function renderWSD(){
   const nEl=el('wsdN');if(nEl)nEl.textContent=w.schritte;
   const sig=el('wsdSig');if(sig)sig.checked=!!w.sig;
 }
-/* Die versetzten Punkte gehören zu JEDER Kreuzung des Rasters — also zu jedem Treffpunkt
-   einer Schrittgrenze mit einer Höhenlinie, nicht nur dort, wo gerade eine Linie verläuft.
-   Rechnet man die vier 45°-Versätze aller Kreuzungen aus, fallen benachbarte zusammen
-   (der untere Versatz der 1-Linie und der obere der 0-Linie liegen 2 Einheiten
-   auseinander). Genau dort steht dann EIN Punkt, in der Mitte zwischen beiden.
-   Daraus wird ein sauberes Rechteckgitter:
-     senkrecht  x(i)±DD                  → 2·(n+1) Spalten
-     waagerecht Rand, Zeilenmitte, Lückenmitte … → 2·nz+1 Reihen                */
-function wsdGitterY(y1,y0,nz){
-  const ys=[y1(0)-WSDG.DD];
-  for(let ri=0;ri<nz;ri++){
-    ys.push((y1(ri)+y0(ri))/2);
-    if(ri+1<nz)ys.push((y0(ri)+y1(ri+1))/2);
-  }
-  ys.push(y0(nz-1)+WSDG.DD);
-  return ys;
-}
-function wsdGitterX(x,nn){
-  const xs=[];
-  for(let i=0;i<=nn;i++){xs.push(x(i)-WSDG.DD);xs.push(x(i)+WSDG.DD);}
-  return xs;
-}
-function wsdGitterXY(c,r,x,y1,y0,nz,nn){
-  const xs=wsdGitterX(x,nn),ys=wsdGitterY(y1,y0,nz);
-  return{x:xs[Math.max(0,Math.min(xs.length-1,c))],
-         y:ys[Math.max(0,Math.min(ys.length-1,r))]};
-}
-/* Die vier Gitterpunkte um eine Kreuzung herum, als Indizes */
-function wsdUmPunkt(ri,i,lv,nz){
-  const links=2*i,rechts=2*i+1;
-  const oben=lv?(ri===0?0:2*ri):(2*ri+1);
-  const unten=lv?(2*ri+1):(ri===nz-1?2*nz:2*ri+2);
-  return[[links,oben],[rechts,oben],[links,unten],[rechts,unten]];
-}
+/* Ein Stützpunkt einer Signallinie ist ein Punkt des Rasters — gespeichert als
+   Vielfaches der Rasterweite. Mehr braucht es nicht: man klickt hin, wo man will. */
+const wsdRasterXY=g=>({x:g[0]*WR,y:g[1]*WR});
+const wsdRasterVon=p=>[Math.round(p.x/WR),Math.round(p.y/WR)];
 /* Die muskelkraftbetätigten Eingabeelemente des Funktionsdiagramms. Gezeichnet um
    (0,0) herum, Kreis r = 10 — dieselbe Zeichnung dient als Kachel in der Palette und
    als Symbol über dem Raster. Den Pfeil nach unten zieht man selbst, der gehört zur
@@ -7225,6 +7235,33 @@ const WSYM={
           '<line x1="-7.6" y1="-4.8" x2="7.6" y2="-4.8"/><line x1="0" y1="-4.8" x2="0" y2="9"/></g>').join('')}
 };
 const WSYMORD=['start','stop','einaus','tippen','auto','gefahr','zweihand'];
+/* Die Werkzeuge des Diagramms, jedes mit seinem Bild auf der Kachel */
+const WTOOLSVG={
+  sig:'<line x1="-14" y1="-11" x2="8" y2="8"/><polygon points="3,4 10,10 4,11" style="stroke:none;fill:currentColor"/>'+
+      '<circle cx="-14" cy="-11" r="2.4" style="stroke:none;fill:currentColor"/>',
+  oder:'<line x1="-8" y1="-13" x2="0" y2="0"/><line x1="4" y1="-13" x2="0" y2="0"/>'+
+       '<line x1="0" y1="0" x2="6" y2="10"/><polygon points="1,7 8,12 2,13" style="stroke:none;fill:currentColor"/>'+
+       '<circle cx="0" cy="0" r="3.4" style="stroke:none;fill:currentColor"/>',
+  und:'<line x1="-8" y1="-13" x2="0" y2="0"/><line x1="4" y1="-13" x2="0" y2="0"/>'+
+      '<line x1="0" y1="0" x2="6" y2="10"/><polygon points="1,7 8,12 2,13" style="stroke:none;fill:currentColor"/>'+
+      '<line x1="-6" y1="4" x2="6" y2="-4" style="stroke-width:2.4"/>',
+  lbl:'<line x1="-16" y1="-10" x2="2" y2="8"/><text x="-14" y="12" style="stroke:none;fill:currentColor;font:700 11px system-ui">NAME</text>',
+  weg:'<line x1="-14" y1="-11" x2="8" y2="8"/><line x1="-10" y1="10" x2="8" y2="-8" style="stroke:#c0392b;stroke-width:2.6"/>'+
+      '<line x1="-10" y1="-8" x2="8" y2="10" style="stroke:#c0392b;stroke-width:2.6"/>'
+};
+/* Welches Werkzeug ist gewaehlt? Wie in den Plaenen: erst im Kasten waehlen, dann
+   im Diagramm anwenden. */
+let wsdTool=null;
+/* Setzt das Werkzeug. Das Umschalten beim zweiten Klick auf dieselbe Kachel
+   macht der Kachel-Handler — hier wird nur gesetzt. */
+function wsdToolSetz(k){
+  wsdTool=k||null;
+  if(wsdTool&&wsdTool!=='sig'){wsdSig=null;}
+  document.querySelectorAll('.pal[data-wtool]').forEach(b=>
+    b.classList.toggle('wson',b.dataset.wtool===wsdTool));
+  document.body.classList.toggle('wtool',!!wsdTool);
+  render();
+}
 const wsymOf=w=>(w&&w.start&&WSYM[w.start.sym])?w.start.sym:'start';
 /* Wo sitzt der Startknopf? Über der ersten Schrittgrenze, oberhalb des Rasters. */
 function wsdStartXY(x){return{x:x(0),y:22};}
@@ -7237,31 +7274,7 @@ function wsdPunktXY(ri,i,x,y1,y0){
   return{x:x(i),y:r.soll[i]?y1(ri):y0(ri)};
 }
 const WSDDIAG=[[1,-1],[1,1],[-1,1],[-1,-1]];
-function wsdVersetzt(p,sx,sy){return{x:p.x+sx*WSDG.DD,y:p.y+sy*WSDG.DD};}
-/* Die vier versetzten Punkte um eine Kreuzung — beim Startknopf eigene, sonst Gitterpunkte */
-function wsdDiagPunkte(ri,i,x,y1,y0,belegt){
-  const w=state.wsd,nz=w.zeilen.length,nn=wsdSpalten();
-  if(ri<0){
-    const p=wsdPunktXY(ri,i,x,y1,y0);
-    let s='';
-    for(const[sx,sy]of WSDDIAG){
-      const q=wsdVersetzt(p,sx,sy);
-      s+=`<g class="wdiag" data-diag="${ri}.${i}.${sx}.${sy}">`+
-         `<circle class="gh" cx="${q.x}" cy="${q.y}" r="7"><title>Zwischenpunkt</title></circle>`+
-         `<circle class="gp" cx="${q.x}" cy="${q.y}" r="1.35"/></g>`;
-    }
-    return s;
-  }
-  const lv=w.zeilen[ri].soll[i]?1:0;
-  let s='';
-  for(const[c,r]of wsdUmPunkt(ri,i,lv,nz)){
-    const q=wsdGitterXY(c,r,x,y1,y0,nz,nn);
-    s+=`<g class="wdiag" data-git="${c}.${r}">`+
-       `<circle class="gh" cx="${q.x}" cy="${q.y}" r="7"><title>Zwischenpunkt</title></circle>`+
-       `<circle class="gp" cx="${q.x}" cy="${q.y}" r="1.35"/></g>`;
-  }
-  return s;
-}
+
 /* Die halbfertige Linie samt der Punkte, die gerade zur Wahl stehen.
    Nach dem ersten versetzten Punkt darf man beliebig viele weitere setzen — auch die
    von ganz anderen Rasterpunkten. Ein Klick auf einen Rasterpunkt beendet die Linie. */
@@ -7271,47 +7284,47 @@ function wsdBauVorschau(x,y1,y0){
   if(wsdSig.ri>=0&&!z[wsdSig.ri])return'';
   let s='';
   const pts=[wsdPunktXY(wsdSig.ri,wsdSig.i,x,y1,y0)];
-  for(const q of wsdSig.pfad)pts.push(wsdPfadXY(q,x,y1,y0,nz));
-  if(wsdSig.ziel)pts.push(wsdPunktXY(wsdSig.ziel.ri,wsdSig.ziel.i,x,y1,y0));
+  for(const q of wsdSig.pfad)pts.push(wsdPfadXY(q));
   const roh=pts.slice();
-  if(wsdSig.zu&&!wsdSig.ziel)roh.push(wsdSig.zu);
+  /* Der naechste Klick rastet auf den Rasterpunkt unter dem Zeiger */
+  let fang=null;
+  if(wsdSig.zu){fang={x:wSnap(wsdSig.zu.x),y:wSnap(wsdSig.zu.y)};roh.push(fang);}
   s+=`<polyline class="wsigzieh" points="${roh.map(p=>p.x+','+p.y).join(' ')}"/>`;
-  if(!wsdSig.pfad.length){
-    /* zuerst die vier Punkte um den Startpunkt */
-    s+=wsdDiagPunkte(wsdSig.ri,wsdSig.i,x,y1,y0,null);
-  }else if(wsdSig.ziel){
-    /* Ziel steht fest — jetzt ist einer seiner vier Punkte Pflicht */
-    s+=wsdDiagPunkte(wsdSig.ziel.ri,wsdSig.ziel.i,x,y1,y0,null);
-  }else{
-    /* dazwischen alle Gitterpunkte, dazu die Rasterpunkte als möglicher Abschluss */
-    const nn2=wsdSpalten();
-    const xs=wsdGitterX(x,nn2),ys=wsdGitterY(y1,y0,nz);
-    for(let c=0;c<xs.length;c++)for(let r=0;r<ys.length;r++)
-      s+=`<g class="wgit" data-git="${c}.${r}">`+
-         `<circle class="gh" cx="${xs[c]}" cy="${ys[r]}" r="7"><title>Zwischenpunkt</title></circle>`+
-         `<circle class="gp" cx="${xs[c]}" cy="${ys[r]}" r="1.35"/></g>`;
-    /* und die Ecken der schon gelegten Linien: dort kann man sich anhängen */
-    s+=wsdAnhaengePunkte(x,y1,y0);
-  }
+  if(fang)s+=`<circle class="wfangpkt" cx="${fang.x}" cy="${fang.y}" r="4"/>`;
+  /* die Ecken der schon gelegten Linien: dort kann man sich anhängen */
+  s+=wsdAnhaengePunkte(x,y1,y0);
   return s;
 }
 /* Zu jedem Pfeil, der an einem Zylinder beginnt, gehört die Frage: WER meldet das?
    Deshalb entsteht gleich ein Feld an einem der anderen versetzten Punkte des
    Startpunktes. Verschieben lässt es sich danach frei. */
+/* Wo liegt der Punkt einer Zeile an einer Schrittgrenze — ohne die Zeichenhelfer */
+function wsdRohPunkt(ri,i){
+  const w=state.wsd,G=WSDG;
+  if(!w)return null;
+  const T0=G.TOP+(w.start?G.START:0);
+  if(ri<0)return{x:G.LW+i*G.SW,y:22};
+  const r=w.zeilen[ri];
+  if(!r)return null;
+  const ob=T0+ri*(G.RH+G.GAP);
+  return{x:G.LW+i*G.SW,y:r.soll[i]?ob+WR:ob+3*WR};
+}
 function wsdSigNeu(w,l){
   const ri=w.zeilen.findIndex(z=>z.c===l.a);
   const r=w.zeilen[ri],c=r&&comp(r.c);
   if(c&&c.type==='zylinder'){
     /* In welche Ecke geht der Pfeil? Am Startknopf steht der Versatz direkt drin,
-       an einer Zeile ist es ein Gitterpunkt — dann sagt seine Lage in wsdUmPunkt,
+       an einer Zeile ist es ein Rasterpunkt — dann sagt seine Lage,
        welche der vier Ecken gemeint war. */
+    /* Das Feld setzt sich auf die Gegenseite des ersten Stuetzpunktes — dorthin,
+       wo der Pfeil NICHT laeuft. */
     const q0=l.pfad&&l.pfad[0];
     let d=[1,-1];
-    if(q0&&q0.d)d=q0.d;
-    else if(q0&&q0.g){
-      const vier=wsdUmPunkt(ri,l.ia,r.soll[l.ia]?1:0,w.zeilen.length);
-      const k=vier.findIndex(v=>v[0]===q0.g[0]&&v[1]===q0.g[1]);
-      if(k>=0)d=[(k%2)?1:-1,k<2?-1:1];
+    if(q0&&q0.g){
+      const px=q0.g[0]*WR,py=q0.g[1]*WR;
+      d=[px>=0?1:-1,-1];
+      const rp=wsdRohPunkt(ri,l.ia);
+      if(rp){d=[px>=rp.x?1:-1,py>=rp.y?1:-1];}
     }
     l.lbl={t:'NAME',d:[-d[0],d[1]],dx:0,dy:0};
   }
@@ -7352,53 +7365,6 @@ function wsdLblStatus(l){
   if(!soll.length)return'';
   return soll.some(x=>x.toUpperCase()===t)?'ok':'falsch';
 }
-/* Das Menü eines Signalpfeils. Was darin steht, hängt davon ab, was der Pfeil ist:
-   nur eine Linie, die an einer anderen hängt, kennt UND und ODER. */
-let wsigSel=null;
-function wsigMenuWeg(){
-  const m=el('wsigMenu');
-  if(m)m.remove();
-  if(wsigSel!=null){wsigSel=null;render();}
-}
-function wsigMenuZeig(i,mx,my){
-  const w=state.wsd,l=w&&w.sigl[i];
-  if(!l)return;
-  wsigMenuWeg();
-  wsigSel=i;
-  const eintraege=[];
-  if(l.anSig){
-    eintraege.push(['oder','ODER-Bedingung (Punkt)']);
-    eintraege.push(['und','UND-Bedingung (Schrägstrich)']);
-  }
-  if(l.lbl)eintraege.push(['lbl','Bezeichnung ändern …']);
-  eintraege.push(['weg','Pfeil löschen']);
-  const m=document.createElement('div');
-  m.id='wsigMenu';m.className='kmenu';
-  m.innerHTML=eintraege.map(z=>{
-    const an=(z[0]==='oder'&&l.vk!=='und')||(z[0]==='und'&&l.vk==='und');
-    return`<button data-wm="${z[0]}"${an?' class="an"':''}>${z[1]}</button>`;
-  }).join('');
-  document.body.appendChild(m);
-  m.style.left=Math.min(mx,window.innerWidth-240)+'px';
-  m.style.top=Math.min(my,window.innerHeight-40*eintraege.length-20)+'px';
-  m.addEventListener('click',ev=>{
-    const b=ev.target.closest('[data-wm]');
-    if(!b)return;
-    const k=b.dataset.wm,ll=state.wsd.sigl[i];
-    if(!ll){wsigMenuWeg();return;}
-    if(k==='weg'){pushUndo();state.wsd.sigl.splice(i,1);}
-    else if(k==='oder'){pushUndo();ll.vk=null;}
-    else if(k==='und'){pushUndo();ll.vk='und';}
-    else if(k==='lbl'){wsigMenuWeg();wsdLblFrage(ll);return;}
-    wsigMenuWeg();render();saveWS();
-  });
-  render();
-}
-document.addEventListener('pointerdown',e=>{
-  if(!el('wsigMenu'))return;
-  if(e.target.closest&&(e.target.closest('#wsigMenu')||e.target.closest('[data-sig]')))return;
-  wsigMenuWeg();
-},true);
 function wsdLblFrage(l){
   if(!l||!l.lbl)return;
   const ein=prompt('Wer meldet das? Bezeichnung des Signalgliedes, z. B. -BG1:',l.lbl.t||'NAME');
@@ -7430,12 +7396,8 @@ function wsdAnhaengePunkte(x,y1,y0){
   }
   return s;
 }
-/* Ein Punkt des Pfades: entweder der Versatz eines Rasterpunktes oder ein Gitterpunkt */
-function wsdPfadXY(q,x,y1,y0,nz){
-  if(q.g)return wsdGitterXY(q.g[0],q.g[1],x,y1,y0,nz,wsdSpalten());
-  const ri=q.ri!=null?q.ri:(q.a==='start'?-1:state.wsd.zeilen.findIndex(r=>r.c===q.a));
-  return wsdVersetzt(wsdPunktXY(ri,q.i,x,y1,y0),q.d[0],q.d[1]);
-}
+/* Ein Stützpunkt des Pfades liegt auf dem Raster */
+function wsdPfadXY(q){return wsdRasterXY(q.g);}
 /* Senkrechte Pfeile zwischen den Zeilen. Sie werden nicht geraten, sondern gezogen:
    vom Anfasser auf einer Linie zu der Zeile, deren Bewegung dieses Signal auslöst.
    Gezeichnet werden sie NEBEN der Schrittgrenze, ein Stück in den Schritt hinein, den
@@ -7500,8 +7462,8 @@ function wsdSignale(x,y1,y0){
       const vx=p2.x-q2.x,vy=p2.y-q2.y,vl=Math.hypot(vx,vy)||1;
       const ux=vx/vl,uy=vy/vl,sp=8;
       const bx=p2.x-ux*sp,by=p2.y-uy*sp;
-      s+=`<g class="wsig${wsigSel===li?' gewaehlt':''}" data-sig="${li}">`+
-         `<title>Signallinie — anklicken zum Bearbeiten</title>`+
+      s+=`<g class="wsig" data-sig="${li}">`+
+         `<title>Signallinie — mit einem Werkzeug aus dem Baukasten bearbeiten</title>`+
          `<polyline class="sh" points="${pts.map(p=>p.x+','+p.y).join(' ')}"/>`+
          `<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}"/>`+
          `<circle class="sp" cx="${p1.x}" cy="${p1.y}" r="3.4"/>`+
@@ -7518,7 +7480,7 @@ function wsdSignale(x,y1,y0){
          würde ein Klick darauf den Pfeil löschen. */
       if(l.lbl){
         const dd=l.lbl.d||[1,-1];
-        const q=wsdVersetzt(p1,dd[0],dd[1]);
+        const q={x:p1.x+dd[0]*WR*0.8,y:p1.y+dd[1]*WR*0.8};
         const lx=q.x+dd[0]*5+(l.lbl.dx||0),ly=q.y+4+(l.lbl.dy||0);
         const txt=l.lbl.t||'NAME';
         const bw=Math.max(30,txt.length*8.2),anch=dd[0]<0?'end':'start';
@@ -7680,6 +7642,8 @@ function palLinksSetz(){
   const sy=state.wsd?wsymOf(state.wsd):null;
   document.querySelectorAll('.pal[data-wsym]').forEach(x=>
     x.classList.toggle('wson',!!(state.wsd&&state.wsd.start)&&x.dataset.wsym===sy));
+  document.querySelectorAll('.pal[data-wtool]').forEach(x=>
+    x.classList.toggle('wson',x.dataset.wtool===wsdTool));
 }
 function applyPalPane(){
   /* Beide Klassen hier setzen — dann stimmt die Palette auch ohne vorheriges Zeichnen */
@@ -9888,86 +9852,64 @@ svgW.addEventListener('pointerdown',e=>{
     }
     e.preventDefault();return;
   }
-  /* Eine Signallinie anklicken öffnet ihr Menü — Löschen steht dort drin.
-     Sofort zu löschen war zu ruppig: ein Fehlklick kostete die ganze Linie. */
+  /* Was mit einem Signalpfeil geschieht, sagt das Werkzeug aus dem Baukasten —
+     genau wie in den beiden anderen Plänen. Ohne Werkzeug passiert nichts. */
   const sg=e.target.closest('[data-sig]');
-  if(sg&&!wsdSig){
-    wsigMenuZeig(+sg.dataset.sig,e.clientX,e.clientY);
+  if(sg&&!wsdSig&&wsdTool&&wsdTool!=='sig'){
+    const i2=+sg.dataset.sig,l2=w.sigl[i2];
+    if(l2){
+      if(wsdTool==='weg'){pushUndo();w.sigl.splice(i2,1);render();saveWS();}
+      else if(wsdTool==='oder'&&l2.anSig){pushUndo();l2.vk=null;render();saveWS();}
+      else if(wsdTool==='und'&&l2.anSig){pushUndo();l2.vk='und';render();saveWS();}
+      else if(wsdTool==='lbl'){
+        if(!l2.lbl)l2.lbl={t:'NAME',d:[1,-1],dx:0,dy:0};
+        wsdLblFrage(l2);
+      }
+    }
     e.preventDefault();return;
   }
   /* Eine Signallinie entsteht in vier Klicks. Reihenfolge: Punkt 1, sein versetzter
      Punkt, Punkt 2, dessen versetzter Punkt. Punkt 2 darf derselbe wie Punkt 1 sein. */
-  /* Jeder versetzte Punkt ist ein Stützpunkt. Der erste muss zum Startpunkt gehören,
-     danach darf man jeden nehmen — auch die von ganz anderen Rasterpunkten. */
-  /* Der erste versetzte Punkt gehört zum Startpunkt, der letzte zum Zielpunkt.
-     Dazwischen setzt man beliebig viele Punkte des Zwischengitters. */
-  /* Der Startknopf hat eigene Versatzpunkte, alles andere liegt auf dem Gitter. */
-  const dg=e.target.closest('[data-diag]');
-  if(dg&&wsdSig&&!wsdSig.pfad.length){
-    const[ri,i,sx,sy]=dg.dataset.diag.split('.').map(Number);
-    if(ri===wsdSig.ri&&i===wsdSig.i){
-      wsdSig.pfad.push({ri,i,d:[sx,sy]});
-      render();e.preventDefault();return;
-    }
-  }
+  /* Eine Signallinie entsteht frei: Startpunkt anklicken, dann beliebig viele
+     Rasterpunkte, dann den Zielpunkt. Keine Pflichtpunkte mehr — man klickt hin,
+     wo die Linie langlaufen soll. */
   const ah=e.target.closest('[data-anh]');
-  if(ah&&wsdSig&&wsdSig.pfad.length&&!wsdSig.ziel){
+  if(ah&&wsdSig&&wsdSig.pfad.length){
     const[sid,k]=ah.dataset.anh.split('.').map(Number);
     pushUndo();
     const kenn=q=>q<0?'start':w.zeilen[q].c;
-    wsdSigNeu(w,{id:w.sigId++,a:kenn(wsdSig.ri),ia:wsdSig.i,anSig:{id:sid,k},
-      pfad:wsdSig.pfad.map(q=>q.g?{g:q.g}:{a:kenn(q.ri),i:q.i,d:q.d})});
+    wsdSigNeu(w,{id:w.sigId++,v:2,a:kenn(wsdSig.ri),ia:wsdSig.i,anSig:{id:sid,k},
+      pfad:wsdSig.pfad.slice()});
     w.sig=true;wsdSig=null;
     render();saveWS();e.preventDefault();return;
-  }
-  const gt=e.target.closest('[data-git]');
-  if(gt&&wsdSig){
-    const[c,r]=gt.dataset.git.split('.').map(Number);
-    if(wsdSig.ziel){
-      /* Abschluss: dieser Gitterpunkt gehört zum Zielpunkt */
-      pushUndo();
-      const kenn=q=>q<0?'start':w.zeilen[q].c;
-      const pf=wsdSig.pfad.map(q=>q.g?{g:q.g}:{a:kenn(q.ri),i:q.i,d:q.d});
-      pf.push({g:[c,r]});
-      wsdSigNeu(w,{id:w.sigId++,a:kenn(wsdSig.ri),ia:wsdSig.i,b:kenn(wsdSig.ziel.ri),ib:wsdSig.ziel.i,pfad:pf});
-      w.sig=true;wsdSig=null;
-      render();saveWS();e.preventDefault();return;
-    }
-    wsdSig.pfad.push({g:[c,r]});
-    render();e.preventDefault();return;
   }
   const an=e.target.closest('[data-anch]');
   if(an){
     const[ri,i]=an.dataset.anch.split('.').map(Number);
     if(ri<0&&wsdStartPick){wsdStartPick=false;render();e.preventDefault();return;}
     const p=wsdPunkt(e);
-    /* Ein Rasterpunkt wählt das Ziel. Liegt der zuletzt gesetzte Stützpunkt schon auf
-       einem seiner vier Versätze, ist die Linie damit fertig — dann noch einmal zu
-       fragen wäre lästig. Sonst muss einer der vier gewählt werden.
-       Zwei Punkte braucht es aber immer: einen am Startpunkt und einen am Ziel. Bei
-       einer Schleife auf denselben Punkt fallen die vier sonst zusammen. */
-    if(wsdSig&&wsdSig.pfad.length&&!wsdSig.ziel){
-      const nz2=w.zeilen.length;
-      const letzt=wsdSig.pfad[wsdSig.pfad.length-1];
-      const lv=ri>=0&&w.zeilen[ri]?(w.zeilen[ri].soll[i]?1:0):0;
-      const vier=ri>=0?wsdUmPunkt(ri,i,lv,nz2):[];
-      const passt=wsdSig.pfad.length>=2&&letzt&&letzt.g&&
-        vier.some(v=>v[0]===letzt.g[0]&&v[1]===letzt.g[1]);
-      if(passt){
-        pushUndo();
-        const kenn=q=>q<0?'start':w.zeilen[q].c;
-        wsdSigNeu(w,{id:w.sigId++,a:kenn(wsdSig.ri),ia:wsdSig.i,b:kenn(ri),ib:i,
-          pfad:wsdSig.pfad.map(q=>q.g?{g:q.g}:{a:kenn(q.ri),i:q.i,d:q.d})});
-        w.sig=true;wsdSig=null;
-        render();saveWS();e.preventDefault();return;
-      }
-      wsdSig.ziel={ri,i};
-      render();e.preventDefault();return;
+    /* Ein zweiter Rasterpunkt schliesst die Linie ab — sofort, ohne Rueckfrage.
+       Nur eine Schleife auf denselben Punkt braucht einen Umweg, sonst waere sie
+       ein Strich der Laenge null. */
+    if(wsdSig&&(wsdSig.pfad.length||(ri!==wsdSig.ri||i!==wsdSig.i))){
+      pushUndo();
+      const kenn=q=>q<0?'start':w.zeilen[q].c;
+      wsdSigNeu(w,{id:w.sigId++,v:2,a:kenn(wsdSig.ri),ia:wsdSig.i,b:kenn(ri),ib:i,
+        pfad:wsdSig.pfad.slice()});
+      w.sig=true;wsdSig=null;
+      render();saveWS();e.preventDefault();return;
     }
+    if(wsdTool!=='sig')return;
     wsdSig={ri,i,pfad:[],ziel:null,zu:p};
     render();e.preventDefault();return;
   }
-  /* Klick daneben bricht die angefangene Linie ab */
+  /* Klick auf die Flaeche: der naechste Stuetzpunkt, eingerastet aufs Raster */
+  if(wsdSig&&e.target.closest('[data-wfang]')){
+    const p=wsdPunkt(e);
+    wsdSig.pfad.push({g:[Math.round(p.x/WR),Math.round(p.y/WR)]});
+    render();e.preventDefault();return;
+  }
+  /* Klick ganz daneben bricht die angefangene Linie ab */
   if(wsdSig){wsdSig=null;render();e.preventDefault();return;}
   const gr=e.target.closest('[data-grip]');
   if(gr){
@@ -10115,6 +10057,12 @@ function refreshPal(){
     /* Name einmalig sichern — im Vorschau-SVG stehen Texte (z. B. „6 bar“), die sonst
        bei jedem Neuaufbau mit in die Beschriftung wandern würden */
     if(b.dataset.name==null)b.dataset.name=b.textContent.trim();
+    if(b.dataset.wtool){
+      b.innerHTML=`<svg viewBox="-26 -16 52 36" preserveAspectRatio="xMidYMid meet">`+
+        `<g class="sym">${WTOOLSVG[b.dataset.wtool]||''}</g></svg>`+
+        `<span>${b.dataset.name}</span>`;
+      return;
+    }
     if(b.dataset.wsym){
       const sd=WSYM[b.dataset.wsym];
       b.innerHTML=`<svg viewBox="-26 -16 52 36" preserveAspectRatio="xMidYMid meet">`+
@@ -10489,6 +10437,12 @@ document.querySelectorAll('.pal').forEach(b=>{
     if(simOn||symMode)return;
     /* Die Symbole des Funktionsdiagramms sind keine Bauteile — sie setzen das
        Eingabeelement über dem Raster. */
+    if(b.dataset.wtool){
+      wsdInit();
+      planFokus='w';applyPalPane();renderRBar();renderTabs();
+      wsdToolSetz(wsdTool===b.dataset.wtool?null:b.dataset.wtool);
+      return;
+    }
     if(b.dataset.wsym){
       const w2=wsdInit();
       pushUndo();
