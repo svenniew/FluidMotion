@@ -147,9 +147,12 @@ body{margin:0;font:var(--fs-text)/1.45 system-ui,"Segoe UI",sans-serif;backgroun
    fuer sich, und die Grenze dazwischen laesst sich ziehen, genau wie rechts. */
 #palParts{flex:1;overflow:hidden;margin-top:10px;padding-top:6px;padding-right:4px;border-top:1px solid var(--border);
   display:flex;flex-direction:column;gap:0}
-/* Steckt kein Dock mehr in der linken Leiste, schrumpft sie auf das Simulationsfenster */
+/* Steckt kein Dock mehr in der linken Leiste, ist sie ganz zu — sie traegt ja
+   nichts anderes mehr. Ein Dock findet trotzdem zurueck: beim Ziehen an den
+   linken Rand zeigt die Vorschau, wohin es kaeme. */
 body.palleer #palParts{display:none}
-body.palleer #palette{width:auto}
+body.palleer #palette{width:0;padding:0;border-right:none}
+body.palleer #palGrip{display:none}
 /* Jeder Baukasten ist eine eigene Karte in der Farbe seines Plans — blau für die
    Pneumatik, bernstein für den Stromlaufplan. Die Farbe hängt am Inhalt, nicht daran,
    wo der Kasten gerade steht oder welcher Plan aktiv ist.
@@ -580,6 +583,10 @@ body.wsdpick #paneL,body.wsdpick #paneE{cursor:copy}
 .tile svg{width:100%;height:100%;display:block}
 .tilecap{font-size:var(--fs-mini);color:var(--muted);margin-top:2px}
 h1{font-size:var(--fs-kopf);margin:0 0 10px;letter-spacing:.01em}
+/* Der Name steht als erstes in der oberen Leiste — dann braucht die linke Leiste
+   nichts mehr zu tragen als ihre Docks und kann ganz zugehen. */
+#tabbar .apptitel{font-size:var(--fs-titel);font-weight:600;letter-spacing:.01em;
+  padding:0 10px 0 3px;white-space:nowrap;user-select:none;color:var(--text)}
 h3{font-size:var(--fs-titel);margin:0 0 10px}
 .grp{font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:14px 0 4px}
 button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 9px;cursor:pointer;transition:border-color .12s,background .12s}
@@ -893,7 +900,6 @@ g.comp{cursor:move}
 </style>
 
 <div id="palette">
-  <h1>Pneumatik-Editor</h1>
   <div id="palParts">
   <div id="simBox" class="dock dockpanel">
     <header data-dockdrag="simBox"><span id="icSim"></span><span>Simulation</span>
@@ -1634,29 +1640,41 @@ function stapelBau(host,ids,g){
     }
     const bx=el(id);
     host.appendChild(bx);
-    bx.style.flex=(docks[id].fh>0?docks[id].fh:1)+' 1 0';
+    /* Ohne eigenen Anteil nimmt ein Fenster genau die Hoehe seines Inhalts — dann
+       rollt darin nichts, was nicht rollen muss. Ein Baukasten nimmt den Rest;
+       seine Kacheln rollen ohnehin. Wer die Grenze zieht, legt einen Anteil fest,
+       und der gilt dann. */
+    if(docks[id].fh>0){bx.style.flex=docks[id].fh+' 1 0';bx.style.maxHeight='';}
+    else if(bx.classList.contains('dockpanel')){
+      bx.style.flex='0 1 auto';
+      /* Ein langes Fenster darf den Stapel nicht auffressen */
+      bx.style.maxHeight='60%';
+    }else{bx.style.flex='1 1 0';bx.style.maxHeight='';}
   });
 }
 docks=dockVorgabe();
 try{
   const g=JSON.parse(localStorage.getItem('pneu-docks')||'null');
-  if(g&&g.d){docks=g.d;if(g.zu)for(const k in dockZu)dockZu[k]=!!g.zu[k];}
+  if(g&&g.d){
+    docks=g.d;
+    if(g.zu)for(const k in dockZu)dockZu[k]=!!g.zu[k];
+    /* Aus der kurzen Fassung, in der die Simulation einen festen Anteil bekam:
+       den wieder abgeben, sonst rollt sie, obwohl ihr Inhalt hineinpasst. */
+    if(g.v!==2&&docks.simBox)delete docks.simBox.fh;
+  }
   else{
     /* Umzug aus der alten Fassung mit zwei Andock-Schaltern */
     if(localStorage.getItem('pneu-rdock')==='1')docks.palE={wo:'rechts',i:0};
     if(localStorage.getItem('pneu-rdockw')==='1')docks.palW={wo:'rechts',i:1};
   }
 }catch(e){docks=dockVorgabe();}
-/* Die Simulation ist kleiner als ein Baukasten — sie bekommt von Haus aus
-   einen kleineren Anteil an der Hoehe der Leiste. */
-if(docks.simBox&&!(docks.simBox.fh>0))docks.simBox.fh=0.5;
 for(const id of DOCKID)if(!docks[id]||!docks[id].wo)
   docks[id]=DOCKSTD[id]==='rechts'?{wo:'rechts'}:{wo:'links'};
 /* Umzug aus der Fassung mit zwei festen Faechern: aus i wird eine Reihenfolge */
 for(const id of DOCKID)if(docks[id].wo==='rechts'&&docks[id].ord==null)
   docks[id].ord=docks[id].i?1:0;
 function saveDock(){try{
-  localStorage.setItem('pneu-docks',JSON.stringify({d:docks,zu:dockZu}));
+  localStorage.setItem('pneu-docks',JSON.stringify({v:2,d:docks,zu:dockZu}));
 }catch(e){}}
 /* Ist der Plan offen, zu dem dieses Dock gehoert? Der pneumatische ist immer da. */
 const planOffen=p=>p==='e'?epOn():(p==='w'?wsdOn():true);
@@ -9096,7 +9114,7 @@ function updTitle(){
 }
 function renderTabs(){
   updTitle();
-  el('tabbar').innerHTML=tabs.map((t,i)=>
+  el('tabbar').innerHTML='<span class="apptitel">Pneumatik-Editor</span>'+tabs.map((t,i)=>
     `<div class="tab${(!symMode&&i===activeTab)?' act':''}${simOn&&i===simTabIdx?' simtab':''}" data-tab="${i}" title="Doppelklick = umbenennen"><span>${esc(t.name)}</span><button class="tclose" data-tclose="${i}" title="Plan schließen">${ICO.x}</button></div>`
   ).join('')+`<button id="tabAdd" title="Neuer Plan">${ICO.plus}</button>`+
   (symMode?`<div class="tab symtab act" title="Symbol-Editor"><span>Symbole</span><button class="tclose" id="symTabClose" title="Symbol-Editor schließen">${ICO.x}</button></div>`:'')+
@@ -10915,7 +10933,7 @@ function dockZielRect(z,id){
        Fitzelchen in der Ecke. Also aus der Leiste selbst rechnen. */
     const pal=el('palette').getBoundingClientRect();
     const pp=el('palParts'),vor=pp&&pp.previousElementSibling;
-    const oben=vor?vor.getBoundingClientRect().bottom+10:(pal.top+200);
+    const oben=vor?vor.getBoundingClientRect().bottom+10:(pal.top+8);
     const br=Math.max(160,palW,pal.width);
     return{x:pal.left,y:oben,w:br,h:Math.max(140,pal.bottom-oben-10)};
   }
