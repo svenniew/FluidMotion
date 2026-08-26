@@ -198,12 +198,13 @@ body.palleer #palette{width:auto}
 .dockkante:hover{background:color-mix(in srgb,var(--palakz) 34%,transparent)}
 /* Die freien Docks liegen in einer eigenen Ebene ueber allem */
 #dockFrei{position:fixed;inset:0;pointer-events:none;z-index:8}
-#dockMenu{position:fixed;z-index:30;background:var(--panel);border:1px solid var(--border);
+#wsigMenu.kmenu button.an{background:color-mix(in srgb,var(--accent) 30%,transparent);font-weight:600}
+#dockMenu,#wsigMenu{position:fixed;z-index:30;background:var(--panel);border:1px solid var(--border);
   border-radius:9px;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.36);display:flex;flex-direction:column;
   gap:2px;min-width:200px}
-#dockMenu button{text-align:left;padding:5px 9px;font-size:var(--fs-neben);border:none;background:none;
+#dockMenu button,#wsigMenu button{text-align:left;padding:5px 9px;font-size:var(--fs-neben);border:none;background:none;
   color:var(--text);border-radius:6px;cursor:pointer}
-#dockMenu button:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+#dockMenu button:hover,#wsigMenu button:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 #dockZonen{position:fixed;inset:0;pointer-events:none;z-index:20;display:none}
 #dockZonen.an{display:block}
 /* Eine einzige Vorschau: sie zeigt nicht die Zone, sondern das Ergebnis — genau den
@@ -440,15 +441,27 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 #svgW .wslbl.falsch text,.wsd .wslbl.falsch text{fill:#e08a2b}
 #svgW .wslbl:hover .lh{fill:var(--ink);opacity:.12}
 /* Die vier um 45° versetzten Punkte — sie erscheinen nur, solange man eine Linie legt */
-#svgW .wdiag{fill:var(--paper);stroke:var(--accent);stroke-width:1.6;cursor:pointer}
-#svgW .wdiag:hover,#svgW .wdiag.on{fill:var(--accent)}
+/* Das Raster der Zwischenpunkte sieht aus wie das Punktraster der beiden anderen
+   Pläne: kleine Punkte in der Rasterfarbe, keine Knöpfe. Erst unter dem Zeiger wird
+   daraus ein Griff. Die Trefferfläche bleibt groß und unsichtbar. */
+#svgW .wgit .gh,#svgW .wdiag .gh{fill:transparent;cursor:pointer}
+#svgW .wgit .gp,#svgW .wdiag .gp{pointer-events:none;
+  transition:r .09s linear,fill .09s linear,opacity .09s linear}
+#svgW .wgit .gp{fill:var(--grid);opacity:.6}
+#svgW .wdiag .gp{fill:var(--accent);opacity:.9;r:2.4}
+#svgW .wgit:hover .gp,#svgW .wdiag:hover .gp{fill:var(--accent);opacity:1;r:3.6}
 /* Zwischenpunkte: kleiner und ruhiger als die vier am Start- und Zielpunkt */
-#svgW .wgit{fill:var(--paper);stroke:var(--muted);stroke-width:1.2;opacity:.55;cursor:pointer}
-#svgW .wgit:hover{opacity:1;fill:var(--accent);stroke:var(--accent)}
+
 #svgW .wsig .sh,.wsd .wsig .sh{fill:none}
 #svgW .wsig .sp,.wsd .wsig .sp{fill:var(--muted);stroke:none}
 /* Knotenpunkt: hier läuft eine zweite Bedingung in dieselbe Signallinie */
 #svgW .wsig .sk,.wsd .wsig .sk{fill:var(--muted);stroke:var(--paper);stroke-width:1.2}
+#svgW .wsig .sq,.wsd .wsig .sq{stroke:var(--muted);stroke-width:2.2;fill:none}
+#svgW .wsig:hover .sq{stroke:#e5534b}
+/* Der ausgewählte Pfeil bleibt hervorgehoben, solange sein Menü offen ist */
+#svgW .wsig.gewaehlt line:not(.sh),#svgW .wsig.gewaehlt polyline:not(.sh){stroke:var(--accent)}
+#svgW .wsig.gewaehlt polygon{fill:var(--accent)}
+#svgW .wsig.gewaehlt .sk,#svgW .wsig.gewaehlt .sp{fill:var(--accent)}
 #svgW .wsig:hover .sk{fill:#e5534b}
 /* Anhängepunkte auf bestehenden Linien, solange man eine neue legt */
 #svgW .wanh{fill:var(--paper);stroke:var(--muted);stroke-width:1.4;opacity:.8;cursor:pointer}
@@ -868,7 +881,7 @@ g.comp{cursor:move}
       <button data-w="leer" title="Alle gezeichneten Linien auf null zurücksetzen">Zurücksetzen</button>
       <span class="wgrp"><button data-w="fitb" title="Volle Breite ins Bild">Breite</button><button data-w="fitg" title="Den ganzen Plan ins Bild">Ganz</button></span>
     </div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 03.09.2026 &middot; 13:30</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 03.09.2026 &middot; 17:10</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -1157,6 +1170,7 @@ function wsdInit(){
      Löschen einer dritten nicht auf einmal eine falsche meinen. */
   if(!w.sigId)w.sigId=1;
   for(const l of w.sigl)if(l.id==null)l.id=w.sigId++;
+  if(typeof wsigSel==='number'&&!w.sigl[wsigSel])wsigSel=null;
   if(w.start&&w.start.c!=null&&!comp(w.start.c))w.start.c=null;
   if(!w.schritte)w.schritte=4;
   /* Zylinder kommen von selbst hinein — sie sind die Arbeitsglieder, um die es geht.
@@ -7232,8 +7246,9 @@ function wsdDiagPunkte(ri,i,x,y1,y0,belegt){
     let s='';
     for(const[sx,sy]of WSDDIAG){
       const q=wsdVersetzt(p,sx,sy);
-      s+=`<circle class="wdiag" data-diag="${ri}.${i}.${sx}.${sy}" `+
-         `cx="${q.x}" cy="${q.y}" r="5.5"><title>Zwischenpunkt</title></circle>`;
+      s+=`<g class="wdiag" data-diag="${ri}.${i}.${sx}.${sy}">`+
+         `<circle class="gh" cx="${q.x}" cy="${q.y}" r="7"><title>Zwischenpunkt</title></circle>`+
+         `<circle class="gp" cx="${q.x}" cy="${q.y}" r="1.35"/></g>`;
     }
     return s;
   }
@@ -7241,7 +7256,9 @@ function wsdDiagPunkte(ri,i,x,y1,y0,belegt){
   let s='';
   for(const[c,r]of wsdUmPunkt(ri,i,lv,nz)){
     const q=wsdGitterXY(c,r,x,y1,y0,nz,nn);
-    s+=`<circle class="wdiag" data-git="${c}.${r}" cx="${q.x}" cy="${q.y}" r="5.5"><title>Zwischenpunkt</title></circle>`;
+    s+=`<g class="wdiag" data-git="${c}.${r}">`+
+       `<circle class="gh" cx="${q.x}" cy="${q.y}" r="7"><title>Zwischenpunkt</title></circle>`+
+       `<circle class="gp" cx="${q.x}" cy="${q.y}" r="1.35"/></g>`;
   }
   return s;
 }
@@ -7270,7 +7287,9 @@ function wsdBauVorschau(x,y1,y0){
     const nn2=wsdSpalten();
     const xs=wsdGitterX(x,nn2),ys=wsdGitterY(y1,y0,nz);
     for(let c=0;c<xs.length;c++)for(let r=0;r<ys.length;r++)
-      s+=`<circle class="wgit" data-git="${c}.${r}" cx="${xs[c]}" cy="${ys[r]}" r="4.5"><title>Zwischenpunkt</title></circle>`;
+      s+=`<g class="wgit" data-git="${c}.${r}">`+
+         `<circle class="gh" cx="${xs[c]}" cy="${ys[r]}" r="7"><title>Zwischenpunkt</title></circle>`+
+         `<circle class="gp" cx="${xs[c]}" cy="${ys[r]}" r="1.35"/></g>`;
     /* und die Ecken der schon gelegten Linien: dort kann man sich anhängen */
     s+=wsdAnhaengePunkte(x,y1,y0);
   }
@@ -7333,6 +7352,53 @@ function wsdLblStatus(l){
   if(!soll.length)return'';
   return soll.some(x=>x.toUpperCase()===t)?'ok':'falsch';
 }
+/* Das Menü eines Signalpfeils. Was darin steht, hängt davon ab, was der Pfeil ist:
+   nur eine Linie, die an einer anderen hängt, kennt UND und ODER. */
+let wsigSel=null;
+function wsigMenuWeg(){
+  const m=el('wsigMenu');
+  if(m)m.remove();
+  if(wsigSel!=null){wsigSel=null;render();}
+}
+function wsigMenuZeig(i,mx,my){
+  const w=state.wsd,l=w&&w.sigl[i];
+  if(!l)return;
+  wsigMenuWeg();
+  wsigSel=i;
+  const eintraege=[];
+  if(l.anSig){
+    eintraege.push(['oder','ODER-Bedingung (Punkt)']);
+    eintraege.push(['und','UND-Bedingung (Schrägstrich)']);
+  }
+  if(l.lbl)eintraege.push(['lbl','Bezeichnung ändern …']);
+  eintraege.push(['weg','Pfeil löschen']);
+  const m=document.createElement('div');
+  m.id='wsigMenu';m.className='kmenu';
+  m.innerHTML=eintraege.map(z=>{
+    const an=(z[0]==='oder'&&l.vk!=='und')||(z[0]==='und'&&l.vk==='und');
+    return`<button data-wm="${z[0]}"${an?' class="an"':''}>${z[1]}</button>`;
+  }).join('');
+  document.body.appendChild(m);
+  m.style.left=Math.min(mx,window.innerWidth-240)+'px';
+  m.style.top=Math.min(my,window.innerHeight-40*eintraege.length-20)+'px';
+  m.addEventListener('click',ev=>{
+    const b=ev.target.closest('[data-wm]');
+    if(!b)return;
+    const k=b.dataset.wm,ll=state.wsd.sigl[i];
+    if(!ll){wsigMenuWeg();return;}
+    if(k==='weg'){pushUndo();state.wsd.sigl.splice(i,1);}
+    else if(k==='oder'){pushUndo();ll.vk=null;}
+    else if(k==='und'){pushUndo();ll.vk='und';}
+    else if(k==='lbl'){wsigMenuWeg();wsdLblFrage(ll);return;}
+    wsigMenuWeg();render();saveWS();
+  });
+  render();
+}
+document.addEventListener('pointerdown',e=>{
+  if(!el('wsigMenu'))return;
+  if(e.target.closest&&(e.target.closest('#wsigMenu')||e.target.closest('[data-sig]')))return;
+  wsigMenuWeg();
+},true);
 function wsdLblFrage(l){
   if(!l||!l.lbl)return;
   const ein=prompt('Wer meldet das? Bezeichnung des Signalgliedes, z. B. -BG1:',l.lbl.t||'NAME');
@@ -7434,12 +7500,18 @@ function wsdSignale(x,y1,y0){
       const vx=p2.x-q2.x,vy=p2.y-q2.y,vl=Math.hypot(vx,vy)||1;
       const ux=vx/vl,uy=vy/vl,sp=8;
       const bx=p2.x-ux*sp,by=p2.y-uy*sp;
-      s+=`<g class="wsig" data-sig="${li}"><title>Signallinie — klicken zum Entfernen</title>`+
+      s+=`<g class="wsig${wsigSel===li?' gewaehlt':''}" data-sig="${li}">`+
+         `<title>Signallinie — anklicken zum Bearbeiten</title>`+
          `<polyline class="sh" points="${pts.map(p=>p.x+','+p.y).join(' ')}"/>`+
          `<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}"/>`+
          `<circle class="sp" cx="${p1.x}" cy="${p1.y}" r="3.4"/>`+
          (l.anSig
-           ?`<circle class="sk" cx="${p2.x}" cy="${p2.y}" r="4.2"/>`
+           ?((l.vk==='und')
+             /* UND: ein Schrägstrich quer über die Vereinigungsstelle */
+             ?`<line class="sq" x1="${p2.x-uy*6-ux*2}" y1="${p2.y+ux*6-uy*2}" `+
+              `x2="${p2.x+uy*6+ux*2}" y2="${p2.y-ux*6+uy*2}"/>`
+             /* ODER: ein Punkt, so wie im Lehrbuch */
+             :`<circle class="sk" cx="${p2.x}" cy="${p2.y}" r="4.2"/>`)
            :`<polygon points="${bx-uy*3.6},${by+ux*3.6} ${bx+uy*3.6},${by-ux*3.6} ${p2.x},${p2.y}"/>`)+
          '</g>';
       /* Die Bezeichnung steht NEBEN der Linie, in einer eigenen Gruppe — sonst
@@ -9816,12 +9888,12 @@ svgW.addEventListener('pointerdown',e=>{
     }
     e.preventDefault();return;
   }
-  /* Eine Signallinie anklicken entfernt sie wieder */
+  /* Eine Signallinie anklicken öffnet ihr Menü — Löschen steht dort drin.
+     Sofort zu löschen war zu ruppig: ein Fehlklick kostete die ganze Linie. */
   const sg=e.target.closest('[data-sig]');
-  if(sg){
-    pushUndo();
-    w.sigl.splice(+sg.dataset.sig,1);
-    render();saveWS();e.preventDefault();return;
+  if(sg&&!wsdSig){
+    wsigMenuZeig(+sg.dataset.sig,e.clientX,e.clientY);
+    e.preventDefault();return;
   }
   /* Eine Signallinie entsteht in vier Klicks. Reihenfolge: Punkt 1, sein versetzter
      Punkt, Punkt 2, dessen versetzter Punkt. Punkt 2 darf derselbe wie Punkt 1 sein. */
