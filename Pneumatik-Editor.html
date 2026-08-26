@@ -7100,9 +7100,12 @@ function renderWSD(){
      Punkt ist gleich viel wert. Und das Raster liegt über die ganze Fläche, nicht
      nur unter der Zeichnung: wie in den beiden anderen Plänen ist das Papier
      überall kariert, auch neben und unter dem Diagramm. */
+  /* Die Kachel wird um den Radius versetzt und der Punkt um denselben Betrag hinein:
+     dann liegt sein Mittelpunkt auf dem Vielfachen der Rasterweite UND der ganze
+     Kreis in der Kachel. Sonst schneidet der Kachelrand drei Viertel davon ab. */
   const wpat=(id,cls)=>
-    `<pattern id="${id}" width="${WR}" height="${WR}" patternUnits="userSpaceOnUse">`+
-      `<circle cx="0" cy="0" r="${rpr}" class="${cls}"/></pattern>`;
+    `<pattern id="${id}" x="${-rpr}" y="${-rpr}" width="${WR}" height="${WR}" patternUnits="userSpaceOnUse">`+
+      `<circle cx="${rpr}" cy="${rpr}" r="${rpr}" class="${cls}"/></pattern>`;
   let s='<defs>'+wpat('wrast','rp')+wpat('wrastA','rpa')+'</defs>'+
     `<g class="wraster${rasterAn?' legt':''}"><rect x="-6000" y="-6000" width="14000" height="14000" `+
       `fill="url(#${rasterAn?'wrastA':'wrast'})"/></g>`+
