@@ -522,6 +522,8 @@ body.wlegt #svgW .wanch:hover{opacity:1}
    `wsd` steht auch am body, solange das Diagramm offen ist — die Regel traefe dann
    alles im Fenster. Der Druckbereich ist der einzige sichere Anker. */
 #printArea .wstep{display:none}
+/* Auf dem Blatt stoert das Raster — dort zaehlt nur die Zeichnung */
+#printArea .wraster{display:none}
 #svgW .wplus,.wsd .wplus{cursor:pointer}
 #svgW .wplus rect,.wsd .wplus rect{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4;opacity:.6}
 #svgW .wplus text,.wsd .wplus text{fill:var(--muted);text-anchor:middle}
@@ -930,7 +932,7 @@ g.comp{cursor:move}
 <div id="mid">
   <div id="tabbar"></div>
   <div id="canvasWrap"><div id="paneL"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag">Pneumatischer Plan</div></div><div id="split" title="Grenze verschieben"></div><div id="paneR"><div id="paneE"><svg id="svgE" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag">Stromlaufplan</div></div><div id="splitH" title="Grenze verschieben"></div><div id="paneW"><div class="panetag">Weg-Schritt-Diagramm</div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 07.09.2026 &middot; 16:00</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 08.09.2026 &middot; 09:30</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -7087,20 +7089,22 @@ function renderWSD(){
      sie mit der Zeichnung und man sieht sie kaum noch. */
   wsdAusschnitt(W,H);
   const wsc=(viewW.w>0)?(svgW.getBoundingClientRect().width||viewW.w)/viewW.w:1;
-  const rpr=Math.max(0.9,Math.min(3,1.6/wsc)).toFixed(2);
+  /* Auf dem Bildschirm sollen die Punkte so gross wirken wie im pneumatischen Plan —
+     also waechst der Radius beim Herauszoomen mit. */
+  const rpr=Math.max(1.1,Math.min(4,2.1/wsc)).toFixed(2);
   /* Das Muster liegt in <defs> — seine Kreise sind KEINE Nachfahren der Gruppe, die
      es benutzt. Deshalb zwei fertige Muster statt einer Klasse am Behälter. */
   /* Alle Punkte gleich kräftig — im Diagramm gibt es keine Zwischenstufe, jeder
-     Punkt ist gleich viel wert. Und ein Pixel mehr, damit auch rechts und unten
-     noch eine Punktreihe auf der Kante sitzt: sonst schliesst das Raster links
-     bündig ab und rechts bleibt eine Lücke. */
+     Punkt ist gleich viel wert. Und das Raster liegt über die ganze Fläche, nicht
+     nur unter der Zeichnung: wie in den beiden anderen Plänen ist das Papier
+     überall kariert, auch neben und unter dem Diagramm. */
   const wpat=(id,cls)=>
     `<pattern id="${id}" width="${WR}" height="${WR}" patternUnits="userSpaceOnUse">`+
       `<circle cx="0" cy="0" r="${rpr}" class="${cls}"/></pattern>`;
   let s='<defs>'+wpat('wrast','rp')+wpat('wrastA','rpa')+'</defs>'+
-    `<g class="wraster${rasterAn?' legt':''}"><rect x="0" y="0" width="${W+1}" height="${H+1}" `+
+    `<g class="wraster${rasterAn?' legt':''}"><rect x="-6000" y="-6000" width="14000" height="14000" `+
       `fill="url(#${rasterAn?'wrastA':'wrast'})"/></g>`+
-    (rasterAn?`<rect class="wfang" data-wfang="1" x="0" y="0" width="${W}" height="${H}"/>`:'');
+    (rasterAn?`<rect class="wfang" data-wfang="1" x="-6000" y="-6000" width="14000" height="14000"/>`:'');
   /* Die Masse merken: waehrend des Legens entscheidet sich daran, ob ein Klick noch
      ins Diagramm gehört oder daneben. */
   wsdMassW=W;wsdMassH=H;
