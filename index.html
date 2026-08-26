@@ -8,7 +8,7 @@
   --link:#00875a;--frame:#2ea043;
   /* Der Kennbuchstabe verbindet Zylinder und Diagrammzeile — er muss in beiden
      gleich aussehen und darf deshalb nicht an der Farbe des Plans haengen. */
-  --kb:#0e6fb8;--elakz:#b45309;
+  --kb:#0e6fb8;--elakz:#b45309;--akzw:#0f3d10;
   /* Ein Satz Schriftgrößen für die ganze Oberfläche — sechs Stufen, mehr nicht:
      mikro = Versalien-Kleinlabels, mini = Kachelnamen und Mini-Knöpfe,
      neben = Feldbeschriftungen und Hinweise, text = Grundschrift und Bedienelemente,
@@ -30,7 +30,7 @@
   --paper:#f7fbf4;--grid:#b7cdb0;--wire:#2f7a24;--wireoff:#c3d4be;--hot:#166534;--hotw:2.6;}
 @media (prefers-color-scheme: dark){
   :root{--bg:#161b20;--panel:#1f262d;--text:#e4e9ee;--muted:#94a0ab;--border:#38424c;
-    --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;--elakz:#e8a33a;
+    --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;--elakz:#e8a33a;--akzw:#3f8f33;
   --arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.6 6 6.4 11 1.6' fill='none' stroke='%2394a0ab' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");}
   #paneE{--accent:#e8a33a;--sel:#5aa7e8;
     --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
@@ -38,13 +38,13 @@
     --paper:#131a12;--grid:#8ba585;--wire:#5cb04a;--wireoff:#4c5a4a;--hot:#8bf06a;--hotw:3.4;}
 }
 :root[data-theme="light"]{--bg:#eef1f4;--panel:#fbfcfd;--text:#22303c;--muted:#6b7885;--border:#d3dae1;
-  --paper:#ffffff;--ink:#1c1c1c;--grid:#b9c4d0;--wire:#0e6fb8;--wireoff:#a7b2be;--hot:#0a2e6e;--hotw:2.6;--inkmuted:#8a8a8a;--lbl:#777777;--link:#00875a;--frame:#2ea043;--kb:#0e6fb8;--elakz:#b45309;}
+  --paper:#ffffff;--ink:#1c1c1c;--grid:#b9c4d0;--wire:#0e6fb8;--wireoff:#a7b2be;--hot:#0a2e6e;--hotw:2.6;--inkmuted:#8a8a8a;--lbl:#777777;--link:#00875a;--frame:#2ea043;--kb:#0e6fb8;--elakz:#b45309;--akzw:#0f3d10;}
 :root[data-theme="light"] #paneE{--accent:#b45309;--sel:#0e6fb8;
   --paper:#fffcf5;--grid:#cbbda3;--wire:#b5813a;--wireoff:#d3c8b4;--hot:#c2410c;--hotw:2.6;}
 :root[data-theme="light"] #paneW{--accent:#0f3d10;--sel:#0e6fb8;
   --paper:#f7fbf4;--grid:#b7cdb0;--wire:#2f7a24;--wireoff:#c3d4be;--hot:#166534;--hotw:2.6;}
 :root[data-theme="dark"]{--bg:#161b20;--panel:#1f262d;--text:#e4e9ee;--muted:#94a0ab;--border:#38424c;
-  --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;--elakz:#e8a33a;
+  --paper:#161d27;--ink:#eef2f6;--grid:#93a0af;--wire:#5aa7e8;--wireoff:#55636f;--hot:#3be0ff;--hotw:3.4;--inkmuted:#b8c4d0;--lbl:#dde7f0;--link:#3ddc84;--frame:#56d364;--kb:#5aa7e8;--elakz:#e8a33a;--akzw:#3f8f33;
   --arrow:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.6 6 6.4 11 1.6' fill='none' stroke='%2394a0ab' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");}
 :root[data-theme="dark"] #paneE{--accent:#e8a33a;--sel:#5aa7e8;
   --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
@@ -156,7 +156,8 @@ body.palleer #palette{width:auto}
 /* Die drei Fenster sind ebenfalls Docks — sie rollen aber als Ganzes, ihr Kopf
    gehoert zum Inhalt. Ihre Farbe ist neutral, sie haengen an keinem Plan. */
 .dock.dockpanel{--palakz:var(--muted);display:block;overflow-y:auto;padding:12px 10px 20px}
-.dockpanel>header{cursor:grab;user-select:none}
+.dockpanel>header{cursor:grab;user-select:none;
+  color:color-mix(in srgb,var(--palakz) 80%,var(--muted))}
 .dockpanel>header:active{cursor:grabbing}
 .dmini{border:none;background:none;color:var(--muted);cursor:pointer;padding:0 4px;
   display:inline-flex;align-items:center}
@@ -345,15 +346,17 @@ body.dev #palParts .pal,body.dev #palParts .grp{cursor:grab}
 #splitH{display:none;flex:0 0 7px;cursor:ns-resize;background:var(--border);position:relative}
 #splitH::after{content:"";position:absolute;top:2px;left:50%;height:3px;width:34px;margin-left:-17px;border-radius:2px;background:var(--muted);opacity:.55}
 #splitH:hover,#splitH.snap{background:var(--accent)}
-body.ep #paneR,body.wsd #paneR{display:flex}
-body.ep #split,body.wsd #split{display:block}
-body.ep #paneE{display:block}
-body.wsd #paneW{display:flex}
-body.ep.wsd #splitH{display:block}
+/* Wer wo liegt, entscheidet das Layout — `applySplit` haengt die Plaene um und
+   setzt ihre Groesse. Feste Regeln dafuer gibt es hier keine mehr. */
+/* Liegen die Felder anders herum, dreht sich auch die Grenze dazwischen. */
+#canvasWrap.waag>#split{cursor:ns-resize}
+#canvasWrap.waag>#split::after{left:50%;top:2px;width:34px;height:3px;margin-top:0;margin-left:-17px}
+#paneR.waag>#splitH{cursor:ew-resize}
+#paneR.waag>#splitH::after{top:50%;left:2px;height:34px;width:3px;margin-left:0;margin-top:-17px}
 /* Über den Plänen darf die Leiste liegen bleiben — die schiebt man sich mit der Maus
    zurecht. Das Diagramm ist fest, also rückt es ein und zeichnet sich entsprechend
    kleiner; verdeckt wird davon nichts. */
-body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
+body.rbaroffen #paneW.amrand{margin-right:var(--rbarw,360px)}
 #svgW{background:var(--paper);display:block;flex:1 1 0;min-height:0;width:100%;user-select:none;-webkit-user-select:none;touch-action:none}
 /* Die beiden Plaene kann man verschieben und zoomen — dort darf ein Dock am Rand
    ruhig darueberliegen. Das Diagramm liegt fest, also muss es Platz machen:
@@ -416,6 +419,13 @@ body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 #svgW .wsig,.wsd .wsig{stroke:var(--ink);stroke-width:1.3;opacity:.82;fill:none}
 #svgW .wsig polygon,.wsd .wsig polygon{fill:var(--ink);stroke:none}
 #svgW .wcell,.wsd .wcell{fill:transparent;cursor:pointer}
+/* Die beiden Anfangsfelder einer leeren Zeile */
+#svgW .wneu{cursor:pointer}
+#svgW .wneu .wnh{fill:transparent}
+#svgW .wneu .wnv{stroke:var(--accent);stroke-width:3;opacity:0;pointer-events:none;
+  stroke-dasharray:7 5;transition:opacity .12s}
+#svgW .wneu:hover .wnv{opacity:.65}
+#svgW .wneu:hover .wnh{fill:var(--accent);opacity:.10}
 #svgW .wcell:hover{fill:var(--accent);opacity:.10}
 /* Griff: sechs Punkte wie an einer Werkzeugleiste — das sieht man an und fasst es an */
 #svgW .wgrip,.wsd .wgrip{cursor:grab}
@@ -533,10 +543,25 @@ body.wlegt #svgW .wanch:hover{opacity:1}
 #svgW .wplus.on text,.wsd .wplus.on text{fill:var(--accent)}
 #svgW .whin,.wsd .whin{fill:var(--muted);font-size:var(--fs-neben)}
 body.wsdpick #paneL,body.wsdpick #paneE{cursor:copy}
-.panetag{position:absolute;left:8px;top:6px;z-index:2;pointer-events:none;font-size:var(--fs-mikro);letter-spacing:.09em;
-  text-transform:uppercase;color:var(--muted);background:color-mix(in srgb,var(--paper) 80%,transparent);
-  border:1px solid var(--border);border-radius:5px;padding:2px 7px}
-body:not(.ep):not(.wsd) .panetag{display:none}
+/* Jeder Plan traegt oben links seinen Namen — und gleich daneben die Knoepfe, die
+   nur ihn angehen: seinen Baukasten holen, ihn gross machen, ihn einklappen.
+   Alles in der Farbe des Plans, damit klar ist, wem die Leiste gehoert. */
+.panetag{position:absolute;left:8px;top:6px;z-index:4;display:flex;align-items:center;gap:4px;
+  font-size:var(--fs-mikro);letter-spacing:.09em;text-transform:uppercase;color:var(--accent);
+  background:color-mix(in srgb,var(--paper) 82%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border));border-radius:6px;
+  padding:2px 4px 2px 8px}
+.panetag .pnam{font-weight:600;pointer-events:none;opacity:.95;white-space:nowrap}
+.panetag button{border:none;background:none;color:var(--accent);padding:2px 3px;border-radius:4px;
+  display:flex;align-items:center;cursor:pointer}
+.panetag button:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.panetag button.aus{color:var(--muted);opacity:.4;cursor:default}
+.panetag button.aus:hover{background:none}
+.panetag .ic{width:13px;height:13px}
+/* Ein eingeklappter Plan zeigt nur noch seine Leiste. Steht er neben einem anderen
+   statt darueber, klappt er zur Seite weg — dann stellt sich die Leiste hochkant. */
+.pmin>svg,.pmin>.planstack{display:none}
+.pmin.pquer>.panetag{writing-mode:vertical-rl;padding:8px 2px 4px}
 #svg,#svgE{background:var(--paper);display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
 #float{position:absolute;z-index:5;width:254px;background:var(--panel);border:1px solid var(--border);border-radius:9px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px;display:none;max-height:88%;overflow-y:auto}
 #float.wide{width:500px}
@@ -758,15 +783,22 @@ details.adv summary:hover{color:var(--text)}
 .atile{width:52px;height:34px}
 .wire.selw{stroke:var(--sel);stroke-width:3}
 .ic{width:14px;height:14px;flex-shrink:0;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#simbox{border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));border-radius:11px;padding:10px 12px 12px;margin:0 0 12px;background:color-mix(in srgb,var(--accent) 9%,var(--panel));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 3px rgba(0,0,0,.12)}
-#simbox .simhead{font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.1em;color:color-mix(in srgb,var(--accent) 65%,var(--text));margin-bottom:9px;display:flex;align-items:center;gap:6px;font-weight:600}
-#simbox label{margin-top:11px;margin-bottom:3px}
-#simbox .row{margin-top:7px;gap:7px}
-#simbox .row button{padding:6px 0}
-#simbox .row button .ic{vertical-align:-3px}
-#btnPlay{background:var(--accent);color:#fff;border-color:var(--accent);padding:7px 9px;display:flex;align-items:center;justify-content:center;gap:7px}
-#btnPlay:hover{filter:brightness(1.1);border-color:var(--accent)}
-#btnPlay.running{background:#d32f2f;border-color:#d32f2f}
+/* Die Simulation ist ein Dock wie die anderen — mit ihrer eigenen Farbe: rot.
+   Sie gehoert zu keinem Plan, sondern setzt sie alle in Bewegung. */
+#simBox{--palakz:#e5534b}
+#simBox>header .ic{width:14px;height:14px}
+#simBox>header>span:nth-child(2){flex:1}
+#simBox label{margin-top:11px;margin-bottom:3px}
+#simBox .row{margin-top:7px;gap:7px}
+#simBox .row button{padding:6px 0}
+#simBox .row button .ic{vertical-align:-3px}
+/* Starten ist farblos — es passiert ja noch nichts. Erst das Anhalten ist rot:
+   dann laeuft die Anlage, und dieser eine Knopf haelt sie an. */
+#btnPlay{background:var(--panel);color:var(--text);border-color:color-mix(in srgb,var(--text) 45%,var(--border));
+  padding:7px 9px;display:flex;align-items:center;justify-content:center;gap:7px}
+#btnPlay:hover{background:color-mix(in srgb,var(--text) 8%,var(--panel));border-color:var(--text)}
+#btnPlay.running{background:#d32f2f;color:#fff;border-color:#d32f2f}
+#btnPlay.running:hover{background:#e5453f;border-color:#e5453f}
 #simClock{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #btnPlay{width:100%;margin-top:0;font-weight:600}
 #svg.simming g.comp,#svgE.simming g.comp{cursor:pointer}
@@ -812,6 +844,30 @@ g.comp{cursor:move}
 /* Auf dem Papier ist alles schwarzweiss. Fast alles im Editor zeichnet über diese
    Merkmale, also genügt es, sie hier umzusetzen — Farbe hat auf dem Blatt nichts
    verloren, sie kostet nur Toner und sagt in Schwarzweiss ohnehin nichts mehr. */
+/* Die Feldaufteilung: oben die Plaene zum Aufziehen, darunter die moeglichen
+   Aufteilungen fuer so viele Plaene, wie gerade offen sind. */
+#layMenu{position:absolute;z-index:30;display:none;width:258px;padding:10px;
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  box-shadow:0 12px 32px rgba(0,0,0,.34)}
+#layMenu.open{display:block}
+.laykopf{font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 6px}
+.laytop{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.layic{display:flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;cursor:grab;
+  font-size:var(--fs-mini);user-select:none;color:var(--pa);
+  border:1px solid color-mix(in srgb,var(--pa) 40%,var(--border));
+  background:color-mix(in srgb,var(--pa) 10%,var(--panel))}
+.layic:active{cursor:grabbing}
+.layic .ic{width:13px;height:13px}
+.laygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.laytile{position:relative;height:54px;border:1px solid var(--border);border-radius:7px;
+  background:var(--bg);cursor:pointer;overflow:hidden}
+.laytile:hover{border-color:var(--accent)}
+.laytile.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.layf{position:absolute;box-sizing:border-box;border:1px solid var(--border);
+  background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--pa,var(--muted))}
+.layf .ic{width:15px;height:15px}
+.layf.ziel{background:color-mix(in srgb,var(--accent) 26%,var(--panel));border-color:var(--accent)}
+.laytip{font-size:var(--fs-mini);margin:9px 0 0}
 #printArea{display:none;
   --ink:#000;--paper:#fff;--wire:#000;--wireoff:#666;--grid:#aaa;--muted:#333;
   --inkmuted:#555;--lbl:#333;--accent:#000;--sel:#000;--kb:#000;--elakz:#000;
@@ -828,8 +884,10 @@ g.comp{cursor:move}
 
 <div id="palette">
   <h1>Pneumatik-Editor</h1>
-  <div id="simbox">
-    <div class="simhead"><span id="icSim"></span>Simulation</div>
+  <div id="palParts">
+  <div id="simBox" class="dock dockpanel">
+    <header data-dockdrag="simBox"><span id="icSim"></span><span>Simulation</span>
+      <button class="dmini" data-dockmenu="simBox" title="Wohin mit dem Fenster?"></button></header>
     <button id="btnPlay" title="Druck auf die Quellen geben und Anlage schalten lassen"><span>Simulation starten</span></button>
     <div class="row">
       <button id="btnStepB" title="Schritt zurück" disabled></button>
@@ -844,15 +902,8 @@ g.comp{cursor:move}
     </div>
     <div id="simClock" class="muted" style="margin-top:7px;font-size:12.5px;min-height:16px" title="Simulierte Zeit — läuft mit der Simulations-Geschwindigkeit"></div>
   </div>
-  <button id="btnNew" style="width:100%" title="Aktuelles Blatt leeren">Blatt leeren</button>
-  <button id="btnSave" style="width:100%;margin-top:6px" title="Aktuellen Plan in die Bibliothek legen">Aktuellen Plan in Bibliothek ablegen</button>
-  <div class="row" style="margin-top:6px">
-    <button id="btnUndo" title="Rückgängig (Strg+Z)">Rückgängig</button>
-    <button id="btnRedo" title="Wiederholen (Strg+Y)">Wiederholen</button>
-  </div>
-  <div id="palParts">
   <div id="palP" class="dock">
-  <div class="dockhead" data-dockdrag="palP"><span>Pneumatik</span><span class="dockbtn"><button data-dockmenu="palP" title="Wohin mit dem Baukasten?"></button></span></div>
+  <div class="dockhead" data-dockdrag="palP"><span>Pneumatik</span><span class="dockbtn"><button data-dockmenu="palP" title="Wohin mit dem Baukasten?"></button><button data-dockweg="palP" class="pxclose" title="Baukasten schließen — der Knopf am Plan holt ihn zurück">×</button></span></div>
   <div class="pbox">
   <div class="grp">Leitungen</div>
   <button class="pal" data-type="leitung" title="Leitung zeichnen — Klick auf eine bestehende Leitung beginnt dort mit einem Knoten">Leitung / Abzweig</button>
@@ -882,7 +933,7 @@ g.comp{cursor:move}
   <button class="pal" data-type="text">Textfeld</button>
   </div></div>
   <div id="palE" class="dock">
-  <div class="dockhead" data-dockdrag="palE"><span>Elektropneumatik</span><span class="dockbtn"><button id="btnDockR" data-dockmenu="palE" title="Wohin mit dem Baukasten?"></button><button id="btnPalEClose" data-dockhome="palE" class="pxclose" title="Zurück in die linke Leiste">×</button></span></div>
+  <div class="dockhead" data-dockdrag="palE"><span>Elektropneumatik</span><span class="dockbtn"><button id="btnDockR" data-dockmenu="palE" title="Wohin mit dem Baukasten?"></button><button data-dockweg="palE" class="pxclose" title="Baukasten schließen — der Knopf am Plan holt ihn zurück">×</button></span></div>
   <div class="pbox">
   <div class="grp">Leitungen</div>
   <button class="pal" data-type="leitung" title="Leitung zeichnen — Klick auf eine bestehende Leitung beginnt dort mit einem Knoten">Leitung / Abzweig</button>
@@ -912,7 +963,7 @@ g.comp{cursor:move}
   <button class="pal" data-type="text">Textfeld</button>
   </div></div>
   <div id="palW" class="dock">
-  <div class="dockhead" data-dockdrag="palW"><span>Funktionsdiagramm</span><span class="dockbtn"><button id="btnDockW" data-dockmenu="palW" title="Wohin mit dem Baukasten?"></button><button id="btnPalWClose" data-dockhome="palW" class="pxclose" title="Zurück in die linke Leiste">×</button></span></div>
+  <div class="dockhead" data-dockdrag="palW"><span>Funktionsdiagramm</span><span class="dockbtn"><button id="btnDockW" data-dockmenu="palW" title="Wohin mit dem Baukasten?"></button><button data-dockweg="palW" class="pxclose" title="Baukasten schließen — der Knopf am Plan holt ihn zurück">×</button></span></div>
   <div class="pbox">
   <div class="grp">Werkzeuge</div>
   <button class="pal" data-wtool="sig" title="Signalpfeil ziehen: vom Punkt auf einer Linie über beliebige Rasterpunkte zum Ziel">Signalpfeil</button>
@@ -939,14 +990,15 @@ g.comp{cursor:move}
 
 <div id="mid">
   <div id="tabbar"></div>
-  <div id="canvasWrap"><div id="paneL"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag">Pneumatischer Plan</div></div><div id="split" title="Grenze verschieben"></div><div id="paneR"><div id="paneE"><svg id="svgE" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag">Stromlaufplan</div></div><div id="splitH" title="Grenze verschieben"></div><div id="paneW"><div class="panetag">Weg-Schritt-Diagramm</div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 09.09.2026 &middot; 09:20</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+  <div id="canvasWrap"><div id="paneL"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="p"></div></div><div id="split" title="Grenze verschieben"></div><div id="paneR"><div id="paneE"><svg id="svgE" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="e"></div></div><div id="splitH" title="Grenze verschieben"></div><div id="paneW"><div class="panetag" data-ph="w"></div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="layMenu"></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 09.09.2026 &middot; 11:10</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
       <li>Bauteil anklicken: Das Fenster daneben konfiguriert es. Ziehen verschiebt, <kbd>R</kbd> dreht, <kbd>X</kbd> löscht.</li>
   <li><kbd>Strg</kbd>+<kbd>C</kbd> kopiert die Auswahl, <kbd>Strg</kbd>+<kbd>V</kbd> hängt sie als Schatten an den Mauszeiger — Klick setzt sie ab, <kbd>Shift</kbd> dabei behält sie für weitere Kopien, <kbd>Esc</kbd> verwirft.</li>
       <li><b>Elektropneumatik:</b> Der Knopf oben rechts teilt das Blatt: links der pneumatische Lastkreis, rechts der Stromlaufplan. Beide Seiten lassen sich getrennt verschieben und zoomen, die Grenze dazwischen ist verschiebbar. Der Stromlaufplan hat eine eigene Akzentfarbe in Bernstein, damit auf einen Blick klar ist, welche Seite Strom führt und welche Luft. Die Palette links zeigt jeweils die Bauteile der Seite, in die du zuletzt geklickt hast. Den Knopf gibt es nur im vollständigen Modus.</li>
+      <li><b>Aufteilung der Fläche:</b> Der Knopf „Layout" oben wählt, wie die offenen Pläne liegen — nebeneinander, übereinander, oder einer groß und zwei daneben. Welcher Plan in welches Feld gehört, ziehst du mit den Symbolen darüber auf die Felder; ein Klick auf ein Feld tauscht den Plan darin ebenfalls durch. Ordnest du nichts zu, bekommt der pneumatische Plan das erste Feld, dann der Stromlaufplan, dann das Diagramm. Jeder Plan trägt oben links seinen Namen und drei Knöpfe in seiner eigenen Farbe: den Baukasten zurückholen (er leuchtet nur, wenn der Kasten zugeklappt ist — das Kreuz am Baukasten klappt ihn zu), den Plan allein anzeigen und ihn bis auf seine Leiste einklappen.</li>
       <li><b>Aufbau des Stromlaufplans:</b> oben eine Klemme 24 V, unten eine Klemme 0 V, dazwischen die Strompfade als Abzweige. Elektrische Leitungen sind dünner und lassen sich nur mit elektrischen Anschlüssen verbinden — beim Ziehen einer Leitung werden die Anschlusspunkte der anderen Art ausgeblendet. Das Wegeventil bekommt die Betätigung „Magnetspule mit Vorsteuerung“ und dort die Spule aus dem Stromlaufplan zugeordnet; Relaiskontakte werden ihrer Spule genauso zugeordnet. In der Simulation schaltet ein Klick auf den Schalter. Die Leitungen zeigen dabei drei Zustände: <b>kräftig</b> heißt, dass hier wirklich Strom fließt — das ist der geschlossene Kreis von der 24-V-Klemme über den Verbraucher zurück zur 0-V-Klemme; <b>blass</b> heißt, dass zwar Spannung anliegt, der Zweig aber an einem offenen Kontakt endet; <b>grau</b> heißt spannungsfrei. Beim Überfahren einer Leitung steht der Zustand als Text daneben.</li>
       <li><b>Drucken:</b> „Drucken" legt einen grünen A4-Rahmen aufs Blatt — das ist die Seite. Ihn verschiebst du über den Rand, an den Ecken änderst du den Maßstab, der kleine Knopf daneben dreht auf Hoch- oder Querformat. Im Elektropneumatik-Modus liegt der Rahmen auf <b>beiden</b> Plänen und ist dort <b>gleich groß</b> — beide stehen also im selben Maßstab auf dem Papier. Er teilt sich in zwei Felder: <b>blau</b> für den pneumatischen Plan, <b>orange</b> für den Stromlaufplan, beim Hochformat übereinander, beim Querformat nebeneinander. Schiebe links den Rahmen so, dass die gewünschten pneumatischen Bauteile im blauen Feld liegen, und rechts so, dass die elektrischen im orangen liegen; die Grenze zwischen beiden Feldern lässt sich am grünen Griff verschieben. Gedruckt wird daraus <b>ein</b> Blatt.</li>
       <li><b>Zusammengehörendes finden:</b> Zeigt die Maus auf ein Bauteil, das mit einem anderen verknüpft ist — Ventil und Magnetspule, Relaiskontakt und Spule, Geber und Zylinder —, werden beide grün umrandet. Liegt der Partner außerhalb des sichtbaren Ausschnitts, erscheint am Rand seines Plans ein grüner Wegweiser mit seiner Bezeichnung, der in seine Richtung zeigt.</li>
@@ -1128,7 +1180,14 @@ const ICO={
   unlock:SVGI('<rect x="3.6" y="7" width="8.8" height="6.4" rx="1.3"/><path d="M5.8 7V5.2a2.2 2.2 0 0 1 4.4 0"/>'),
   diag:SVGI('<path d="M2 13.4h12"/><path d="M2.6 2.6v10.2"/><path d="M4.4 11.2V6.2h3.1V3.4h3.4v4.4h2.7"/>'),
   modeS:SVGI('<circle cx="8" cy="8" r="5.8"/><path d="M5.4 8.2 7.2 10l3.4-4"/>'),
-  modeF:SVGI('<path d="M2.6 4.6h10.8M2.6 8h10.8M2.6 11.4h10.8"/><circle cx="6" cy="4.6" r="1.5" fill="var(--panel)"/><circle cx="10.4" cy="11.4" r="1.5" fill="var(--panel)"/>')
+  modeF:SVGI('<path d="M2.6 4.6h10.8M2.6 8h10.8M2.6 11.4h10.8"/><circle cx="6" cy="4.6" r="1.5" fill="var(--panel)"/><circle cx="10.4" cy="11.4" r="1.5" fill="var(--panel)"/>'),
+  /* Der pneumatische Plan als Zeichen: ein Zylinder mit Kolbenstange */
+  zyl:SVGI('<rect x="1.8" y="5" width="8" height="6" rx="1"/><path d="M9.8 8h4.4M5.2 5.2v5.6"/>'),
+  voll:SVGI('<path d="M2.6 6.2V2.6H6.2M9.8 2.6h3.6v3.6M13.4 9.8v3.6H9.8M6.2 13.4H2.6V9.8"/>'),
+  klein:SVGI('<path d="M6.2 2.6v3.6H2.6M13.4 6.2H9.8V2.6M9.8 13.4V9.8h3.6M2.6 9.8h3.6v3.6"/>'),
+  mini:SVGI('<rect x="2.4" y="3" width="11.2" height="4.6" rx="1"/><path d="M2.4 12.6h11.2"/>'),
+  gross:SVGI('<rect x="2.4" y="3" width="11.2" height="10" rx="1"/><path d="M2.4 6.4h11.2"/>'),
+  layout:SVGI('<rect x="1.8" y="3" width="12.4" height="10" rx="1.4"/><path d="M8 3.2v9.6M8 8h6.2"/>')
 };
 /* Im einfachen Modus ausgeblendete Bauteile */
 const ADVPARTS=new Set(['auslass','druckschalt','rueckschlag|feder','zeitventil','zylinder|stangenlos','pschiene']);
@@ -1251,18 +1310,21 @@ function wsdInit(){
   /* Zeilen, deren Bauteil verschwunden ist, fallen weg — und mit ihnen ihre Signallinien */
   w.zeilen=w.zeilen.filter(r=>!!comp(r.c));
   /* `a==='start'` ist der Startknopf und keine Zeile — der bleibt, solange es ihn gibt */
-  const daZ=id=>id==='start'?!!w.start:w.zeilen.some(r=>r.c===id);
+  const daZ=id=>id==='start'?!!w.start:w.zeilen.some(r=>r.c===id&&r.an!==false);
   const okStuetz=l=>!l.pfad||l.pfad.every(q=>!!q.g);
   /* Hängt eine Linie an einer anderen, muss es die andere noch geben */
   for(let runde=0;runde<4;runde++)
     w.sigl=w.sigl.filter(l=>!l.anSig||w.sigl.some(o=>o.id===l.anSig.id&&o!==l));
   w.sigl=w.sigl.filter(l=>daZ(l.a)&&okStuetz(l)&&(l.anSig||daZ(l.b))&&
     ((l.da||l.pfad)?(l.ia<=w.schritte&&(l.anSig||l.ib<=w.schritte)):l.i<=w.schritte));
-  for(const r of w.zeilen){wsdPasse(r,w.schritte);if(r.vor==null)r.vor=0;}
+  /* Zeilen aus frueheren Fassungen haben ihre Linie schon — die bleibt stehen */
+  for(const r of w.zeilen){wsdPasse(r,w.schritte);if(r.vor==null)r.vor=0;if(r.an==null)r.an=true;}
   return w;
 }
-/* `vor` ist der Zustand VOR dem ersten Schritt — die angedeutete Spalte ganz links. */
-function wsdNeueZeile(cid){return{c:cid,soll:[0,0,0,0,0],vor:0};}
+/* `vor` ist der Zustand VOR dem ersten Schritt — die angedeutete Spalte ganz links.
+   `an:false` heisst: die Zeile ist noch leer. Die Linie zieht man selbst — ein Klick
+   in den ersten Schritt, oben oder unten, legt sie an. Nichts wird geraten. */
+function wsdNeueZeile(cid){return{c:cid,soll:[0,0,0,0,0],vor:0,an:false};}
 /* Spitzen ausserhalb des Schrittbereichs fallen weg */
 function wsdImpPasse(r,nn){
   if(!Array.isArray(r.imp))return;
@@ -1467,20 +1529,47 @@ let libW=360,palW=334,barDrag=null;
    Wo welches steckt, gilt fuer den ganzen Browser — nicht je Blatt. */
 /* Sechs Docks: die drei Baukaesten haengen je an einem Plan, die drei Fenster
    (Bibliothek, Aufgaben, Bedienung) gehen ueber ihre Knoepfe auf und zu. */
-const DOCKID=['palP','palE','palW','lib','aufgBox','helpBox'];
+const DOCKID=['simBox','palP','palE','palW','lib','aufgBox','helpBox'];
 const DOCKPLAN={palP:'p',palE:'e',palW:'w'};
-const DOCKSTD={palP:'links',palE:'links',palW:'links',lib:'rechts',aufgBox:'rechts',helpBox:'rechts'};
-const DOCKNAME={palP:'Pneumatik',palE:'Elektropneumatik',palW:'Funktionsdiagramm',
+const DOCKSTD={simBox:'links',palP:'links',palE:'links',palW:'links',lib:'rechts',aufgBox:'rechts',helpBox:'rechts'};
+const DOCKNAME={simBox:'Simulation',palP:'Pneumatik',palE:'Elektropneumatik',palW:'Funktionsdiagramm',
   lib:'Bibliothek',aufgBox:'Aufgaben',helpBox:'Bedienung'};
 /* Die Knopf-Namen der drei Fenster und ihre Kennung */
 const PANELS={lib:'lib',aufg:'aufgBox',hilfe:'helpBox'};
-let dockAuf={lib:false,aufgBox:false,helpBox:false};
+/* Die Simulation ist immer da — sie laesst sich verschieben, aber nicht schliessen.
+   Die drei Baukaesten dagegen kann man zuklappen; der Knopf am Plan holt sie zurueck. */
+let dockAuf={simBox:true,lib:false,aufgBox:false,helpBox:false};
+let dockZu={palP:false,palE:false,palW:false};
 const PANEID={p:'paneL',e:'paneE',w:'paneW'};
 const palBox=id=>{const d=el(id);return d?d.querySelector('.pbox'):null;};
 let docks={},dockDrag=null,dockZ=[],dockGr=null,rSplitDrag=null;
 /* Welcher der drei Pläne ist gerade der aktive? Danach richtet sich, welcher Baukasten
    vorne steht. 'p' pneumatischer Plan, 'e' Stromlaufplan, 'w' Funktionsdiagramm. */
 let planFokus='p';
+/* ---------- Die Feldaufteilung ----------
+   `haupt` teilt die ganze Flaeche in zwei Haelften, `unter` teilt die zweite noch
+   einmal. 'v' heisst nebeneinander, 'h' uebereinander. `zu` sagt, welcher Plan in
+   welches Feld gehoert; Feld 0 ist das erste (das grosse bzw. obere/linke). Ist
+   nichts zugewiesen, gilt die Reihenfolge, in der die Plaene entstanden sind:
+   erst der pneumatische, dann der Stromlaufplan, dann das Diagramm. */
+let layout={haupt:'v',unter:'h',zu:['p','e','w']};
+/* Ein Plan kann alles fuer sich haben oder bis auf seine Leiste eingeklappt sein */
+let planVoll=null,planMin={p:false,e:false,w:false},layDrag=null;
+const PLANNAME={p:'Pneumatischer Plan',e:'Stromlaufplan',w:'Weg-Schritt-Diagramm'};
+const PLANKURZ={p:'Pneumatik',e:'Strom',w:'Diagramm'};
+const PLANDOCK={p:'palP',e:'palE',w:'palW'};
+const PLANFARB={p:'var(--kb)',e:'var(--elakz)',w:'var(--akzw)'};
+try{
+  const g=JSON.parse(localStorage.getItem('pneu-layout')||'null');
+  if(g&&g.haupt){
+    layout.haupt=g.haupt==='h'?'h':'v';
+    layout.unter=g.unter==='v'?'v':'h';
+    if(Array.isArray(g.zu)&&g.zu.length===3)layout.zu=g.zu.slice();
+  }
+}catch(e){}
+function saveLayout(){try{
+  localStorage.setItem('pneu-layout',JSON.stringify(layout));
+}catch(e){}}
 function dockVorgabe(){
   const o={};
   let k=0;
@@ -1533,7 +1622,7 @@ function stapelBau(host,ids,g){
 docks=dockVorgabe();
 try{
   const g=JSON.parse(localStorage.getItem('pneu-docks')||'null');
-  if(g&&g.d)docks=g.d;
+  if(g&&g.d){docks=g.d;if(g.zu)for(const k in dockZu)dockZu[k]=!!g.zu[k];}
   else{
     /* Umzug aus der alten Fassung mit zwei Andock-Schaltern */
     if(localStorage.getItem('pneu-rdock')==='1')docks.palE={wo:'rechts',i:0};
@@ -1546,11 +1635,11 @@ for(const id of DOCKID)if(!docks[id]||!docks[id].wo)
 for(const id of DOCKID)if(docks[id].wo==='rechts'&&docks[id].ord==null)
   docks[id].ord=docks[id].i?1:0;
 function saveDock(){try{
-  localStorage.setItem('pneu-docks',JSON.stringify({d:docks}));
+  localStorage.setItem('pneu-docks',JSON.stringify({d:docks,zu:dockZu}));
 }catch(e){}}
 /* Ist der Plan offen, zu dem dieses Dock gehoert? Der pneumatische ist immer da. */
 const planOffen=p=>p==='e'?epOn():(p==='w'?wsdOn():true);
-const dockOffen=id=>DOCKPLAN[id]?planOffen(DOCKPLAN[id]):!!dockAuf[id];
+const dockOffen=id=>DOCKPLAN[id]?(planOffen(DOCKPLAN[id])&&!dockZu[id]):!!dockAuf[id];
 /* Wo steckt es wirklich? Ein Dock am Rand eines geschlossenen Plans weicht in die
    linke Leiste aus — sein gemerktes Zuhause bleibt davon unberuehrt. */
 function dockOrt(id){
@@ -1569,7 +1658,7 @@ function palLinksWahl(){
 const rAktiv=()=>dockIn('rechts').length?'teile':null;
 function rShow(k){const id=PANELS[k];if(!id)return;dockAuf[id]=true;renderRBar();}
 function rHide(k){
-  if(!k){for(const i in dockAuf)dockAuf[i]=false;}
+  if(!k){for(const i in dockAuf)if(i!=='simBox')dockAuf[i]=false;}
   else{const id=PANELS[k];if(id)dockAuf[id]=false;}
   renderRBar();
 }
@@ -1583,6 +1672,7 @@ function renderRBar(){
   dockPlatz();
   dockKnopfSymbole();
   palLinksSetz();
+  if(typeof renderPaneHeads==='function')renderPaneHeads();
   aufgOpen=!!dockAuf.aufgBox;
   applyBars();
 }
@@ -5033,7 +5123,7 @@ function printBody(sv){
 function printWsd(){
   const c=svgW.cloneNode(true);
   c.querySelectorAll('.wanch,.whit,.wgrip,.wdel,.wplus,.wcell,.wpmark,.wpmtext,.wsigzieh,'+
-    '.wkb,.wstep,.wtonne,.wraster').forEach(x=>x.remove());
+    '.wkb,.wstep,.wtonne,.wraster,.wneu,.whin').forEach(x=>x.remove());
   c.querySelectorAll('.wname').forEach(x=>x.setAttribute('x','26'));
   return c.innerHTML;
 }
@@ -7196,6 +7286,8 @@ function renderWSD(){
        Schwarz: die Vorgabe. Schaltglieder bekommen senkrechte Flanken, Zylinder die
        schräge Linie über den ganzen Schritt. */
     const yv=v=>v?y1(ri):y0(ri);
+    /* Hat diese Zeile schon eine Linie? Sonst steht hier nur das Raster. */
+    const hat=r.an!==false;
     const pp=[];
     const schalt=wsdArt(c)==='schalt';
     /* Die angedeutete Spalte davor: ein Zylinder steht dort, wo er auch bei Linie 1 steht;
@@ -7245,7 +7337,8 @@ function renderWSD(){
     /* Der gestrichelte Teil läuft nicht bis ans Ende durch — er zeigt nur an, dass die
        Betätigung noch eine Weile anhält, und hört dann auf. */
     const ausBis=aus<0?0:Math.min(x(Math.min(aus+1,nn)),xn);
-    if(aus<0)s+=`<polyline class="wsoll" points="${pp.join(' ')}"/>`;
+    if(!hat){/* noch keine Linie — es wird nichts gezeichnet */}
+    else if(aus<0)s+=`<polyline class="wsoll" points="${pp.join(' ')}"/>`;
     else{
       const gx=x(aus),fest=[],lose=[];
       for(const t of pp){
@@ -7274,13 +7367,29 @@ function renderWSD(){
     }
     /* Die Spalte davor lässt sich anklicken — nur bei Schaltgliedern, ein Zylinder
        kann vor dem ersten Schritt nicht woanders stehen. */
-    if(schalt)s+=`<rect class="wcell" data-vor="${ri}" x="${xv}" y="${oben(ri)}" width="${G.VOR}" height="${G.RH}"><title>Ausgangszustand vor Schritt 1</title></rect>`;
+    if(schalt&&hat)s+=`<rect class="wcell" data-vor="${ri}" x="${xv}" y="${oben(ri)}" width="${G.VOR}" height="${G.RH}"><title>Ausgangszustand vor Schritt 1</title></rect>`;
     /* Klickflächen je Schritt */
-    for(let i=0;i<w.schritte;i++)
+    if(hat)for(let i=0;i<w.schritte;i++)
       s+=`<rect class="wcell" data-cell="${ri}.${i}" x="${x(i)}" y="${oben(ri)}" width="${G.SW}" height="${G.RH}"/>`;
     /* Anfasser auf der Linie: von hier zieht man eine Signallinie zu einer anderen Zeile */
-    for(let i=0;i<=w.schritte;i++)
+    if(hat)for(let i=0;i<=w.schritte;i++)
       s+=`<circle class="wanch" data-anch="${ri}.${i}" cx="${x(i)}" cy="${r.soll[i]?y1(ri):y0(ri)}" r="8"><title>Signallinie beginnen oder beenden</title></circle>`;
+    /* Die leere Zeile: im ersten Schritt oben oder unten anklicken — daraus wird eine
+       durchgehende Linie auf dieser Höhe, die man danach Schritt für Schritt umlegt.
+       Beim Überfahren zeigt sich schon, welche Linie daraus wird. */
+    if(!hat){
+      const mitte=(y1(ri)+y0(ri))/2;
+      for(const v of[1,0]){
+        const yy=yv(v);
+        s+=`<g class="wneu" data-neu="${ri}.${v}">`+
+           `<title>Linie auf Zustand ${v} beginnen — sie läuft zunächst durch alle Schritte</title>`+
+           `<line class="wnv" x1="${xv}" y1="${yy}" x2="${xn}" y2="${yy}"/>`+
+           `<rect class="wnh" x="${x(0)}" y="${v?oben(ri):mitte}" `+
+             `width="${G.SW}" height="${v?(mitte-oben(ri)):(oben(ri)+G.RH+G.GAP/2-mitte)}"/></g>`;
+      }
+      s+=`<text class="whin" x="${x(0)+G.SW/2}" y="${mitte+5}" text-anchor="middle" `+
+         `style="pointer-events:none;opacity:.5;font-size:var(--fs-mini)">hier beginnen</text>`;
+    }
     s+='</g>';
   });
   /* Signallinien — selbst gelegt */
@@ -7676,11 +7785,83 @@ function wsdSignale(x,y1,y0){
   });
   return s;
 }
+/* Ist dieser Plan ueberhaupt aufgeklappt? */
+const planAuf=p=>p==='p'?true:(p==='e'?epOn():wsdOn());
+/* Die offenen Plaene in der Reihenfolge ihrer Felder */
+function planFolge(){
+  const zu=[];
+  for(const p of layout.zu)if(PANEID[p]&&zu.indexOf(p)<0)zu.push(p);
+  for(const p of['p','e','w'])if(zu.indexOf(p)<0)zu.push(p);
+  return zu.filter(planAuf);
+}
+/* Wie ein Plan angezeigt wird: das Diagramm stapelt Kopf und Zeichnung, die
+   beiden anderen fuellen ihre Flaeche einfach aus. */
+const PANEDISP={p:'block',e:'block',w:'flex'};
 function applySplit(){
-  const rechts=epOn()||wsdOn();
-  el('paneL').style.flex=rechts?('0 0 '+(epSplit*100).toFixed(2)+'%'):'1 1 auto';
-  /* Nur wenn beide rechten Bereiche offen sind, teilen sie sich die Höhe */
-  el('paneE').style.flex=(epOn()&&wsdOn())?('0 0 '+(wsdSplit*100).toFixed(2)+'%'):'1 1 0';
+  const wrap=el('canvasWrap'),pr=el('paneR'),sp=el('split'),sh=el('splitH');
+  if(planVoll&&!planAuf(planVoll))planVoll=null;
+  const liste=planVoll?[planVoll]:planFolge();
+  for(const p of['p','e','w']){
+    const pe=el(PANEID[p]);
+    if(!pe)continue;
+    pe.style.display='none';pe.style.flex='';
+    pe.classList.remove('pmin','pquer');
+  }
+  wrap.style.flexDirection=layout.haupt==='h'?'column':'row';
+  pr.style.flexDirection=layout.unter==='h'?'column':'row';
+  wrap.classList.toggle('waag',layout.haupt==='h');
+  pr.classList.toggle('waag',layout.unter==='h');
+  /* Eingeklappt heisst: nur noch die Leiste. Der letzte offene Plan bleibt stehen. */
+  const eing=p=>!!planMin[p]&&liste.length>1;
+  const MIN=32;
+  const zeig=(p,quer,fest,anteil)=>{
+    const pe=el(PANEID[p]);
+    pe.style.display=PANEDISP[p];
+    pe.classList.toggle('pmin',eing(p));
+    pe.classList.toggle('pquer',eing(p)&&quer);
+    pe.style.flex=eing(p)?('0 0 '+MIN+'px')
+      :(fest?('0 0 '+(anteil*100).toFixed(2)+'%'):'1 1 0');
+  };
+  wrap.appendChild(el(PANEID[liste[0]]));
+  wrap.appendChild(sp);wrap.appendChild(pr);
+  const zwei=liste.length>1;
+  sp.style.display=(zwei&&!eing(liste[0]))?'block':'none';
+  pr.style.display=zwei?'flex':'none';
+  zeig(liste[0],layout.haupt==='v',zwei,epSplit);
+  pr.style.flex='1 1 0';
+  if(zwei){
+    pr.appendChild(el(PANEID[liste[1]]));
+    pr.appendChild(sh);
+    const drei=liste.length>2;
+    if(drei)pr.appendChild(el(PANEID[liste[2]]));
+    sh.style.display=(drei&&!eing(liste[1])&&!eing(liste[2]))?'block':'none';
+    zeig(liste[1],layout.unter==='v',drei&&!eing(liste[2]),wsdSplit);
+    if(drei)zeig(liste[2],layout.unter==='v',false,0);
+  }else sh.style.display='none';
+  /* Das Diagramm liegt fest und kann sich nicht wegschieben — stoesst es an den
+     rechten Rand, muss es der Leiste dort Platz machen. Ob es dort liegt, haengt
+     an der Aufteilung. */
+  const wRand=(liste.length===1)||(layout.haupt==='h'&&liste[0]==='w')||
+    (liste.indexOf('w')>0&&(layout.unter==='h'||liste.indexOf('w')===2));
+  el('paneW').classList.toggle('amrand',wRand);
+  renderPaneHeads();
+}
+/* Die Leiste eines Plans: sein Name und die Knoepfe, die nur ihn angehen. */
+function renderPaneHeads(){
+  const off=planFolge(),mehr=off.length>1;
+  for(const p of['p','e','w']){
+    const t=document.querySelector('.panetag[data-ph="'+p+'"]');
+    if(!t)continue;
+    const zu=!!dockZu[PLANDOCK[p]];
+    const voll=planVoll===p;
+    t.innerHTML=`<span class="pnam">${PLANNAME[p]}</span>`+
+      `<button data-phc="${p}.dock" class="${zu?'':'aus'}" title="${zu
+        ?'Baukasten dieses Plans wieder öffnen':'Der Baukasten ist offen'}">${ICO.dockR}</button>`+
+      (mehr?`<button data-phc="${p}.voll" title="${voll
+        ?'Zurück zur Aufteilung':'Diesen Plan allein anzeigen'}">${voll?ICO.klein:ICO.voll}</button>`:'')+
+      (mehr?`<button data-phc="${p}.min" title="${planMin[p]
+        ?'Wieder aufklappen':'Diesen Plan einklappen'}">${planMin[p]?ICO.gross:ICO.mini}</button>`:'');
+  }
 }
 /* Bauteile, die auf beide Seiten gehören */
 const BEIDE=new Set(['leitung','text']);
@@ -7893,6 +8074,130 @@ function wsdFokus(){
   if(planFokus==='w'||!wsdOn())return;
   planFokus='w';applyPalPane();renderRBar();renderTabs();
 }
+/* ---------- Die Feldaufteilung waehlen ----------
+   Wie bei Windows: erst die Aufteilung anklicken, dann die Plaene auf die Felder
+   ziehen. Wer nichts zuordnet, bekommt die eingebaute Reihenfolge. */
+function layFelder(h,u,n){
+  if(n<=1)return[{x:0,y:0,w:1,h:1,i:0}];
+  const A=h==='v'?{x:0,y:0,w:.5,h:1}:{x:0,y:0,w:1,h:.5};
+  const R=h==='v'?{x:.5,y:0,w:.5,h:1}:{x:0,y:.5,w:1,h:.5};
+  if(n===2)return[{x:A.x,y:A.y,w:A.w,h:A.h,i:0},{x:R.x,y:R.y,w:R.w,h:R.h,i:1}];
+  const halbB=u==='v'?{x:R.x,y:R.y,w:R.w/2,h:R.h}:{x:R.x,y:R.y,w:R.w,h:R.h/2};
+  const halbC=u==='v'?{x:R.x+R.w/2,y:R.y,w:R.w/2,h:R.h}:{x:R.x,y:R.y+R.h/2,w:R.w,h:R.h/2};
+  return[{x:A.x,y:A.y,w:A.w,h:A.h,i:0},
+    {x:halbB.x,y:halbB.y,w:halbB.w,h:halbB.h,i:1},
+    {x:halbC.x,y:halbC.y,w:halbC.w,h:halbC.h,i:2}];
+}
+const PLANICO={p:'zyl',e:'bolt',w:'diag'};
+function layKachel(h,u,n,off){
+  const an=layout.haupt===h&&(n<3||layout.unter===u);
+  return`<div class="laytile${an?' on':''}" data-lay="${h}${u}">`+
+    layFelder(h,u,n).map(f=>{
+      const p=off[f.i];
+      return`<div class="layf" data-layf="${f.i}" title="${p?PLANNAME[p]:''}"`+
+        `${p?` style="--pa:${PLANFARB[p]}"`:''}>${p?ICO[PLANICO[p]]:''}</div>`;
+    }).join('')+'</div>';
+}
+function renderLayMenu(){
+  const m=el('layMenu');
+  if(!m)return;
+  const off=planFolge(),n=off.length;
+  const paare=n<=1?[['v','h']]
+    :n===2?[['v','h'],['h','h']]
+    :[['v','h'],['v','v'],['h','v'],['h','h']];
+  m.innerHTML='<p class="laykopf">Pläne — auf ein Feld ziehen</p>'+
+    '<div class="laytop">'+off.map(p=>
+      `<span class="layic" draggable="true" data-lp="${p}" style="--pa:${PLANFARB[p]}">`+
+      `${ICO[PLANICO[p]]}<span>${PLANKURZ[p]}</span></span>`).join('')+'</div>'+
+    '<p class="laykopf">Aufteilung</p>'+
+    '<div class="laygrid">'+paare.map(q=>layKachel(q[0],q[1],n,off)).join('')+'</div>'+
+    '<p class="muted laytip">Ein Feld anklicken tauscht den Plan darin.</p>';
+  /* Die Felder liegen absolut in ihrer Kachel — die Masse stehen im Feldplan */
+  m.querySelectorAll('.laytile').forEach(k=>{
+    const h=k.dataset.lay[0],u=k.dataset.lay[1];
+    const fs=layFelder(h,u,n);
+    k.querySelectorAll('.layf').forEach((fe,j)=>{
+      const f=fs[j];
+      fe.style.left=(f.x*100)+'%';fe.style.top=(f.y*100)+'%';
+      fe.style.width=(f.w*100)+'%';fe.style.height=(f.h*100)+'%';
+    });
+  });
+}
+function layMenuZeig(){
+  const m=el('layMenu'),b=el('btnLayout');
+  if(!m)return;
+  if(m.classList.contains('open')){m.classList.remove('open');renderTabs();return;}
+  renderLayMenu();
+  m.classList.add('open');
+  const rb=b.getBoundingClientRect(),rm=el('mid').getBoundingClientRect();
+  m.style.left=Math.max(6,Math.min(rb.left-rm.left-90,rm.width-274))+'px';
+  m.style.top=(rb.bottom-rm.top+6)+'px';
+  renderTabs();
+}
+/* Einen Plan in ein bestimmtes Feld setzen — der bisherige Bewohner nimmt seinen Platz */
+function layZuweis(feld,p){
+  const off=planFolge(),alt=off[feld];
+  if(!alt||alt===p)return;
+  const zu=layout.zu.slice();
+  const ia=zu.indexOf(alt),ib=zu.indexOf(p);
+  if(ia<0||ib<0)return;
+  zu[ia]=p;zu[ib]=alt;
+  layout.zu=zu;saveLayout();
+  applySplit();applyView();render();positionFrmBar();renderLayMenu();
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest)return;
+  const m=el('layMenu');
+  if(!m||!m.classList.contains('open'))return;
+  const fe=e.target.closest('.layf');
+  const ka=e.target.closest('.laytile');
+  if(ka){
+    const h=ka.dataset.lay[0],u=ka.dataset.lay[1];
+    const off=planFolge();
+    if(!ka.classList.contains('on')){
+      /* eine andere Aufteilung: erst einmal nur sie */
+      layout.haupt=h;layout.unter=u;saveLayout();
+      applySplit();applyView();render();positionFrmBar();renderLayMenu();
+    }else if(fe){
+      /* in der gewaehlten Aufteilung tauscht ein Klick den Plan des Feldes durch */
+      const i=+fe.dataset.layf;
+      if(off.length>1)layZuweis(i,off[(i+1)%off.length]);
+    }
+    return;
+  }
+  if(!e.target.closest('#layMenu')&&!e.target.closest('#btnLayout')){
+    m.classList.remove('open');renderTabs();
+  }
+});
+document.addEventListener('dragstart',e=>{
+  const ic=e.target.closest&&e.target.closest('.layic');
+  if(!ic)return;
+  layDrag=ic.dataset.lp;
+  try{e.dataTransfer.setData('text/plain',layDrag);e.dataTransfer.effectAllowed='move';}catch(err){}
+});
+document.addEventListener('dragover',e=>{
+  const fe=e.target.closest&&e.target.closest('.layf');
+  if(!fe||!layDrag)return;
+  e.preventDefault();
+  document.querySelectorAll('.layf.ziel').forEach(x=>x.classList.remove('ziel'));
+  fe.classList.add('ziel');
+});
+document.addEventListener('drop',e=>{
+  const fe=e.target.closest&&e.target.closest('.layf');
+  if(!fe||!layDrag)return;
+  e.preventDefault();
+  const ka=fe.closest('.laytile');
+  if(ka&&!ka.classList.contains('on')){
+    layout.haupt=ka.dataset.lay[0];layout.unter=ka.dataset.lay[1];saveLayout();
+    applySplit();
+  }
+  layZuweis(+fe.dataset.layf,layDrag);
+  layDrag=null;
+});
+document.addEventListener('dragend',()=>{
+  layDrag=null;
+  document.querySelectorAll('.layf.ziel').forEach(x=>x.classList.remove('ziel'));
+});
 /* Die Knöpfe oben schalten ihren Plan AUF und aktiv. Ist er schon offen, aber nicht
    aktiv, holt der Knopf ihn nach vorn; erst der Klick auf den aktiven Plan klappt zu. */
 function planKnopf(k){
@@ -8706,6 +9011,8 @@ function renderTabs(){
   ).join('')+`<button id="tabAdd" title="Neuer Plan">${ICO.plus}</button>`+
   (symMode?`<div class="tab symtab act" title="Symbol-Editor"><span>Symbole</span><button class="tclose" id="symTabClose" title="Symbol-Editor schließen">${ICO.x}</button></div>`:'')+
   `<span class="spacer"></span>`+
+  `<button id="btnLayout" class="${el('layMenu')&&el('layMenu').classList.contains('open')?'picking':''}" `+
+    `title="Aufteilung der Pläne wählen und die Pläne den Feldern zuordnen">${ICO.layout}<span>Layout</span></button>`+
   (devMode?`<button id="btnSym" class="${symMode?'picking':''}" title="Symbol-Editor (Entwickler): öffnet einen eigenen Tab mit allen Symbolen zum Nachzeichnen. Strg+Alt+E blendet den Knopf wieder aus.">${ICO.pencil}<span>Symbole</span></button>`:'')+
   (devMode?`<button id="btnAdvTxt" title="Die e/v-Zuordnung als Text — weitergeben, damit sie fest eingebaut wird">${ICO.book}<span>Modus-Liste</span></button>`:'')+
   (devMode?`<button id="btnPalTxt" title="Die Reihenfolge der Palette als Text — Kacheln und Überschriften lassen sich mit der Maus umsortieren, dann diese Zeile weitergeben">${ICO.grip}<span>Palette-Liste</span></button>`:'')+
@@ -8833,6 +9140,7 @@ el('tabbar').addEventListener('click',e=>{
     aufgClose();
     rToggle('lib');return;
   }
+  if(e.target.closest('#btnLayout')){layMenuZeig();return;}
   if(e.target.closest('#btnEP')){planKnopf('e');return;}
   if(e.target.closest('#btnWSD')){planKnopf('w');return;}
   if(e.target.closest('#btnMode')){
@@ -9750,7 +10058,9 @@ function renderLib(){
     '<header data-dockdrag="lib"><span>Bibliothek</span>'+
     '<button class="dmini" data-dockmenu="lib" title="Wohin mit dem Fenster?"></button>'+
     '<button class="close" id="libClose" title="Schließen">\u00d7</button></header>'+
-    '<button id="libSaveSnip" style="width:100%;margin-top:0">Schnellbaustein aus Auswahl erstellen</button>'+
+    '<button id="libSavePlan" style="width:100%;margin-top:0" title="Den Plan dieses Reiters hier ablegen">'+
+      ICO.save+' Plan in Bibliothek ablegen</button>'+
+    '<button id="libSaveSnip" style="width:100%;margin-top:6px">Schnellbaustein aus Auswahl erstellen</button>'+
     '<div class="row"><button id="libImport">Importieren…</button><button id="libExport">Auswahl exportieren</button></div>'+
     '<button id="libExportAll" style="width:100%;margin-top:6px">Bibliothek exportieren</button>'+
     '<hr>'+
@@ -9790,6 +10100,7 @@ el('lib').addEventListener('click',e=>{
     saveWS();renderLib();
     return;
   }
+  if(t.id==='libSavePlan'){savePlanToLib();return;}
   if(t.id==='libSaveSnip')saveSnippet();
   else if(t.id==='libImport')el('libFile').click();
   else if(t.id==='libExport')exportLib(false);
@@ -9945,16 +10256,18 @@ el('split').addEventListener('pointerdown',e=>{
 window.addEventListener('pointermove',e=>{
   if(!splitDrag)return;
   const r=el('canvasWrap').getBoundingClientRect();
+  const waag=el('canvasWrap').classList.contains('waag');
   /* Einrasten auf die Mitte des wirklich sichtbaren Bereichs: links ist die Palette
      ohnehin abgezogen, rechts liegt die Leiste über dem Blatt und muss abgezogen werden. */
   const rb=el('rbar');
-  const abz=(rb&&rb.classList.contains('open'))?(rb.getBoundingClientRect().width||0):0;
-  const ziel=(r.width-abz)/2;
-  let px=e.clientX-r.left;
-  const mitte=Math.abs(px-ziel)<Math.max(14,r.width*0.02);
+  const abz=(!waag&&rb&&rb.classList.contains('open'))?(rb.getBoundingClientRect().width||0):0;
+  const ganz=waag?r.height:r.width;
+  const ziel=(ganz-abz)/2;
+  let px=waag?(e.clientY-r.top):(e.clientX-r.left);
+  const mitte=Math.abs(px-ziel)<Math.max(14,ganz*0.02);
   if(mitte)px=ziel;
   el('split').classList.toggle('snap',mitte);
-  epSplit=Math.max(0.18,Math.min(0.82,px/r.width));
+  epSplit=Math.max(0.18,Math.min(0.82,px/ganz));
   applySplit();applyView();positionFrmBar();
 });
 window.addEventListener('pointerup',()=>{
@@ -10207,6 +10520,19 @@ svgW.addEventListener('pointerdown',e=>{
     if(r)r.vor=r.vor?0:1;
     render();saveWS();e.preventDefault();return;
   }
+  /* Eine leere Zeile bekommt ihre Linie: durchgehend auf der angeklickten Höhe */
+  const nu=e.target.closest('[data-neu]');
+  if(nu){
+    pushUndo();
+    const[ri2,v2]=nu.dataset.neu.split('.').map(Number);
+    const r2=w.zeilen[ri2];
+    if(r2){
+      r2.an=true;
+      r2.soll=Array.from({length:w.schritte+1},()=>v2);
+      r2.vor=v2;
+    }
+    render();saveWS();e.preventDefault();return;
+  }
   const ce=e.target.closest('[data-cell]');
   if(ce){
     pushUndo();
@@ -10276,12 +10602,14 @@ el('splitH').addEventListener('pointerdown',e=>{
 window.addEventListener('pointermove',e=>{
   if(!splitHDrag)return;
   const r=el('paneR').getBoundingClientRect();
-  let py=e.clientY-r.top;
-  /* auf die Mitte einrasten, wie beim senkrechten Trenner */
-  const mitte=Math.abs(py-r.height/2)<Math.max(12,r.height*0.02);
-  if(mitte)py=r.height/2;
+  const waag=el('paneR').classList.contains('waag');
+  const ganz=waag?r.height:r.width;
+  let py=waag?(e.clientY-r.top):(e.clientX-r.left);
+  /* auf die Mitte einrasten, wie beim anderen Trenner */
+  const mitte=Math.abs(py-ganz/2)<Math.max(12,ganz*0.02);
+  if(mitte)py=ganz/2;
   el('splitH').classList.toggle('snap',mitte);
-  wsdSplit=Math.max(0.15,Math.min(0.85,py/r.height));
+  wsdSplit=Math.max(0.15,Math.min(0.85,py/ganz));
   applySplit();applyView();
 });
 window.addEventListener('pointerup',()=>{
@@ -10393,10 +10721,6 @@ el('btnPlay').innerHTML=ICO.play+'<span>Simulation starten</span>';
 el('btnPause').innerHTML=ICO.pause;
 el('btnStepF').innerHTML=ICO.stepF;
 el('btnStepB').innerHTML=ICO.stepB;
-el('btnUndo').innerHTML=ICO.undo+' Rückgängig';
-el('btnRedo').innerHTML=ICO.redo+' Wiederholen';
-el('btnNew').innerHTML=ICO.clear+' Blatt leeren';
-el('btnSave').innerHTML=ICO.save+' Plan in Bibliothek ablegen';
 /* Der Knopf sitzt in der Tableiste und wird bei jedem renderTabs neu erzeugt —
    deshalb ein Handler auf der Leiste statt auf dem Knopf. */
 el('tabbar').addEventListener('click',e=>{
@@ -10662,6 +10986,35 @@ function dockMenuZeig(id,btn){
 }
 document.addEventListener('click',e=>{
   if(!e.target.closest)return;
+  /* Die Knoepfe in der Leiste eines Plans */
+  const ph=e.target.closest('[data-phc]');
+  if(ph){
+    const[p,k]=ph.dataset.phc.split('.');
+    if(k==='dock'){
+      if(dockZu[PLANDOCK[p]]){
+        dockZu[PLANDOCK[p]]=false;planFokus=p;
+        saveDock();renderRBar();renderTabs();applyView();render();
+      }
+    }else if(k==='voll'){
+      planVoll=(planVoll===p)?null:p;
+      applySplit();applyView();render();positionFrmBar();
+    }else if(k==='min'){
+      const off=planFolge();
+      /* Der letzte offene Plan bleibt stehen — sonst sieht man gar nichts mehr */
+      if(planMin[p]||off.filter(q=>!planMin[q]).length>1){
+        planMin[p]=!planMin[p];
+        applySplit();applyView();render();positionFrmBar();
+      }
+    }
+    return;
+  }
+  /* Das Kreuz klappt einen Baukasten zu — der Knopf am Plan holt ihn zurueck */
+  const dw=e.target.closest('[data-dockweg]');
+  if(dw){
+    dockZu[dw.dataset.dockweg]=true;
+    saveDock();renderRBar();renderTabs();applyView();render();
+    return;
+  }
   const zu=e.target.closest('[data-dockhome]');
   if(zu){docks[zu.dataset.dockhome]={wo:'links'};saveDock();renderRBar();applyView();return;}
   const mn=e.target.closest('[data-dockmenu]');
@@ -10714,7 +11067,8 @@ document.querySelectorAll('.pal').forEach(b=>{
       const w2=wsdInit();
       const k=b.dataset.wcmd;
       if(k==='istweg'){w2.ist=null;}
-      else if(k==='leer'){pushUndo();w2.zeilen.forEach(r=>{r.soll=r.soll.map(()=>0);r.imp=[];});}
+      else if(k==='leer'){pushUndo();w2.zeilen.forEach(r=>{
+        r.an=false;r.soll=r.soll.map(()=>0);r.vor=0;r.imp=[];});}
       planFokus='w';applyPalPane();renderRBar();renderTabs();
       render();saveWS();
       return;
@@ -10749,15 +11103,6 @@ document.querySelectorAll('.pal').forEach(b=>{
     render();
   });
 });
-el('btnNew').addEventListener('click',()=>{
-  if(simOn&&activeTab===simTabIdx)stopSim();
-  if(!state.comps.length||confirm('Zeichnung wirklich leeren?')){
-    pushUndo();
-    state={comps:[],wires:[],nextId:1};
-    tabs[activeTab].state=state;
-    selArr=[];pending=null;render();renderProps();
-  }
-});
 function savePlanToLib(){
   const name=prompt('Name des Plans:',tabs[activeTab].name);
   if(name==null)return;
@@ -10767,9 +11112,6 @@ function savePlanToLib(){
   saveWS();renderLib();
   rShow('lib');
 }
-el('btnSave').addEventListener('click',savePlanToLib);
-el('btnUndo').addEventListener('click',()=>{if(!(simOn&&activeTab===simTabIdx))undo();});
-el('btnRedo').addEventListener('click',()=>{if(!(simOn&&activeTab===simTabIdx))redo();});
 
 /* ---------- Start ---------- */
 let freshUser=true,defV=0;
