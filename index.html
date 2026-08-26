@@ -143,8 +143,10 @@ body{margin:0;font:var(--fs-text)/1.45 system-ui,"Segoe UI",sans-serif;backgroun
 #palGrip{right:0}
 #palGrip::after{right:2px}
 #rGrip::after{left:2px}
-#palParts{flex:1;overflow-y:auto;margin-top:10px;padding-top:6px;padding-right:4px;border-top:1px solid var(--border);
-  display:flex;flex-direction:column;gap:10px}
+/* Die Leiste selbst rollt nicht. Ihre Docks teilen sich die Hoehe — jedes rollt
+   fuer sich, und die Grenze dazwischen laesst sich ziehen, genau wie rechts. */
+#palParts{flex:1;overflow:hidden;margin-top:10px;padding-top:6px;padding-right:4px;border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:0}
 /* Steckt kein Dock mehr in der linken Leiste, schrumpft sie auf das Simulationsfenster */
 body.palleer #palParts{display:none}
 body.palleer #palette{width:auto}
@@ -165,19 +167,17 @@ body.palleer #palette{width:auto}
 .dmini .ic{width:14px;height:14px}
 /* Muss spezifischer sein als `#palParts>.dock{display:none}` — sonst verschwindet
    ein Fenster, das man in die linke Leiste zieht, und ist nicht wiederzufinden. */
-#palParts>.dock.dockpanel{display:block;flex:0 0 auto;max-height:56vh}
+#palParts>.dock.dockpanel{display:block;min-height:0}
 .dock{display:flex;flex-direction:column;min-width:0;
   border:1px solid color-mix(in srgb,var(--palakz) 32%,var(--border));border-radius:11px;
   background:color-mix(in srgb,var(--palakz) 8%,var(--panel));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 3px rgba(0,0,0,.10);overflow:hidden}
 .pbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;align-content:start;
   padding:8px 8px 10px;min-height:0}
-/* In der linken Leiste waechst das Dock mit seinem Inhalt, die Leiste rollt.
-   Ueberall sonst hat es eine feste Hoehe und rollt selbst. */
-#palParts>.dock{flex:0 0 auto}
-#palParts>.dock>.pbox{overflow:visible}
-.dock.d-rechts,.dock.d-frei,.dock.d-plan{min-height:0}
-.dock.d-rechts>.pbox,.dock.d-frei>.pbox,.dock.d-plan>.pbox{flex:1 1 0;overflow-y:auto}
+/* Ueberall gilt dasselbe: das Dock hat seine Hoehe und rollt selbst. */
+#palParts>.dock{min-height:0}
+.dock.d-rechts,.dock.d-frei,.dock.d-plan,.dock.d-links{min-height:0}
+.dock.d-rechts>.pbox,.dock.d-frei>.pbox,.dock.d-plan>.pbox,.dock.d-links>.pbox{flex:1 1 0;overflow-y:auto}
 .dockhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;
   padding:5px 8px;font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.09em;font-weight:600;
   color:color-mix(in srgb,var(--palakz) 80%,var(--muted));user-select:none;cursor:grab;
@@ -857,8 +857,18 @@ g.comp{cursor:move}
   border:1px solid color-mix(in srgb,var(--pa) 40%,var(--border));
   background:color-mix(in srgb,var(--pa) 10%,var(--panel))}
 .layic:active{cursor:grabbing}
+/* Solange keine Aufteilung gewaehlt ist, sind die Plaene noch nicht dran */
+.layic.aus{cursor:default;opacity:.4;filter:grayscale(1)}
+.layic.gesetzt{opacity:.45}
+.layfuss{display:flex;gap:6px;margin-top:10px}
+.layfuss button{flex:1}
+.layfuss .hauptknopf:not(:disabled){border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
+.layfuss button:disabled{opacity:.45;cursor:default}
 .layic .ic{width:13px;height:13px}
 .laygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Die leeren Felder bleiben farblos — Farbe bekommen sie erst mit ihrem Plan */
+.layf:empty{background:color-mix(in srgb,var(--muted) 12%,var(--panel))}
 .laytile{position:relative;height:54px;border:1px solid var(--border);border-radius:7px;
   background:var(--bg);cursor:pointer;overflow:hidden}
 .laytile:hover{border-color:var(--accent)}
@@ -1552,7 +1562,9 @@ let planFokus='p';
    welches Feld gehoert; Feld 0 ist das erste (das grosse bzw. obere/linke). Ist
    nichts zugewiesen, gilt die Reihenfolge, in der die Plaene entstanden sind:
    erst der pneumatische, dann der Stromlaufplan, dann das Diagramm. */
-let layout={haupt:'v',unter:'h',zu:['p','e','w']};
+/* `dreh` dreht die beiden Haelften um: dann liegt das grosse Feld rechts bzw.
+   unten und das Paar auf der anderen Seite. */
+let layout={haupt:'v',unter:'h',dreh:false,zu:['p','e','w']};
 /* Ein Plan kann alles fuer sich haben oder bis auf seine Leiste eingeklappt sein */
 let planVoll=null,planMin={p:false,e:false,w:false},layDrag=null;
 const PLANNAME={p:'Pneumatischer Plan',e:'Stromlaufplan',w:'Weg-Schritt-Diagramm'};
@@ -1564,6 +1576,7 @@ try{
   if(g&&g.haupt){
     layout.haupt=g.haupt==='h'?'h':'v';
     layout.unter=g.unter==='v'?'v':'h';
+    layout.dreh=!!g.dreh;
     if(Array.isArray(g.zu)&&g.zu.length===3)layout.zu=g.zu.slice();
   }
 }catch(e){}
@@ -1582,6 +1595,11 @@ const ordSort=(a,b)=>((docks[a].ord||0)-(docks[b].ord||0))||(DOCKID.indexOf(a)-D
 function stapel(g){
   if(g==='rechts')
     return DOCKID.filter(id=>dockOffen(id)&&dockOrt(id).wo==='rechts').sort(ordSort);
+  /* Links steht immer nur EIN Baukasten vorne — der des aktiven Plans. Die anderen
+     parken dort zwar, gehoeren aber nicht in den Stapel. */
+  if(g==='links')
+    return DOCKID.filter(id=>dockOffen(id)&&dockOrt(id).wo==='links'&&
+      (!DOCKPLAN[id]||DOCKPLAN[id]===palLinksWahl())).sort(ordSort);
   const t=g.split(':');
   return DOCKID.filter(id=>{
     const d=dockOrt(id);
@@ -1629,6 +1647,9 @@ try{
     if(localStorage.getItem('pneu-rdockw')==='1')docks.palW={wo:'rechts',i:1};
   }
 }catch(e){docks=dockVorgabe();}
+/* Die Simulation ist kleiner als ein Baukasten — sie bekommt von Haus aus
+   einen kleineren Anteil an der Hoehe der Leiste. */
+if(docks.simBox&&!(docks.simBox.fh>0))docks.simBox.fh=0.5;
 for(const id of DOCKID)if(!docks[id]||!docks[id].wo)
   docks[id]=DOCKSTD[id]==='rechts'?{wo:'rechts'}:{wo:'links'};
 /* Umzug aus der Fassung mit zwei festen Faechern: aus i wird eine Reihenfolge */
@@ -7822,13 +7843,22 @@ function applySplit(){
     pe.style.flex=eing(p)?('0 0 '+MIN+'px')
       :(fest?('0 0 '+(anteil*100).toFixed(2)+'%'):'1 1 0');
   };
-  wrap.appendChild(el(PANEID[liste[0]]));
-  wrap.appendChild(sp);wrap.appendChild(pr);
   const zwei=liste.length>1;
+  /* Umgedreht liegt das grosse Feld hinten — also haengt es auch hinten im Baum */
+  const dreh=!!layout.dreh&&zwei;
+  if(dreh){wrap.appendChild(pr);wrap.appendChild(sp);wrap.appendChild(el(PANEID[liste[0]]));}
+  else{wrap.appendChild(el(PANEID[liste[0]]));wrap.appendChild(sp);wrap.appendChild(pr);}
   sp.style.display=(zwei&&!eing(liste[0]))?'block':'none';
   pr.style.display=zwei?'flex':'none';
-  zeig(liste[0],layout.haupt==='v',zwei,epSplit);
-  pr.style.flex='1 1 0';
+  /* Der Anteil gehoert immer dem ERSTEN Feld der Reihe — dann bleibt die Grenze
+     beim Umdrehen an ihrem Platz. */
+  if(dreh){
+    zeig(liste[0],layout.haupt==='v',false,0);
+    pr.style.flex=eing(liste[0])?'1 1 0':('0 0 '+(epSplit*100).toFixed(2)+'%');
+  }else{
+    zeig(liste[0],layout.haupt==='v',zwei,epSplit);
+    pr.style.flex='1 1 0';
+  }
   if(zwei){
     pr.appendChild(el(PANEID[liste[1]]));
     pr.appendChild(sh);
@@ -7841,10 +7871,20 @@ function applySplit(){
   /* Das Diagramm liegt fest und kann sich nicht wegschieben — stoesst es an den
      rechten Rand, muss es der Leiste dort Platz machen. Ob es dort liegt, haengt
      an der Aufteilung. */
-  const wRand=(liste.length===1)||(layout.haupt==='h'&&liste[0]==='w')||
-    (liste.indexOf('w')>0&&(layout.unter==='h'||liste.indexOf('w')===2));
-  el('paneW').classList.toggle('amrand',wRand);
+  el('paneW').classList.toggle('amrand',amRechtsRand('w',liste));
   renderPaneHeads();
+}
+/* Stoesst dieser Plan an den rechten Rand der Flaeche? Uebereinander liegende
+   Felder spannen die ganze Breite, nebeneinander liegende nur ihre Haelfte. */
+function amRechtsRand(p,liste){
+  if(liste.length===1)return liste[0]===p;
+  if(layout.haupt==='h')return true;
+  const i=liste.indexOf(p);
+  if(i<0)return false;
+  const paarRechts=!layout.dreh;
+  if(i===0)return !paarRechts;
+  if(!paarRechts)return false;
+  return layout.unter==='h'||i===2;
 }
 /* Die Leiste eines Plans: sein Name und die Knoepfe, die nur ihn angehen. */
 function renderPaneHeads(){
@@ -7904,8 +7944,9 @@ function dockPlatz(){
     }else host=el('palParts');
     if(host&&bx.parentElement!==host)host.appendChild(bx);
   }
-  /* Der Stapel rechts */
+  /* Der Stapel rechts, und derselbe links */
   stapelBau(el('rTeile'),rStapel(),'rechts');
+  stapelBau(el('palParts'),stapel('links'),'links');
   /* Die Stapel an den Planraendern */
   for(const p of['p','e','w'])for(const se of['l','r']){
     const g='plan:'+p+':'+se,ids=stapel(g);
@@ -8077,56 +8118,68 @@ function wsdFokus(){
 /* ---------- Die Feldaufteilung waehlen ----------
    Wie bei Windows: erst die Aufteilung anklicken, dann die Plaene auf die Felder
    ziehen. Wer nichts zuordnet, bekommt die eingebaute Reihenfolge. */
-function layFelder(h,u,n){
+const LAYARTEN={
+  1:[{haupt:'v',unter:'h',dreh:false}],
+  2:[{haupt:'v',unter:'h',dreh:false},{haupt:'h',unter:'h',dreh:false}],
+  3:[{haupt:'v',unter:'h',dreh:false},{haupt:'v',unter:'h',dreh:true},
+     {haupt:'h',unter:'v',dreh:false},{haupt:'h',unter:'v',dreh:true},
+     {haupt:'v',unter:'v',dreh:false},{haupt:'h',unter:'h',dreh:false}]
+};
+/* Die Felder einer Aufteilung als Anteile der Flaeche. Feld 0 ist das grosse. */
+function layFelder(h,u,n,d){
   if(n<=1)return[{x:0,y:0,w:1,h:1,i:0}];
-  const A=h==='v'?{x:0,y:0,w:.5,h:1}:{x:0,y:0,w:1,h:.5};
-  const R=h==='v'?{x:.5,y:0,w:.5,h:1}:{x:0,y:.5,w:1,h:.5};
+  let A=h==='v'?{x:0,y:0,w:.5,h:1}:{x:0,y:0,w:1,h:.5};
+  let R=h==='v'?{x:.5,y:0,w:.5,h:1}:{x:0,y:.5,w:1,h:.5};
+  if(d){const t=A;A=R;R=t;}
   if(n===2)return[{x:A.x,y:A.y,w:A.w,h:A.h,i:0},{x:R.x,y:R.y,w:R.w,h:R.h,i:1}];
-  const halbB=u==='v'?{x:R.x,y:R.y,w:R.w/2,h:R.h}:{x:R.x,y:R.y,w:R.w,h:R.h/2};
-  const halbC=u==='v'?{x:R.x+R.w/2,y:R.y,w:R.w/2,h:R.h}:{x:R.x,y:R.y+R.h/2,w:R.w,h:R.h/2};
+  const B=u==='v'?{x:R.x,y:R.y,w:R.w/2,h:R.h}:{x:R.x,y:R.y,w:R.w,h:R.h/2};
+  const C=u==='v'?{x:R.x+R.w/2,y:R.y,w:R.w/2,h:R.h}:{x:R.x,y:R.y+R.h/2,w:R.w,h:R.h/2};
   return[{x:A.x,y:A.y,w:A.w,h:A.h,i:0},
-    {x:halbB.x,y:halbB.y,w:halbB.w,h:halbB.h,i:1},
-    {x:halbC.x,y:halbC.y,w:halbC.w,h:halbC.h,i:2}];
+    {x:B.x,y:B.y,w:B.w,h:B.h,i:1},{x:C.x,y:C.y,w:C.w,h:C.h,i:2}];
 }
 const PLANICO={p:'zyl',e:'bolt',w:'diag'};
-function layKachel(h,u,n,off){
-  const an=layout.haupt===h&&(n<3||layout.unter===u);
-  return`<div class="laytile${an?' on':''}" data-lay="${h}${u}">`+
-    layFelder(h,u,n).map(f=>{
-      const p=off[f.i];
-      return`<div class="layf" data-layf="${f.i}" title="${p?PLANNAME[p]:''}"`+
-        `${p?` style="--pa:${PLANFARB[p]}"`:''}>${p?ICO[PLANICO[p]]:''}</div>`;
+/* Die offenen Plaene in der eingebauten Reihenfolge: erst der pneumatische Plan,
+   dann der Stromlaufplan, dann das Diagramm. Wer nichts zuordnet, bekommt sie so. */
+const planOffenFolge=()=>['p','e','w'].filter(planAuf);
+/* Der Entwurf, solange das Fenster offen ist — am Blatt aendert sich erst beim
+   Uebernehmen etwas. Vorher sind alle Aufteilungen farblos. */
+let layEntw=null;
+function layKachel(a,n,k){
+  const an=!!layEntw&&layEntw.k===k;
+  return`<div class="laytile${an?' on':''}" data-layk="${k}">`+
+    layFelder(a.haupt,a.unter,n,a.dreh).map(f=>{
+      const p=an?layEntw.zu[f.i]:null;
+      return`<div class="layf" data-layf="${f.i}" title="${p?PLANNAME[p]:'Feld'}" `+
+        `style="left:${(f.x*100).toFixed(2)}%;top:${(f.y*100).toFixed(2)}%;`+
+        `width:${(f.w*100).toFixed(2)}%;height:${(f.h*100).toFixed(2)}%`+
+        (p?`;--pa:${PLANFARB[p]}`:'')+`">${p?ICO[PLANICO[p]]:''}</div>`;
     }).join('')+'</div>';
 }
 function renderLayMenu(){
   const m=el('layMenu');
   if(!m)return;
-  const off=planFolge(),n=off.length;
-  const paare=n<=1?[['v','h']]
-    :n===2?[['v','h'],['h','h']]
-    :[['v','h'],['v','v'],['h','v'],['h','h']];
+  const off=planOffenFolge(),n=off.length;
+  const arten=LAYARTEN[n]||LAYARTEN[3];
   m.innerHTML='<p class="laykopf">Pläne — auf ein Feld ziehen</p>'+
-    '<div class="laytop">'+off.map(p=>
-      `<span class="layic" draggable="true" data-lp="${p}" style="--pa:${PLANFARB[p]}">`+
-      `${ICO[PLANICO[p]]}<span>${PLANKURZ[p]}</span></span>`).join('')+'</div>'+
+    '<div class="laytop">'+off.map(p=>{
+      const gesetzt=!!layEntw&&layEntw.zu.indexOf(p)>=0;
+      return`<span class="layic${layEntw?'':' aus'}${gesetzt?' gesetzt':''}" `+
+        (layEntw?'draggable="true" ':'')+`data-lp="${p}" style="--pa:${PLANFARB[p]}" `+
+        `title="${PLANNAME[p]}">${ICO[PLANICO[p]]}<span>${PLANKURZ[p]}</span></span>`;
+    }).join('')+'</div>'+
     '<p class="laykopf">Aufteilung</p>'+
-    '<div class="laygrid">'+paare.map(q=>layKachel(q[0],q[1],n,off)).join('')+'</div>'+
-    '<p class="muted laytip">Ein Feld anklicken tauscht den Plan darin.</p>';
-  /* Die Felder liegen absolut in ihrer Kachel — die Masse stehen im Feldplan */
-  m.querySelectorAll('.laytile').forEach(k=>{
-    const h=k.dataset.lay[0],u=k.dataset.lay[1];
-    const fs=layFelder(h,u,n);
-    k.querySelectorAll('.layf').forEach((fe,j)=>{
-      const f=fs[j];
-      fe.style.left=(f.x*100)+'%';fe.style.top=(f.y*100)+'%';
-      fe.style.width=(f.w*100)+'%';fe.style.height=(f.h*100)+'%';
-    });
-  });
+    '<div class="laygrid">'+arten.map((a,k)=>layKachel(a,n,k)).join('')+'</div>'+
+    '<p class="muted laytip">'+(layEntw
+      ?'Freie Felder bekommen der Reihe nach Pneumatik, Strom, Diagramm.'
+      :'Erst eine Aufteilung wählen — dann lassen sich die Pläne verteilen.')+'</p>'+
+    '<div class="layfuss"><button id="layOk" class="hauptknopf"'+(layEntw?'':' disabled')+
+      '>Übernehmen</button><button id="layAb">Abbrechen</button></div>';
 }
 function layMenuZeig(){
   const m=el('layMenu'),b=el('btnLayout');
   if(!m)return;
-  if(m.classList.contains('open')){m.classList.remove('open');renderTabs();return;}
+  if(m.classList.contains('open')){layMenuZu();return;}
+  layEntw=null;
   renderLayMenu();
   m.classList.add('open');
   const rb=b.getBoundingClientRect(),rm=el('mid').getBoundingClientRect();
@@ -8134,7 +8187,36 @@ function layMenuZeig(){
   m.style.top=(rb.bottom-rm.top+6)+'px';
   renderTabs();
 }
-/* Einen Plan in ein bestimmtes Feld setzen — der bisherige Bewohner nimmt seinen Platz */
+function layMenuZu(){
+  const m=el('layMenu');
+  if(!m)return;
+  m.classList.remove('open');layEntw=null;renderTabs();
+}
+/* Einen Plan in ein Feld des Entwurfs setzen — er raeumt seinen alten Platz */
+function laySetz(i,p){
+  if(!layEntw)return;
+  for(let k=0;k<layEntw.zu.length;k++)if(layEntw.zu[k]===p)layEntw.zu[k]=null;
+  layEntw.zu[i]=p;
+  renderLayMenu();
+}
+/* Uebernehmen: der Entwurf wird die Aufteilung. Freie Felder fuellt die
+   eingebaute Reihenfolge auf. */
+function layUeber(){
+  if(!layEntw)return;
+  layout.haupt=layEntw.haupt;layout.unter=layEntw.unter;layout.dreh=!!layEntw.dreh;
+  const off=planOffenFolge();
+  const zu=layEntw.zu.slice(0,off.length);
+  const rest=off.filter(p=>zu.indexOf(p)<0);
+  for(let i=0;i<zu.length;i++)if(!zu[i])zu[i]=rest.shift()||null;
+  const voll=zu.filter(Boolean);
+  for(const p of layout.zu)if(voll.indexOf(p)<0)voll.push(p);
+  for(const p of['p','e','w'])if(voll.indexOf(p)<0)voll.push(p);
+  layout.zu=voll;
+  saveLayout();
+  applySplit();applyView();render();positionFrmBar();
+  layMenuZu();
+}
+/* Einen Plan sofort in ein Feld setzen — ohne den Umweg ueber das Fenster */
 function layZuweis(feld,p){
   const off=planFolge(),alt=off[feld];
   if(!alt||alt===p)return;
@@ -8143,35 +8225,40 @@ function layZuweis(feld,p){
   if(ia<0||ib<0)return;
   zu[ia]=p;zu[ib]=alt;
   layout.zu=zu;saveLayout();
-  applySplit();applyView();render();positionFrmBar();renderLayMenu();
+  applySplit();applyView();render();positionFrmBar();
 }
 document.addEventListener('click',e=>{
   if(!e.target.closest)return;
   const m=el('layMenu');
   if(!m||!m.classList.contains('open'))return;
-  const fe=e.target.closest('.layf');
+  if(e.target.closest('#layOk')){layUeber();return;}
+  if(e.target.closest('#layAb')){layMenuZu();return;}
   const ka=e.target.closest('.laytile');
   if(ka){
-    const h=ka.dataset.lay[0],u=ka.dataset.lay[1];
-    const off=planFolge();
-    if(!ka.classList.contains('on')){
-      /* eine andere Aufteilung: erst einmal nur sie */
-      layout.haupt=h;layout.unter=u;saveLayout();
-      applySplit();applyView();render();positionFrmBar();renderLayMenu();
-    }else if(fe){
-      /* in der gewaehlten Aufteilung tauscht ein Klick den Plan des Feldes durch */
-      const i=+fe.dataset.layf;
-      if(off.length>1)layZuweis(i,off[(i+1)%off.length]);
+    const k=+ka.dataset.layk,n=planOffenFolge().length;
+    if(!layEntw||layEntw.k!==k){
+      const a=(LAYARTEN[n]||LAYARTEN[3])[k];
+      layEntw={k,haupt:a.haupt,unter:a.unter,dreh:a.dreh,zu:[null,null,null]};
+      renderLayMenu();return;
+    }
+    /* In der gewaehlten Aufteilung tippt ein Klick das Feld durch die noch
+       freien Plaene und wieder auf leer. */
+    const fe=e.target.closest('.layf');
+    if(fe){
+      const i=+fe.dataset.layf,off=planOffenFolge();
+      const jetzt=layEntw.zu[i];
+      const frei=off.filter(p=>layEntw.zu.indexOf(p)<0||p===jetzt);
+      const k2=frei.indexOf(jetzt);
+      layEntw.zu[i]=(k2+1<frei.length)?frei[k2+1]:null;
+      renderLayMenu();
     }
     return;
   }
-  if(!e.target.closest('#layMenu')&&!e.target.closest('#btnLayout')){
-    m.classList.remove('open');renderTabs();
-  }
+  if(!e.target.closest('#layMenu')&&!e.target.closest('#btnLayout'))layMenuZu();
 });
 document.addEventListener('dragstart',e=>{
   const ic=e.target.closest&&e.target.closest('.layic');
-  if(!ic)return;
+  if(!ic||!layEntw)return;
   layDrag=ic.dataset.lp;
   try{e.dataTransfer.setData('text/plain',layDrag);e.dataTransfer.effectAllowed='move';}catch(err){}
 });
@@ -8187,11 +8274,12 @@ document.addEventListener('drop',e=>{
   if(!fe||!layDrag)return;
   e.preventDefault();
   const ka=fe.closest('.laytile');
-  if(ka&&!ka.classList.contains('on')){
-    layout.haupt=ka.dataset.lay[0];layout.unter=ka.dataset.lay[1];saveLayout();
-    applySplit();
+  const k=ka?+ka.dataset.layk:-1;
+  if(k>=0&&(!layEntw||layEntw.k!==k)){
+    const a=(LAYARTEN[planOffenFolge().length]||LAYARTEN[3])[k];
+    layEntw={k,haupt:a.haupt,unter:a.unter,dreh:a.dreh,zu:[null,null,null]};
   }
-  layZuweis(+fe.dataset.layf,layDrag);
+  laySetz(+fe.dataset.layf,layDrag);
   layDrag=null;
 });
 document.addEventListener('dragend',()=>{
@@ -8943,6 +9031,8 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(e.key==='Escape'){
+    const lm=el('layMenu');
+    if(lm&&lm.classList.contains('open')){layMenuZu();return;}
     if(wsigSel!=null){wsigSel=null;render();return;}
     const o=rOffen();if(o.length){rHide(o[o.length-1]);return;}
   }
