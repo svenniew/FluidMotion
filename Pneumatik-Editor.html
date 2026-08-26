@@ -147,7 +147,9 @@ body.palleer #palette{width:auto}
   display:inline-flex;align-items:center}
 .dmini:hover{color:var(--accent)}
 .dmini .ic{width:14px;height:14px}
-#palParts>.dockpanel{display:block;flex:0 0 auto;max-height:56vh}
+/* Muss spezifischer sein als `#palParts>.dock{display:none}` — sonst verschwindet
+   ein Fenster, das man in die linke Leiste zieht, und ist nicht wiederzufinden. */
+#palParts>.dock.dockpanel{display:block;flex:0 0 auto;max-height:56vh}
 .dock{display:flex;flex-direction:column;min-width:0;
   border:1px solid color-mix(in srgb,var(--palakz) 32%,var(--border));border-radius:11px;
   background:color-mix(in srgb,var(--palakz) 8%,var(--panel));
@@ -172,7 +174,12 @@ body.palleer #palette{width:auto}
 .dockhead{min-height:29px;box-sizing:border-box}
 /* Frei schwebend und am Planrand: das Dock traegt seine Groesse selbst */
 .dock.d-frei{position:absolute;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.38);pointer-events:auto}
-.dock.d-plan{position:absolute;top:6px;bottom:6px;z-index:6;box-shadow:0 6px 22px rgba(0,0,0,.30)}
+/* Am Rand eines Plans steht ein Stapel: mehrere Docks untereinander, dazwischen
+   dieselben Grenzen wie in der rechten Leiste. */
+.planstack{position:absolute;top:6px;bottom:6px;z-index:6;display:flex;flex-direction:column;
+  pointer-events:none}
+.planstack>*{pointer-events:auto}
+.dock.d-plan{min-height:90px;box-shadow:0 6px 22px rgba(0,0,0,.30)}
 .dockgriff{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;
   background:linear-gradient(135deg,transparent 48%,var(--muted) 48%,var(--muted) 60%,transparent 60%,
     transparent 72%,var(--muted) 72%,var(--muted) 84%,transparent 84%);opacity:.6}
@@ -201,17 +208,14 @@ body.palleer #palette{width:auto}
 #dockVorschau.an{opacity:1}
 #dockVorschau span{font-size:var(--fs-mini);letter-spacing:.07em;text-transform:uppercase;
   color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap}
-/* Die rechte Leiste kann zwei Docks uebereinander tragen */
+/* Die rechte Leiste traegt beliebig viele Docks untereinander. Ihre Reihenfolge
+   legt man durch Ziehen fest, die Grenzen dazwischen teilen die Hoehe. */
 #rTeile{display:flex;flex-direction:column;gap:0;min-height:0}
-#rTeile .rslot{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
-/* Ein Dock im Fach fuellt es aus — sonst faellt es auf seine Kopfleiste zusammen */
-#rTeile .rslot>.dock{flex:1 1 0;min-height:120px}
-#rTeile .rslot:empty{display:none}
-#rSplit{flex:0 0 8px;cursor:ns-resize;position:relative}
-#rSplit::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:3px;margin:-1.5px 0 0 -17px;
+#rTeile>.dock{min-height:90px}
+.rsplit{flex:0 0 9px;cursor:ns-resize;position:relative}
+.rsplit::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:3px;margin:-1.5px 0 0 -17px;
   border-radius:2px;background:var(--muted);opacity:.5}
-#rSplit:hover::after{opacity:.95}
-body:not(.rzwei) #rSplit{display:none}
+.rsplit:hover::after{opacity:.95}
 #palP{--palakz:var(--accent);--palpap:#ffffff}
 #palE{--palakz:#b45309;--palpap:#fffcf5}
 #palW{--palakz:#1f6b4f;--palpap:#f7fbf9}
@@ -334,6 +338,10 @@ body.ep.wsd #splitH{display:block}
    kleiner; verdeckt wird davon nichts. */
 body.wsd.rbaroffen #paneW{margin-right:var(--rbarw,360px)}
 #svgW{background:var(--paper);display:block;flex:1 1 0;min-height:0;width:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+/* Die beiden Plaene kann man verschieben und zoomen — dort darf ein Dock am Rand
+   ruhig darueberliegen. Das Diagramm liegt fest, also muss es Platz machen:
+   Leiste und Zeichenflaeche ruecken um die Breite des Docks ein. */
+#paneW>#wsdBar,#paneW>#svgW{margin-left:var(--wdockL,0px);margin-right:var(--wdockR,0px);width:auto}
 #wsdBar{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:5px 10px;border-bottom:1px solid var(--border);background:var(--panel);font-size:var(--fs-neben)}
 #wsdBar .wtitel{font-size:var(--fs-mikro);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
@@ -841,7 +849,7 @@ g.comp{cursor:move}
       <button data-w="istweg" title="Die blaue Linie aus der Simulation entfernen">Ist löschen</button>
       <button data-w="leer" title="Alle gezeichneten Linien auf null zurücksetzen">Zurücksetzen</button>
     </div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"><div class="rslot" data-rslot="0"></div><div class="rsplit" id="rSplit" title="Höhe der beiden Baukästen teilen"></div><div class="rslot" data-rslot="1"></div></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 01.09.2026 &middot; 17:30</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 02.09.2026 &middot; 15:40</span><button class="dmini" data-dockmenu="helpBox" title="Wohin mit dem Fenster?"></button><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -1345,24 +1353,70 @@ let libW=360,palW=334,barDrag=null;
 const DOCKID=['palP','palE','palW','lib','aufgBox','helpBox'];
 const DOCKPLAN={palP:'p',palE:'e',palW:'w'};
 const DOCKSTD={palP:'links',palE:'links',palW:'links',lib:'rechts',aufgBox:'rechts',helpBox:'rechts'};
+const DOCKNAME={palP:'Pneumatik',palE:'Elektropneumatik',palW:'Funktionsdiagramm',
+  lib:'Bibliothek',aufgBox:'Aufgaben',helpBox:'Bedienung'};
 /* Die Knopf-Namen der drei Fenster und ihre Kennung */
 const PANELS={lib:'lib',aufg:'aufgBox',hilfe:'helpBox'};
 let dockAuf={lib:false,aufgBox:false,helpBox:false};
 const PANEID={p:'paneL',e:'paneE',w:'paneW'};
 const palBox=id=>{const d=el(id);return d?d.querySelector('.pbox'):null;};
-let docks={},rTeil=0.5,dockDrag=null,dockZ=[],dockGr=null;
+let docks={},dockDrag=null,dockZ=[],dockGr=null,rSplitDrag=null;
 /* Welcher der drei Pläne ist gerade der aktive? Danach richtet sich, welcher Baukasten
    vorne steht. 'p' pneumatischer Plan, 'e' Stromlaufplan, 'w' Funktionsdiagramm. */
 let planFokus='p';
 function dockVorgabe(){
   const o={};
-  for(const id of DOCKID)o[id]=DOCKSTD[id]==='rechts'?{wo:'rechts',i:0}:{wo:'links'};
+  let k=0;
+  for(const id of DOCKID)o[id]=DOCKSTD[id]==='rechts'?{wo:'rechts',ord:k++}:{wo:'links'};
   return o;
+}
+/* Docks stapeln sich an zwei Sorten Ort: in der rechten Leiste ('rechts') und am
+   Rand eines Plans ('plan:p:l' und so weiter). Beides funktioniert gleich. */
+const ordSort=(a,b)=>((docks[a].ord||0)-(docks[b].ord||0))||(DOCKID.indexOf(a)-DOCKID.indexOf(b));
+function stapel(g){
+  if(g==='rechts')
+    return DOCKID.filter(id=>dockOffen(id)&&dockOrt(id).wo==='rechts').sort(ordSort);
+  const t=g.split(':');
+  return DOCKID.filter(id=>{
+    const d=dockOrt(id);
+    return dockOffen(id)&&d.wo==='plan'&&d.plan===t[1]&&d.seite===t[2];
+  }).sort(ordSort);
+}
+const rStapel=()=>stapel('rechts');
+/* Zu welchem Stapel gehoert ein Dock? */
+function dockGruppe(id){
+  const d=dockOrt(id);
+  return d.wo==='rechts'?'rechts':(d.wo==='plan'?('plan:'+d.plan+':'+d.seite):null);
+}
+/* Ein Dock an die Stelle `pos` seines Stapels setzen und alle neu durchnummerieren.
+   Das Zuhause muss vorher schon gesetzt sein. */
+function einsortieren(g,id,pos){
+  const st=stapel(g).filter(o=>o!==id);
+  st.splice(Math.max(0,Math.min(pos,st.length)),0,id);
+  st.forEach((o,k)=>{docks[o].ord=k;if(!(docks[o].fh>0))docks[o].fh=1;});
+}
+const rEinsortieren=(id,pos)=>einsortieren('rechts',id,pos);
+/* Einen Stapel in seinen Behaelter haengen, mit Grenzen dazwischen */
+function stapelBau(host,ids,g){
+  if(!host)return;
+  host.querySelectorAll(':scope>.rsplit').forEach(e2=>e2.remove());
+  ids.forEach((id,k)=>{
+    if(k>0){
+      const sp=document.createElement('div');
+      sp.className='rsplit';
+      sp.dataset.sg=g;sp.dataset.sk=k;
+      sp.title='Höhe der beiden Docks teilen';
+      host.appendChild(sp);
+    }
+    const bx=el(id);
+    host.appendChild(bx);
+    bx.style.flex=(docks[id].fh>0?docks[id].fh:1)+' 1 0';
+  });
 }
 docks=dockVorgabe();
 try{
   const g=JSON.parse(localStorage.getItem('pneu-docks')||'null');
-  if(g&&g.d){docks=g.d;if(g.t)rTeil=g.t;}
+  if(g&&g.d)docks=g.d;
   else{
     /* Umzug aus der alten Fassung mit zwei Andock-Schaltern */
     if(localStorage.getItem('pneu-rdock')==='1')docks.palE={wo:'rechts',i:0};
@@ -1370,9 +1424,12 @@ try{
   }
 }catch(e){docks=dockVorgabe();}
 for(const id of DOCKID)if(!docks[id]||!docks[id].wo)
-  docks[id]=DOCKSTD[id]==='rechts'?{wo:'rechts',i:0}:{wo:'links'};
+  docks[id]=DOCKSTD[id]==='rechts'?{wo:'rechts'}:{wo:'links'};
+/* Umzug aus der Fassung mit zwei festen Faechern: aus i wird eine Reihenfolge */
+for(const id of DOCKID)if(docks[id].wo==='rechts'&&docks[id].ord==null)
+  docks[id].ord=docks[id].i?1:0;
 function saveDock(){try{
-  localStorage.setItem('pneu-docks',JSON.stringify({d:docks,t:rTeil}));
+  localStorage.setItem('pneu-docks',JSON.stringify({d:docks}));
 }catch(e){}}
 /* Ist der Plan offen, zu dem dieses Dock gehoert? Der pneumatische ist immer da. */
 const planOffen=p=>p==='e'?epOn():(p==='w'?wsdOn():true);
@@ -7392,7 +7449,8 @@ const werkzeugHier=(typ,pane)=>!epOn()||!typ||BEIDE.has(typ)||ELPARTS.has(typ)==
 /* Jedes Dock in sein Zuhause haengen und dort passend gross machen. */
 function dockPlatz(){
   const frei=el('dockFrei');
-  let zwei=0;
+  /* Wieviel Platz nehmen die Docks am Diagramm weg? */
+  const wRand={l:0,r:0};
   for(const id of DOCKID){
     const bx=el(id);
     if(!bx)continue;
@@ -7411,9 +7469,7 @@ function dockPlatz(){
     }
     let host=null;
     if(d.wo==='rechts'){
-      const rt=el('rTeile');
-      host=rt?rt.querySelector('.rslot[data-rslot="'+(d.i?1:0)+'"]'):null;
-      zwei++;
+      host=null;                 /* der Stapel wird unten in einem Zug gebaut */
     }else if(d.wo==='frei'){
       host=frei;
       const b=dockFreiMasse(d);
@@ -7421,26 +7477,56 @@ function dockPlatz(){
       bx.style.width=b.w+'px';bx.style.height=b.h+'px';
       bx.insertAdjacentHTML('beforeend','<div class="dockgriff" data-dockgr="'+id+'" title="Größe ziehen"></div>');
     }else if(d.wo==='plan'){
-      host=el(PANEID[d.plan]);
-      const w=Math.max(150,Math.min(560,d.w||240));
-      bx.style.width=w+'px';
-      if(d.seite==='l')bx.style.left='6px';
-      else{
-        const v=dockPlanRect(host);
-        bx.style.right=(6+Math.max(0,v.voll-v.right))+'px';
-      }
+      host=null;                 /* der Stapel am Planrand kommt unten */
       bx.insertAdjacentHTML('beforeend','<div class="dockkante" data-dockkante="'+id+'" style="'+
         (d.seite==='l'?'right:-4px':'left:-4px')+'" title="Breite ziehen"></div>');
     }else host=el('palParts');
     if(host&&bx.parentElement!==host)host.appendChild(bx);
   }
-  /* Zwei Docks in der rechten Leiste teilen sich die Hoehe */
-  const rt=el('rTeile');
-  const s0=rt&&rt.querySelector('.rslot[data-rslot="0"]'),s1=rt&&rt.querySelector('.rslot[data-rslot="1"]');
-  const voll0=!!(s0&&s0.children.length),voll1=!!(s1&&s1.children.length);
-  document.body.classList.toggle('rzwei',voll0&&voll1);
-  if(s0)s0.style.flex=(voll0&&voll1)?('0 0 '+(rTeil*100).toFixed(1)+'%'):'1 1 0';
-  if(s1)s1.style.flex='1 1 0';
+  /* Der Stapel rechts */
+  stapelBau(el('rTeile'),rStapel(),'rechts');
+  /* Die Stapel an den Planraendern */
+  for(const p of['p','e','w'])for(const se of['l','r']){
+    const g='plan:'+p+':'+se,ids=stapel(g);
+    const pane=el(PANEID[p]);
+    if(!pane)continue;
+    let box=pane.querySelector(':scope>.planstack[data-ps="'+g+'"]');
+    if(!ids.length){
+      /* Erst die Docks retten, dann den Behaelter wegraeumen — sonst reisst er ein
+         Dock mit, das gerade an einen anderen Rand umzieht. */
+      if(box){
+        box.querySelectorAll(':scope>.dock').forEach(d2=>el('palParts').appendChild(d2));
+        box.remove();
+      }
+      continue;
+    }
+    if(!box){
+      box=document.createElement('div');
+      box.className='planstack';
+      box.dataset.ps=g;
+      pane.appendChild(box);
+    }
+    /* In einem schmalen Plan darf der Stapel nicht alles auffressen — sonst bliebe
+       vom Diagramm nichts uebrig. */
+    const vv=dockPlanRect(pane);
+    const w=Math.max(120,Math.min(560,Math.round(vv.width*0.7),
+      Math.max(...ids.map(i2=>docks[i2].w||240))));
+    box.style.width=w+'px';
+    box.style.left='';box.style.right='';
+    if(se==='l')box.style.left='6px';
+    else{
+      const v=dockPlanRect(pane);
+      box.style.right=(6+Math.max(0,v.voll-v.right))+'px';
+    }
+    if(p==='w')wRand[se]+=w+12;
+    stapelBau(box,ids,g);
+  }
+  /* Das Diagramm macht den Docks an seinem Rand wirklich Platz */
+  const pw=el('paneW');
+  if(pw){
+    pw.style.setProperty('--wdockL',wRand.l+'px');
+    pw.style.setProperty('--wdockR',wRand.r+'px');
+  }
   /* Steckt gar kein Dock in der linken Leiste, schrumpft sie auf die Simulation */
   document.body.classList.toggle('palleer',dockIn('links').length===0);
 }
@@ -7459,14 +7545,14 @@ function dockPlanRect(pe){
 }
 /* Nur die Plan-Docks nachziehen — billiger als alles neu zu haengen */
 function dockPlatzRand(){
-  for(const id of DOCKID){
-    const d=dockOrt(id),bx=el(id);
-    if(!bx||d.wo!=='plan'||d.seite!=='r'||!planOffen(d.plan))continue;
-    const host=el(PANEID[d.plan]);
-    if(!host)continue;
-    const v=dockPlanRect(host);
-    bx.style.right=(6+Math.max(0,v.voll-v.right))+'px';
-  }
+  document.querySelectorAll('.planstack').forEach(box=>{
+    const g=box.dataset.ps||'',t=g.split(':');
+    if(t[2]!=='r')return;
+    const pane=el(PANEID[t[1]]);
+    if(!pane)return;
+    const v=dockPlanRect(pane);
+    box.style.right=(6+Math.max(0,v.voll-v.right))+'px';
+  });
 }
 /* Ein frei schwebendes Dock bleibt im Fenster und behaelt eine brauchbare Groesse */
 function dockFreiMasse(d){
@@ -8473,7 +8559,8 @@ el('tabbar').addEventListener('click',e=>{
   if(e.target.closest('#symTabClose')){closeSymMode();return;}
   if(e.target.closest('#btnAufg')){
     if(aufgOpen){aufgClose();return;}
-    rHide('lib');
+    /* Seit die Fenster Docks sind, stehen sie nebeneinander — die Bibliothek
+       muss dafür nicht mehr weichen. */
     rShow('aufg');aufgRender(true);return;
   }
   if(e.target.closest('#btnLib')){
@@ -9995,11 +10082,16 @@ el('selSpeed').addEventListener('input',applySpeed);
 function dockSetz(id,d){docks[id]=d;saveDock();renderRBar();applyView();}
 function dockZonenBau(){
   const z=[],W=window.innerWidth,H=window.innerHeight;
-  const rb=el('rbar'),offen=rb&&rb.classList.contains('open')&&dockIn('rechts').length>0;
+  const rb=el('rbar'),st=rStapel(),offen=rb&&rb.classList.contains('open')&&st.length>0;
   if(offen){
-    const r=rb.getBoundingClientRect();
-    z.push({k:'rechts:0',x:r.left,y:r.top,w:r.width,h:r.height/2,t:'Rechte Leiste — oben'});
-    z.push({k:'rechts:1',x:r.left,y:r.top+r.height/2,w:r.width,h:r.height/2,t:'Rechte Leiste — unten'});
+    /* Je Dock zwei Haelften: darueber einfuegen oder darunter */
+    st.forEach((o,k)=>{
+      const b=el(o).getBoundingClientRect();
+      z.push({k:'rechts:'+k,x:b.left,y:b.top,w:b.width,h:b.height/2,
+        t:'Rechts — über '+DOCKNAME[o]});
+      z.push({k:'rechts:'+(k+1),x:b.left,y:b.top+b.height/2,w:b.width,h:b.height/2,
+        t:'Rechts — unter '+DOCKNAME[o]});
+    });
   }else{
     z.push({k:'rechts:0',x:W-90,y:0,w:90,h:H,t:'Rechte Leiste'});
   }
@@ -10015,8 +10107,23 @@ function dockZonenBau(){
     const v=dockPlanRect(pe);
     const bw=Math.min(150,v.width*0.34);
     const nm=p==='p'?'am pneumatischen Plan':(p==='e'?'am Stromlaufplan':'am Diagramm');
-    z.push({k:'plan:'+p+':l',x:v.left,y:r.top,w:bw,h:r.height,t:'Links '+nm});
-    z.push({k:'plan:'+p+':r',x:Math.max(v.left,v.right-bw-(offen?0:90)),y:r.top,w:bw,h:r.height,t:'Rechts '+nm});
+    for(const se of['l','r']){
+      const g='plan:'+p+':'+se,ids=stapel(g).filter(o=>o!==(dockDrag?dockDrag.id:null));
+      const wo=se==='l'?'Links ':'Rechts ';
+      if(!ids.length){
+        const x0=se==='l'?v.left:Math.max(v.left,v.right-bw-(offen?0:90));
+        z.push({k:g+':0',x:x0,y:r.top,w:bw,h:r.height,t:wo+nm});
+        continue;
+      }
+      /* Schon belegt: ueber oder unter jedem der Docks einfuegen */
+      ids.forEach((o,k)=>{
+        const b=el(o).getBoundingClientRect();
+        z.push({k:g+':'+k,x:b.left,y:b.top,w:b.width,h:b.height/2,
+          t:wo+nm+' — über '+DOCKNAME[o]});
+        z.push({k:g+':'+(k+1),x:b.left,y:b.top+b.height/2,w:b.width,h:b.height/2,
+          t:wo+nm+' — unter '+DOCKNAME[o]});
+      });
+    }
   }
   return z;
 }
@@ -10034,19 +10141,30 @@ function dockZielRect(z,id){
     return{x:p.left,y:p.top,w:p.width,h:Math.min(Math.max(b.height,140),p.height)};
   }
   if(t[0]==='rechts'){
-    const rb=el('rbar'),offen=rb.classList.contains('open')&&dockIn('rechts').length>0;
+    const rb=el('rbar'),st=rStapel().filter(o=>o!==id);
+    const offen=rb.classList.contains('open')&&st.length>0;
     const r=offen?rb.getBoundingClientRect()
                  :{left:window.innerWidth-libW,top:0,width:libW,height:window.innerHeight};
-    const teilen=DOCKID.some(o=>o!==id&&dockOffen(o)&&dockOrt(o).wo==='rechts'&&
-      (dockOrt(o).i?1:0)!==(+t[1]));
-    if(!teilen)return{x:r.left,y:r.top,w:r.width,h:r.height};
-    const h0=r.height*rTeil;
-    return +t[1]===0?{x:r.left,y:r.top,w:r.width,h:h0}
-                    :{x:r.left,y:r.top+h0,w:r.width,h:r.height-h0};
+    if(!st.length)return{x:r.left,y:r.top,w:r.width,h:r.height};
+    const k=Math.max(0,Math.min(+t[1],st.length));
+    const hNeu=r.height/(st.length+1);
+    let y=r.top;
+    if(k>0)y=el(st[k-1]).getBoundingClientRect().bottom;
+    y=Math.max(r.top,Math.min(y,r.top+r.height-hNeu));
+    return{x:r.left,y,w:r.width,h:hNeu};
   }
   const pe=el(PANEID[t[1]]),v=dockPlanRect(pe);
-  const w=Math.max(150,Math.min(560,docks[id].w||240));
-  return{x:t[2]==='l'?v.left+6:v.right-6-w,y:v.top+6,w,h:v.height-12};
+  const g='plan:'+t[1]+':'+t[2],ids=stapel(g).filter(o=>o!==id);
+  const w=Math.max(150,Math.min(560,
+    Math.max(docks[id].w||240,...ids.map(o=>docks[o].w||240))));
+  const x=t[2]==='l'?v.left+6:v.right-6-w;
+  if(!ids.length)return{x,y:v.top+6,w,h:v.height-12};
+  const k=Math.max(0,Math.min(+t[3],ids.length));
+  const hNeu=(v.height-12)/(ids.length+1);
+  let y=v.top+6;
+  if(k>0)y=el(ids[k-1]).getBoundingClientRect().bottom;
+  y=Math.max(v.top+6,Math.min(y,v.top+v.height-6-hNeu));
+  return{x,y,w,h:hNeu};
 }
 function dockVorschau(z){
   const v=el('dockVorschau'),box=el('dockZonen');
@@ -10103,20 +10221,25 @@ window.addEventListener('pointermove',e=>{
       d.h=Math.max(140,dockGr.h+e.clientY-dockGr.sy);
     }else if(dockGr.art==='plan'&&d.wo==='plan'){
       const vz=dockGr.seite==='l'?1:-1;
-      d.w=Math.max(150,Math.min(560,dockGr.w+vz*(e.clientX-dockGr.sx)));
+      const nw=Math.max(150,Math.min(560,dockGr.w+vz*(e.clientX-dockGr.sx)));
+      /* Der Stapel ist so breit wie sein breitestes Dock — also alle mitziehen */
+      for(const o of stapel('plan:'+d.plan+':'+d.seite))docks[o].w=nw;
     }
     dockPlatz();
+    if(dockGr.art==='plan'&&d.plan==='w')render();
     return;
   }
   if(!dockDrag)return;
   if(!dockDrag.zog){
     if(Math.abs(e.clientX-(dockDrag.dx+el(dockDrag.id).getBoundingClientRect().left))<0&&false)return;
     dockDrag.zog=true;
-    dockZ=dockZonenBau();
     /* waehrend des Ziehens schwebt es unter dem Zeiger */
     docks[dockDrag.id]={wo:'frei',x:e.clientX-dockDrag.dx,y:e.clientY-dockDrag.dy,
       w:dockDrag.w,h:Math.min(dockDrag.h,Math.round(window.innerHeight*0.7))};
     renderRBar();
+    /* Die Zonen erst JETZT bestimmen — der Stapel rechts hat sich gerade neu gelegt,
+       und das gezogene Dock gehoert nicht mehr dazu. */
+    dockZ=dockZonenBau();
   }
   const d=docks[dockDrag.id];
   d.x=e.clientX-dockDrag.dx;d.y=e.clientY-dockDrag.dy;
@@ -10134,14 +10257,17 @@ window.addEventListener('pointerup',e=>{
   if(z){
     const t=z.k.split(':');
     if(t[0]==='links')docks[id]={wo:'links'};
-    else if(t[0]==='rechts')docks[id]={wo:'rechts',i:+t[1]};
-    else docks[id]={wo:'plan',plan:t[1],seite:t[2],w:docks[id].w||240};
+    else if(t[0]==='rechts'){docks[id]={wo:'rechts',fh:docks[id].fh||1};rEinsortieren(id,+t[1]);}
+    else{
+      docks[id]={wo:'plan',plan:t[1],seite:t[2],w:docks[id].w||240,fh:docks[id].fh||1};
+      einsortieren('plan:'+t[1]+':'+t[2],id,+(t[3]||0));
+    }
   }
-  saveDock();renderRBar();applyView();
+  saveDock();renderRBar();applyView();render();
 });
 /* Der Knopf in der Kopfleiste: die vier Zuhause zum Anklicken */
-const DOCKZIEL=[['links','In die linke Leiste'],['rechts:0','Rechte Leiste — oben'],
-  ['rechts:1','Rechte Leiste — unten'],['frei','Frei schwebend'],
+const DOCKZIEL=[['links','In die linke Leiste'],['rechts:0','Rechte Leiste — ganz oben'],
+  ['rechts:99','Rechte Leiste — ganz unten'],['frei','Frei schwebend'],
   ['plan:l','Links am eigenen Plan'],['plan:r','Rechts am eigenen Plan']];
 function dockMenuZeig(id,btn){
   const alt=el('dockMenu');
@@ -10159,10 +10285,13 @@ function dockMenuZeig(id,btn){
     if(!w)return;
     const t=w.dataset.dz.split(':');
     if(t[0]==='links')docks[id]={wo:'links'};
-    else if(t[0]==='rechts')docks[id]={wo:'rechts',i:+t[1]};
+    else if(t[0]==='rechts'){docks[id]={wo:'rechts',fh:docks[id].fh||1};rEinsortieren(id,+t[1]);}
     else if(t[0]==='frei')docks[id]={wo:'frei',x:160,y:90,w:320,h:460};
-    else docks[id]={wo:'plan',plan:DOCKPLAN[id],seite:t[1],w:240};
-    m.remove();saveDock();renderRBar();applyView();
+    else{
+      docks[id]={wo:'plan',plan:DOCKPLAN[id],seite:t[1],w:docks[id].w||240,fh:docks[id].fh||1};
+      einsortieren('plan:'+DOCKPLAN[id]+':'+t[1],id,99);
+    }
+    m.remove();saveDock();renderRBar();applyView();render();
   });
 }
 document.addEventListener('click',e=>{
@@ -10174,18 +10303,32 @@ document.addEventListener('click',e=>{
   const m=el('dockMenu');
   if(m&&!e.target.closest('#dockMenu'))m.remove();
 });
-/* Die Grenze zwischen zwei Docks in der rechten Leiste */
-let rSplitDrag=false;
+/* Eine Grenze im Stapel teilt die Hoehe der beiden Docks, zwischen denen sie liegt.
+   Verschoben wird nur dieses Paar — der Rest bleibt, wo er ist. */
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest&&e.target.closest('#rSplit')){rSplitDrag=true;e.preventDefault();}
+  const sp=e.target.closest&&e.target.closest('.rsplit');
+  if(!sp)return;
+  const st=stapel(sp.dataset.sg||'rechts'),k=+sp.dataset.sk;
+  const a=st[k-1],b=st[k];
+  if(!a||!b)return;
+  const ha=el(a).getBoundingClientRect().height,hb=el(b).getBoundingClientRect().height;
+  rSplitDrag={a,b,y0:e.clientY,ha,hb,fs:(docks[a].fh>0?docks[a].fh:1)+(docks[b].fh>0?docks[b].fh:1)};
+  e.preventDefault();
 });
 window.addEventListener('pointermove',e=>{
   if(!rSplitDrag)return;
-  const rt=el('rTeile').getBoundingClientRect();
-  rTeil=Math.max(0.15,Math.min(0.85,(e.clientY-rt.top)/rt.height));
+  const d=rSplitDrag;
+  let ha=d.ha+(e.clientY-d.y0),hb=d.hb-(e.clientY-d.y0);
+  const min=90;
+  if(ha<min){hb-=min-ha;ha=min;}
+  if(hb<min){ha-=min-hb;hb=min;}
+  if(ha<min||hb<min)return;
+  docks[d.a].fh=d.fs*ha/(ha+hb);
+  docks[d.b].fh=d.fs-docks[d.a].fh;
   dockPlatz();
+  if(dockOrt(d.a).plan==='w')render();
 });
-window.addEventListener('pointerup',()=>{if(rSplitDrag){rSplitDrag=false;saveDock();}});
+window.addEventListener('pointerup',()=>{if(rSplitDrag){rSplitDrag=null;saveDock();}});
 document.querySelectorAll('.pal').forEach(b=>{
   b.addEventListener('click',e=>{
     /* Wer eben eine Kachel verschoben hat, wollte kein Werkzeug wählen */
