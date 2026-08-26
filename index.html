@@ -7089,9 +7089,11 @@ function renderWSD(){
      sie mit der Zeichnung und man sieht sie kaum noch. */
   wsdAusschnitt(W,H);
   const wsc=(viewW.w>0)?(svgW.getBoundingClientRect().width||viewW.w)/viewW.w:1;
-  /* Auf dem Bildschirm sollen die Punkte so gross wirken wie im pneumatischen Plan —
-     also waechst der Radius beim Herauszoomen mit. */
-  const rpr=Math.max(1.1,Math.min(4,2.1/wsc)).toFixed(2);
+  /* Die Punkte sollen so gross wirken wie im pneumatischen Plan. Dort ist der Radius
+     ein fester Anteil der Rasterweite (1,05 auf 10) und waechst deshalb beim
+     Hineinzoomen mit — genau das macht 2,0 auf 20 hier auch. Nur beim starken
+     Herauszoomen greift eine Untergrenze, damit sie nicht verschwinden. */
+  const rpr=Math.max(2,Math.min(6,1.3/wsc)).toFixed(2);
   /* Das Muster liegt in <defs> — seine Kreise sind KEINE Nachfahren der Gruppe, die
      es benutzt. Deshalb zwei fertige Muster statt einer Klasse am Behälter. */
   /* Alle Punkte gleich kräftig — im Diagramm gibt es keine Zwischenstufe, jeder
