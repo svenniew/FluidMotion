@@ -87,7 +87,7 @@
 #symed .sbtn:hover{border-color:var(--accent);color:var(--accent)}
 #symed .srow{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
 #btnSym.picking{outline:2px solid var(--accent);outline-offset:-1px}
-#symList{display:none;flex:1;min-height:0;flex-direction:column;margin:0 -12px -12px}
+#symList{display:none;flex:1;min-height:0;flex-direction:column}
 body.symmode #palette>*{display:none}
 body.symmode #palette>#symList{display:flex}
 #symList .slhead{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;border-bottom:1px solid var(--border)}
@@ -129,8 +129,14 @@ rect.symh:hover{fill:var(--accent)}
 .sym [data-sihi][style*="stroke:none"]{fill:var(--sel)!important}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;font:var(--fs-text)/1.45 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;overflow:hidden}
-#palette{width:var(--palw,334px);flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);padding:12px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+/* Die obere Leiste spannt sich ueber die ganze Breite — darunter liegen die
+   Leiste mit den Docks und die Plaene nebeneinander. */
+body{margin:0;font:var(--fs-text)/1.45 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;overflow:hidden}
+#tabbar{grid-column:1/-1;grid-row:1}
+#palette{grid-column:1;grid-row:2;min-height:0}
+#mid{grid-column:2;grid-row:2;min-height:0}
+#palette{width:var(--palw,334px);flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;position:relative}
 /* Beide Leisten lassen sich an ihrer Innenkante breiter ziehen. Der Griff rastet ein:
    links auf die Vorgabebreite, rechts auf die Breite der linken Leiste. */
 .bgrip{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:9;background:transparent}
@@ -145,8 +151,9 @@ body{margin:0;font:var(--fs-text)/1.45 system-ui,"Segoe UI",sans-serif;backgroun
 #rGrip::after{left:2px}
 /* Die Leiste selbst rollt nicht. Ihre Docks teilen sich die Hoehe — jedes rollt
    fuer sich, und die Grenze dazwischen laesst sich ziehen, genau wie rechts. */
-#palParts{flex:1;overflow:hidden;margin-top:10px;padding-top:6px;padding-right:4px;border-top:1px solid var(--border);
-  display:flex;flex-direction:column;gap:0}
+/* Dieselben Raender wie in der rechten Leiste — sonst steht der Griff zum Breiter-
+   ziehen links weiter vom Dock weg als rechts. */
+#palParts{flex:1;overflow:hidden;padding:10px 8px 12px;display:flex;flex-direction:column;gap:0}
 /* Steckt kein Dock mehr in der linken Leiste, ist sie ganz zu — sie traegt ja
    nichts anderes mehr. Ein Dock findet trotzdem zurueck: beim Ziehen an den
    linken Rand zeigt die Vorschau, wohin es kaeme. */
@@ -318,7 +325,7 @@ body.dev #palParts .pal,body.dev #palParts .grp{cursor:grab}
 
 /* Die Teilebox traegt zwei Faecher untereinander — sie ist der einzige Inhalt der
    rechten Leiste, alles Weitere sind Docks darin. */
-#rbody>#rTeile{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 8px 14px}
+#rbody>#rTeile{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 8px 12px}
 #lib hr{border:none;border-top:1px solid var(--border);margin:12px 0 4px}
 .libhead{display:flex;align-items:center;gap:5px;margin:12px 0 4px;padding:3px 2px}
 .libhead span{flex:1;font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
@@ -708,7 +715,9 @@ textarea{resize:vertical}
 #gloss .gbsp{margin-top:9px;padding:7px 9px;border-radius:7px;background:var(--bg);
   border:1px solid var(--border);font-size:var(--fs-neben)}
 #aufgBox .rst{font-size:12px;padding:3px 9px}
-#aufgBox .atabs{display:flex;gap:6px;margin:12px 0 2px}
+#aufgBox .atabs{display:flex;gap:6px;margin:12px 0 2px;align-items:center}
+#aufgBox .atabs .aspacer{flex:1}
+#aufgBox .atabs .rst{font-size:var(--fs-mini);padding:3px 8px}
 #aufgBox .atabs button{font-size:13px;padding:5px 13px}
 #aufgBox .atabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #aufgBox .arow{display:flex;gap:11px;align-items:center;margin:10px 0 2px;flex-wrap:wrap}
@@ -920,6 +929,7 @@ g.comp{cursor:move}
 }
 </style>
 
+<div id="tabbar"></div>
 <div id="palette">
   <div id="palParts">
   <div id="simBox" class="dock dockpanel">
@@ -1026,7 +1036,6 @@ g.comp{cursor:move}
 </div>
 
 <div id="mid">
-  <div id="tabbar"></div>
   <div id="canvasWrap"><div id="paneL"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="p"></div></div><div id="split" title="Grenze verschieben"></div><div id="paneR"><div id="paneE"><svg id="svgE" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="e"></div></div><div id="splitH" title="Grenze verschieben"></div><div id="paneW"><div class="panetag" data-ph="w"></div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="layMenu"></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
       <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 09.09.2026 &middot; 11:10</span><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
@@ -10037,11 +10046,14 @@ function aufgRender(force){
   }
   const S=aufgCtx();
   let dirty=false;
+  /* Im Kopf steht nur, was zu jedem Dock gehoert: Name und Kreuz. Der Knopf des
+     Entwicklermodus sitzt bei den Reitern, wo er hingehoert. */
   let h='<header data-dockdrag="aufgBox"><span>Aufgaben</span><span class="dockbtn">'+
-    (devMode?'<button class="rst" id="btnAufgReset" title="Alle Haken löschen (nur im Entwicklermodus)">zurücksetzen</button>':'')+
     '<button class="close" id="btnAufgClose" title="Schließen">×</button></span></header>'+
     `<div class="atabs"><button class="${aufgTab==='tut'?'on':''}" data-atab="tut">Tutorial</button>`+
-    `<button class="${aufgTab==='zus'?'on':''}" data-atab="zus">Zusatzaufgaben</button></div>`;
+    `<button class="${aufgTab==='zus'?'on':''}" data-atab="zus">Zusatzaufgaben</button>`+
+    (devMode?'<span class="aspacer"></span><button class="rst" id="btnAufgReset" title="Alle Haken löschen (nur im Entwicklermodus)">zurücksetzen</button>':'')+
+    `</div>`;
   if(aufgTab==='tut'){
     const bis=tutIdx();
     h+='<div class="arow"><button id="btnTut">'+(tutOn?'Tutorial verlassen':'Tutorial starten')+'</button>'+
@@ -11062,8 +11074,12 @@ window.addEventListener('pointermove',e=>{
     if(Math.abs(e.clientX-(dockDrag.dx+el(dockDrag.id).getBoundingClientRect().left))<0&&false)return;
     dockDrag.zog=true;
     /* waehrend des Ziehens schwebt es unter dem Zeiger */
+    /* Frei schwebend bekommt es mindestens die Hoehe, die sein Inhalt braucht —
+       sonst zeigt es gleich beim Ablegen einen Rollbalken, obwohl Platz da waere. */
+    const bx0=el(dockDrag.id);
+    const noetig=bx0?(bx0.scrollHeight+(bx0.offsetHeight-bx0.clientHeight)):0;
     docks[dockDrag.id]={wo:'frei',x:e.clientX-dockDrag.dx,y:e.clientY-dockDrag.dy,
-      w:dockDrag.w,h:Math.min(dockDrag.h,Math.round(window.innerHeight*0.7))};
+      w:dockDrag.w,h:Math.min(Math.max(dockDrag.h,noetig),Math.round(window.innerHeight*0.7))};
     renderRBar();
     /* Die Zonen erst JETZT bestimmen — der Stapel rechts hat sich gerade neu gelegt,
        und das gezogene Dock gehoert nicht mehr dazu. */
