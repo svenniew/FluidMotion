@@ -344,12 +344,14 @@ body.dev #palParts .pal,body.dev #palParts .grp{cursor:grab}
 .libitem .lname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-text)}
 .libitem button{padding:2px 6px;font-size:var(--fs-mini)}
 #canvasWrap{flex:1;overflow:hidden;position:relative;display:flex}
-#paneL{flex:1 1 auto;min-width:0;position:relative}
+/* Beide Richtungen freigeben: sonst setzt die automatische Mindestgroesse eines
+   Flex-Kindes die Grenze fest, und der Trenner rastet nicht dort ein, wo er soll. */
+#paneL{flex:1 1 auto;min-width:0;min-height:0;position:relative}
 /* Die rechte Spalte trägt zwei Bereiche übereinander: oben der Stromlaufplan,
    unten das Weg-Schritt-Diagramm. Jeder kann für sich zu sein. */
-#paneR{display:none;flex:1 1 0;min-width:0;position:relative;flex-direction:column}
-#paneE{display:none;flex:1 1 0;min-height:0;position:relative;background:var(--paper)}
-#paneW{display:none;flex:1 1 0;min-height:0;position:relative;background:var(--paper);flex-direction:column}
+#paneR{display:none;flex:1 1 0;min-width:0;min-height:0;position:relative;flex-direction:column}
+#paneE{display:none;flex:1 1 0;min-height:0;min-width:0;position:relative;background:var(--paper)}
+#paneW{display:none;flex:1 1 0;min-height:0;min-width:0;position:relative;background:var(--paper);flex-direction:column}
 #split{display:none;flex:0 0 7px;cursor:ew-resize;background:var(--border);position:relative}
 #split::after{content:"";position:absolute;left:2px;top:50%;width:3px;height:34px;margin-top:-17px;border-radius:2px;background:var(--muted);opacity:.55}
 #split:hover,#split.snap{background:var(--accent)}
@@ -803,11 +805,8 @@ details.adv summary:hover{color:var(--text)}
 /* Kennbuchstabe am Zylinder — die Rolle in der Folge, nicht die Gerätekennung */
 .kbadge circle{fill:color-mix(in srgb,var(--kb) 16%,var(--paper));stroke:var(--kb);stroke-width:1.3}
 .kbadge text{fill:var(--kb);stroke:none;font:700 12px system-ui,"Segoe UI",sans-serif}
-/* Kolbennocke am Signalglied: die Bahn ist die Kolbenstange, die Nocke läuft darauf */
-.nocke .nbahn{stroke-dasharray:4 3;opacity:.5}
-.nocke .nk{fill:var(--paper)}
-.nocke.an .nk{fill:var(--hot);stroke:var(--hot)}
-.nocke.an .nbahn{opacity:.8}
+/* Die Nocke steht nur da, wo sie wirklich drückt — dann in der Signalfarbe */
+.nocke .nk{fill:var(--hot);stroke:var(--hot)}
 /* Markierungsstrich am Zylinder — er sagt nur, WO ein Geber sitzt. Das Gerät selbst
    steht in der Signalebene: pneumatisch als Wegeventil, elektrisch als Kontakt. */
 .gmark line{stroke:var(--lbl);stroke-width:1.6}
@@ -1061,7 +1060,7 @@ g.comp{cursor:move}
       <li><b>Aufbau des Stromlaufplans:</b> oben eine Klemme 24 V, unten eine Klemme 0 V, dazwischen die Strompfade als Abzweige. Elektrische Leitungen sind dünner und lassen sich nur mit elektrischen Anschlüssen verbinden — beim Ziehen einer Leitung werden die Anschlusspunkte der anderen Art ausgeblendet. Das Wegeventil bekommt die Betätigung „Magnetspule mit Vorsteuerung“ und dort die Spule aus dem Stromlaufplan zugeordnet; Relaiskontakte werden ihrer Spule genauso zugeordnet. In der Simulation schaltet ein Klick auf den Schalter. Die Leitungen zeigen dabei drei Zustände: <b>kräftig</b> heißt, dass hier wirklich Strom fließt — das ist der geschlossene Kreis von der 24-V-Klemme über den Verbraucher zurück zur 0-V-Klemme; <b>blass</b> heißt, dass zwar Spannung anliegt, der Zweig aber an einem offenen Kontakt endet; <b>grau</b> heißt spannungsfrei. Beim Überfahren einer Leitung steht der Zustand als Text daneben.</li>
       <li><b>Drucken:</b> „Drucken" legt einen grünen A4-Rahmen aufs Blatt — das ist die Seite. Ihn verschiebst du über den Rand, an den Ecken änderst du den Maßstab, der kleine Knopf daneben dreht auf Hoch- oder Querformat. Im Elektropneumatik-Modus liegt der Rahmen auf <b>beiden</b> Plänen und ist dort <b>gleich groß</b> — beide stehen also im selben Maßstab auf dem Papier. Er teilt sich in zwei Felder: <b>blau</b> für den pneumatischen Plan, <b>orange</b> für den Stromlaufplan, beim Hochformat übereinander, beim Querformat nebeneinander. Schiebe links den Rahmen so, dass die gewünschten pneumatischen Bauteile im blauen Feld liegen, und rechts so, dass die elektrischen im orangen liegen; die Grenze zwischen beiden Feldern lässt sich am grünen Griff verschieben. Gedruckt wird daraus <b>ein</b> Blatt.</li>
       <li><b>Zusammengehörendes finden:</b> Zeigt die Maus auf ein Bauteil, das mit einem anderen verknüpft ist — Ventil und Magnetspule, Relaiskontakt und Spule, Geber und Zylinder —, werden beide grün umrandet. Liegt der Partner außerhalb des sichtbaren Ausschnitts, erscheint am Rand seines Plans ein grüner Wegweiser mit seiner Bezeichnung, der in seine Richtung zeigt.</li>
-      <li>Schalldämpfer rasten direkt auf Anschlüssen ein. <b>Grenztaster</b> stellt man nicht hin — das Gerät ist das Wegeventil in der Signalebene. Wähle dort als Betätigung „Stößel", „Rollenhebel", „Kipprolle" oder „Näherungsschalter" und darunter den Zylinder und die Endlage. Am Zylinder erscheint dann nur der <b>Einbauort als Strich</b> mit derselben Bezeichnung, und neben der Betätigung des Ventils läuft die <b>Kolbennocke</b> auf ihrer Bahn: Du siehst, wie weit die Kolbenstange noch bis zum Schaltpunkt hat und wann sie die Rolle drückt. Nimmst du die Betätigung zurück, verschwindet beides wieder. Elektrisch ist es dasselbe Bild — der Kontakt steht im Stromlaufplan, am Zylinder steht der Strich. Die elektromagnetische Betätigung kommt erst mit der Elektropneumatik dazu.</li>
+      <li>Schalldämpfer rasten direkt auf Anschlüssen ein. <b>Grenztaster</b> stellt man nicht hin — das Gerät ist das Wegeventil in der Signalebene. Wähle dort als Betätigung „Stößel", „Rollenhebel", „Kipprolle" oder „Näherungsschalter" und darunter den Zylinder und die Endlage. Am Zylinder erscheint dann nur der <b>Einbauort als Strich</b> mit derselben Bezeichnung. Die <b>Nocke</b> am Ventil steht nur dort, wo sie wirklich drückt: ein unbetätigter Grenztaster wird ohne sie gezeichnet, ein betätigter mit ihr — und sein Ventil steht dann in der betätigten Stellung. Nimmst du die Betätigung zurück, verschwindet beides wieder. Elektrisch ist es dasselbe Bild — der Kontakt steht im Stromlaufplan, am Zylinder steht der Strich. Die elektromagnetische Betätigung kommt erst mit der Elektropneumatik dazu.</li>
       <li>Der <b>Kipprollentaster</b> hat Leerrücklauf: er gibt nur beim Überfahren in Pfeilrichtung einen kurzen Impuls (Richtung im Fenster umschaltbar) und fällt sofort wieder ab — damit lassen sich Signalüberschneidungen an Impulsventilen auflösen.</li>
       <li>Bezeichnungen (1S1, 1A1 …) werden automatisch vergeben, sind im Fenster änderbar und lassen sich mit der Maus verschieben.</li>
       <li>Beim Löschen eines Bauteils bleiben seine Leitungen als Knoten stehen — ein neues Bauteil passt direkt wieder darauf.</li>
@@ -2186,10 +2185,11 @@ const ACT_DRAW={
   stoessel:'<path d="M0,-4 L10,-4 A4,4 0 0 1 10,4 L0,4 Z"/>',
   rollenhebel:'<line x1="0" y1="-3" x2="11.65" y2="-3"/><line x1="0" y1="3" x2="11.65" y2="3"/>'+
     '<circle cx="15" cy="0" r="4.5"/><circle cx="15" cy="0" r="0.8"/>',
-  /* Kipprolle: Gelenk am Gehäuse, gegabelter Hebel zur Rolle */
+/* Kipprolle: Gelenk am Gehäuse, gegabelter Hebel zur Rolle. Der Arm zeigt nach
+     UNTEN — die Nocke drückt ihn herunter, nicht hoch. */
   kipprolle:'<line x1="0" y1="-3" x2="7.35" y2="-3"/><line x1="0" y1="3" x2="7.35" y2="3"/><circle cx="10" cy="0" r="4"/>'+
-    '<line x1="13.95" y1="0.65" x2="22.3" y2="-6.16"/><line x1="10.16" y1="-4" x2="18.51" y2="-10.81"/>'+
-    '<circle cx="23" cy="-10.6" r="4.5"/><circle cx="23" cy="-10.6" r="0.8"/>',
+    '<line x1="13.95" y1="-0.65" x2="22.3" y2="6.16"/><line x1="10.16" y1="4" x2="18.51" y2="10.81"/>'+
+    '<circle cx="23" cy="10.6" r="4.5"/><circle cx="23" cy="10.6" r="0.8"/>',
   /* Elektromagnetische Betätigung: Rechteck mit Schrägstrich. Mit Vorsteuerung kommt
      das Dreieck des pneumatisch betätigten Hauptventils davor (Skript 1.5.3). */
   magnet:'<line x1="0" y1="0" x2="4" y2="0"/><rect x="4" y="-7" width="16" height="14"/><line x1="4" y1="7" x2="20" y2="-7"/>',
@@ -2425,7 +2425,7 @@ const DEFS={
     },
     draw(cfg,c){
       const S=40,n=cfg.pos,W=n*S,L=-W/2,lay=portLayout(cfg.pc),ps=valvePresets(cfg.pc);
-      const act=(simView&&c&&simPos[c.id]!=null)?Math.min(simPos[c.id],n-1):cfg.rest;
+      const act=(simView&&c&&simPos[c.id]!=null)?Math.min(simPos[c.id],n-1):ruheAct(cfg,c,n);
       const off=(cfg.rest-act)*S;
       let s=`<g transform="translate(${off},0)">`;
       for(let i=0;i<n;i++)s+=`<rect x="${L+i*S}" y="-20" width="${S}" height="40"/>`;
@@ -3775,10 +3775,11 @@ function daempferLabelSide(c){
    räumt es weg; von Hand platziert wird es nicht mehr. Elektrisch übernimmt
    grenzMarke() dieselbe Aufgabe mit einem bloßen Strich — die Bauform steht dort
    schon im Kontaktsymbol. */
-/* Die Kolbennocke läuft am Signalglied über die Rolle: hier wird sichtbar, WAS den
-   Grenztaster betätigt und wie weit die Stange noch bis zum Schaltpunkt hat.
+/* Die Nocke wird nur gezeichnet, wenn sie den Taster wirklich drückt — so steht es
+   auch im Schaltplan: der unbetätigte Grenztaster hat keine Nocke, der betätigte
+   bekommt sie, und sein Ventil steht dann in der betätigten Stellung.
    Werte = Mittelpunkt der Rolle bzw. des Stößels im Symbol der Betätigung. */
-const NOCKROLLE={rollenhebel:[15,0],kipprolle:[23,-10.6],stoessel:[10,0]};
+const NOCKROLLE={rollenhebel:[15,0],kipprolle:[23,10.6],stoessel:[10,0]};
 function nockeSvg(c,side,W){
   const acts=side<0?c.cfg.actL:c.cfg.actR;
   const items=(acts||[]).filter(k=>k&&k!=='none');
@@ -3787,17 +3788,26 @@ function nockeSvg(c,side,W){
   const g=gebOf(c,side<0?'L':'R');
   const z=g?comp(g.cfg.target):null;
   if(!z||z.type!=='zylinder')return'';
+  if(!sensorActive(g))return'';
   const oy=items.length===1?0:(items.indexOf(ga)===0?-10:10);
-  const R=NOCKROLLE[ga],gx=R[0]+5;
-  const hub=simView?(simStroke[z.id]||0):0;
-  /* Abstand zum Schaltpunkt: 0 = Nocke steht auf der Rolle */
-  const d=Math.min(1,Math.max(0,(g.cfg.mode||'aus')==='ein'?hub:1-hub));
-  const y=R[1]+d*22;
-  const an=simView&&sensorActive(g);
-  return`<g class="nocke${an?' an':''}" transform="translate(${side*W/2},${oy})${side<0?' scale(-1,1)':''}" pointer-events="none">`+
-    `<title>Kolbennocke an ${esc(z.label||'Zylinder')} — betätigt ${(g.cfg.mode||'aus')==='ein'?'eingefahren':'ausgefahren'}</title>`+
-    `<line class="nbahn" x1="${gx+7}" y1="${R[1]-28}" x2="${gx+7}" y2="${R[1]+30}"/>`+
+  const R=NOCKROLLE[ga],gx=R[0]+5,y=R[1];
+  return`<g class="nocke an" transform="translate(${side*W/2},${oy})${side<0?' scale(-1,1)':''}" pointer-events="none">`+
+    `<title>Die Nocke von ${esc(z.label||'Zylinder')} drückt hier — betätigt ${(g.cfg.mode||'aus')==='ein'?'eingefahren':'ausgefahren'}</title>`+
     `<path class="nk" d="M${gx},${y-6} L${gx+7},${y-10} L${gx+7},${y+10} L${gx},${y+6} Z"/></g>`;
+}
+/* Steht ein Grenztaster schon in der gezeichneten Ausgangslage unter seiner Nocke,
+   dann zeigt sein Ventil die betätigte Stellung — auch ohne Simulation. Genau so
+   liest man es im Schaltplan: die Nocke drückt, also ist umgeschaltet. */
+function ruheAct(cfg,c,n){
+  if(!c)return cfg.rest;
+  for(const q of[['L',0],['R',n-1]]){
+    const acts=q[0]==='L'?cfg.actL:cfg.actR;
+    const ga=geberAct(acts);
+    if(!ga||!NOCKROLLE[ga])continue;
+    const g=gebOf(c,q[0]);
+    if(g&&g.cfg&&comp(g.cfg.target)&&sensorActive(g))return q[1];
+  }
+  return cfg.rest;
 }
 function gebPos(zid,mode,fam){
   const z=comp(zid);
