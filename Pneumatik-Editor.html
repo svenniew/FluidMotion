@@ -8408,8 +8408,18 @@ function planKnopf(k){
     if(k==='e'?epOn():wsdOn()){planFokus=k;if(k==='e'){activePane=1;}applyPalPane();renderRBar();render();}
     return;
   }
-  /* Offen heisst: der Knopf klappt zu — auch wenn gerade ein anderer Plan aktiv ist.
-     Nach vorn holen tut ein Klick IN den Plan, dafuer braucht es den Knopf nicht. */
+  /* Offen, aber nicht zu sehen — eingeklappt oder von einem Vollbild verdeckt:
+     dann holt der Knopf ihn zurueck, statt ihn zuzuklappen. */
+  if(planMin[k]||(planVoll&&planVoll!==k)){
+    planMin[k]=false;
+    if(planVoll&&planVoll!==k)planVoll=null;
+    planFokus=k;
+    if(k==='e')activePane=1;
+    applySplit();applyPalPane();renderRBar();renderTabs();applyView();render();positionFrmBar();
+    return;
+  }
+  /* Sichtbar heisst: der Knopf klappt zu — auch wenn gerade ein anderer Plan aktiv
+     ist. Nach vorn holen tut ein Klick IN den Plan, dafuer braucht es ihn nicht. */
   if(k==='e')toggleEP();else toggleWSD();
 }
 function applyView(){
@@ -10521,7 +10531,14 @@ svgW.addEventListener('wheel',e=>{
   if(!(viewW.w>0))return;
   const m=wsdPunkt(e);
   const f=e.deltaY>0?1.15:1/1.15;
-  const nw=Math.max(140,Math.min(30000,viewW.w*f));
+  const rbz=svgW.getBoundingClientRect();
+  const arz=(rbz.width>4&&rbz.height>4)?(rbz.height/rbz.width):0.6;
+  const zb=wsdMassW,zg=Math.max(wsdMassW,wsdMassH/Math.max(0.05,arz));
+  /* Weiter hinaus als der ganze Plan mit etwas Luft muss es nicht gehen — sonst
+     zoomt man ins Leere und findet die Zeichnung nicht wieder. */
+  const wMax=zg>0?zg*1.5:4000;
+  const nw=Math.max(140,Math.min(wMax,viewW.w*f));
+  if(Math.abs(nw-viewW.w)<0.01)return;
   const sc=nw/viewW.w;
   viewW.x=m.x-(m.x-viewW.x)*sc;
   viewW.y=m.y-(m.y-viewW.y)*sc;
@@ -10529,9 +10546,6 @@ svgW.addEventListener('wheel',e=>{
   /* Zwei ausgezeichnete Stufen: die volle Breite und der ganze Plan. Kommt man
      ihnen beim Zoomen nahe, rastet der Ausschnitt kurz darauf ein — dann muss man
      sie nicht ueber Knoepfe suchen. Der naechste Radschritt loest die Rast wieder. */
-  const rbz=svgW.getBoundingClientRect();
-  const arz=(rbz.width>4&&rbz.height>4)?(rbz.height/rbz.width):0.6;
-  const zb=wsdMassW,zg=Math.max(wsdMassW,wsdMassH/Math.max(0.05,arz));
   if(zb>0&&Math.abs(viewW.w-zb)<zb*0.07)wsdSicht='breite';
   else if(zg>0&&Math.abs(viewW.w-zg)<zg*0.07)wsdSicht='ganz';
   else wsdSicht='frei';
