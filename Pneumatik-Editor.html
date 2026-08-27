@@ -7019,21 +7019,30 @@ function simStep(){
   const zylZu={};
   {
     if(!vAdj)vAdj=buildVentAdj();
-    const ziel=new Set();
+    /* Zwei verschiedene Fragen, zwei verschiedene Richtungen: „Kommt Luft HERAUS?"
+       laeuft mit der Flussrichtung bis zu einem Auslass. „Kommt Luft HEREIN?" laeuft
+       ihr entgegen bis zu einer Quelle — durch ein Rueckschlagventil zeigt die Kante
+       nur von 1 nach 2, vorwaerts findet man von der Kammer aus also nie die Quelle
+       dahinter. Genau daran blieb ein Zylinder stehen, der seine Luft ueber ein
+       Rueckschlagventil bekommt. */
+    const vAdjR={};
+    for(const a in vAdj)for(const b of vAdj[a])(vAdjR[b]=vAdjR[b]||[]).push(a);
+    const quellen=new Set(),ablass=new Set();
     for(const c of state.comps){
-      if(c.type==='quelle')ziel.add(nk(c.id,'1'));
-      else if(VENTP.has(c.type))ziel.add(nk(c.id,'3'));
+      if(c.type==='quelle')quellen.add(nk(c.id,'1'));
+      else if(VENTP.has(c.type))ablass.add(nk(c.id,'3'));
     }
-    for(const nn of openNodes)ziel.add(nn);
-    const offenVon=start=>{
+    for(const nn of openNodes)ablass.add(nn);
+    const findet=(start,adj,ziel)=>{
       const seen=new Set([start]),st=[start];
       while(st.length){
         const x=st.pop();
         if(ziel.has(x))return true;
-        for(const y of vAdj[x]||[])if(!seen.has(y)){seen.add(y);st.push(y);}
+        for(const y of adj[x]||[])if(!seen.has(y)){seen.add(y);st.push(y);}
       }
       return false;
     };
+    const offenVon=start=>findet(start,vAdj,ablass)||findet(start,vAdjR,quellen);
     for(const c of state.comps){
       if(c.type!=='zylinder')continue;
       const g=zylGeo(c.cfg),st=simStroke[c.id]||0;
