@@ -50,6 +50,29 @@
   --paper:#1a1813;--grid:#9d8f74;--wire:#b3873f;--wireoff:#5f574a;--hot:#ffc233;--hotw:3.4;}
 :root[data-theme="dark"] #paneW{--accent:#3f8f33;--sel:#5aa7e8;
   --paper:#131a12;--grid:#8ba585;--wire:#5cb04a;--wireoff:#4c5a4a;--hot:#8bf06a;--hotw:3.4;}
+/* Schriftfarben für Beschriftungen. Jede Farbe gibt es zweimal: auf hellem Papier
+   einen satten dunklen Ton, auf dunklem Grund einen aufgehellten. Ein helles Gelb wäre
+   im Hellmodus sonst nicht zu lesen. Gedruckt wird immer der helle Satz — Papier ist weiß. */
+:root{--tf-rot:#c62f24;--tf-orange:#bd6300;--tf-gelb:#8a6c00;--tf-limette:#5c8a00;--tf-gruen:#1e7a45;--tf-tuerkis:#0d767d;--tf-blau:#2160c4;--tf-violett:#6d3fc0;--tf-magenta:#ad2a76;--tf-braun:#7a5230;--tf-grau:#6b7280}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tf-rot:#ff7f72;--tf-orange:#ffa74f;--tf-gelb:#ffe066;--tf-limette:#bce26a;--tf-gruen:#55d68d;--tf-tuerkis:#45d7df;--tf-blau:#74acff;--tf-violett:#bb92ff;--tf-magenta:#ff8ad0;--tf-braun:#cfa279;--tf-grau:#a9b3bf}}
+:root[data-theme="light"]{--tf-rot:#c62f24;--tf-orange:#bd6300;--tf-gelb:#8a6c00;--tf-limette:#5c8a00;--tf-gruen:#1e7a45;--tf-tuerkis:#0d767d;--tf-blau:#2160c4;--tf-violett:#6d3fc0;--tf-magenta:#ad2a76;--tf-braun:#7a5230;--tf-grau:#6b7280}
+:root[data-theme="dark"]{--tf-rot:#ff7f72;--tf-orange:#ffa74f;--tf-gelb:#ffe066;--tf-limette:#bce26a;--tf-gruen:#55d68d;--tf-tuerkis:#45d7df;--tf-blau:#74acff;--tf-violett:#bb92ff;--tf-magenta:#ff8ad0;--tf-braun:#cfa279;--tf-grau:#a9b3bf}
+/* Schriftgröße, Schnitt und Farbe im Eigenschaftenfenster */
+.agrp{display:flex;gap:6px;margin:2px 0 9px}
+.agrp button{flex:1;height:40px;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);
+  cursor:pointer;line-height:1;padding:0;font-family:inherit}
+.agrp button:hover{border-color:var(--accent)}
+.agrp button.on{border-color:var(--accent);background:var(--panel);box-shadow:inset 0 0 0 1px var(--accent)}
+.agrp.stil button{flex:none;width:40px;font-size:18px}
+.agrp.stil .bF{font-weight:800}
+.agrp.stil .bK{font-style:italic;font-family:Georgia,serif}
+.agrp.stil .bU{text-decoration:underline;text-underline-offset:2px}
+.farbgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:2px 0 9px}
+.farbgrid button{height:27px;border-radius:7px;border:1px solid var(--border);cursor:pointer;
+  background:var(--sw);padding:0}
+.farbgrid button:hover{border-color:var(--accent)}
+.farbgrid button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 0 1px var(--panel) inset}
 /* Symbol-Editor (Entwickler) */
 #symed{position:fixed;right:14px;top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
   background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.3);font-size:var(--fs-neben)}
@@ -3089,10 +3112,13 @@ const DEFS={
 };
 /* Farben fuer Beschriftungen. „Standard" folgt dem Blatt (hell wie dunkel), die
    uebrigen sind auf beiden Untergruenden und auf Papier lesbar. */
-const TXTFARBEN=[['','Standard'],['rot','Rot'],['blau','Blau'],['gruen','Grün'],
-  ['orange','Orange'],['grau','Grau']];
-const FARBWERT={rot:'#d33a2c',blau:'#2f6fd0',gruen:'#1f8a4c',orange:'#d97a00',grau:'#7f8790'};
-const schriftFarbe=f=>FARBWERT[f]||'var(--ink)';
+/* Zwölf Farben für Beschriftungen. Der Wert steckt im Blattstil (--tf-…), damit
+   dieselbe Farbe hell wie dunkel lesbar bleibt; „Standard" folgt der Planfarbe. */
+const TXTFARBEN=[['','Standard']].concat([['rot', 'Rot'], ['orange', 'Orange'], ['gelb', 'Gelb'], ['limette', 'Limette'], ['gruen', 'Grün'], ['tuerkis', 'Türkis'], ['blau', 'Blau'], ['violett', 'Violett'], ['magenta', 'Magenta'], ['braun', 'Braun'], ['grau', 'Grau']]);
+/* Für den Druck: derselbe Satz in den dunklen Tönen, denn Papier ist immer weiß */
+const FARBHELL={rot:'#c62f24',orange:'#bd6300',gelb:'#8a6c00',limette:'#5c8a00',gruen:'#1e7a45',tuerkis:'#0d767d',blau:'#2160c4',violett:'#6d3fc0',magenta:'#ad2a76',braun:'#7a5230',grau:'#6b7280'};
+const schriftFarbe=f=>FARBHELL[f]?`var(--tf-${f})`:'var(--ink)';
+const farbName=f=>(TXTFARBEN.find(x=>x[0]===f)||TXTFARBEN[0])[1];
 function pfeilSpitze(p,q,col,w,blass){
   const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;
   const ux=dx/L,uy=dy/L,l=7+w*2.6,b=3+w*1.4;
@@ -5577,7 +5603,10 @@ function doPrint(){
   clone.innerHTML=(`<defs>${defs}</defs>`+body)
     .split('id="arr"').join('id="arrPR"').split('url(#arr)').join('url(#arrPR)')
     .replace(/id="tk(\d+)"/g,'id="tkPR$1"').replace(/url\(#tk(\d+)\)/g,'url(#tkPR$1)');
-  clone.setAttribute('style','--paper:#fff;--ink:#000;--wire:#000;--hot:#000;--inkmuted:#333;--lbl:#333;--sel:#000;--hotw:2.6;--border:#bbb;--muted:#666;background:#fff');
+  /* Auf Papier gelten immer die dunklen Töne der Palette — der Bildschirm mag
+     dunkel sein, das Blatt ist es nie. */
+  clone.setAttribute('style','--paper:#fff;--ink:#000;--wire:#000;--hot:#000;--inkmuted:#333;--lbl:#333;--sel:#000;--hotw:2.6;--border:#bbb;--muted:#666;background:#fff;'+
+    Object.keys(FARBHELL).map(k=>'--tf-'+k+':'+FARBHELL[k]).join(';'));
   el('pageStyle').textContent=`@page{size:A4 ${f.w>=f.h?'landscape':'portrait'};margin:8mm}`;
   const pa=el('printArea');
   pa.innerHTML='';
@@ -5586,6 +5615,27 @@ function doPrint(){
 }
 window.addEventListener('afterprint',()=>{el('printArea').innerHTML='';});
 /* ---------- Eigenschaften-Panel ---------- */
+/* Vier Größen als vier verschieden große A — man sieht, was man wählt */
+const TSIZES=[[10,'klein',13],[14,'mittel',17],[20,'groß',22],[28,'sehr groß',28]];
+function groessenHtml(val){
+  return'<label>Schriftgröße</label><div class="agrp">'+
+    TSIZES.map(g=>`<button type="button" data-tsize="${g[0]}" class="${+val===g[0]?'on':''}" title="${g[1]}"`+
+      ` style="font-size:${g[2]}px">A</button>`).join('')+'</div>';
+}
+/* Schnitt als Symbolbuchstaben: F fett, K kursiv, U unterstrichen */
+function stilHtml(cfg){
+  const b=[['fett','F','fett'],['kursiv','K','kursiv'],['unter','U','unterstrichen']];
+  return'<label>Schriftschnitt</label><div class="agrp stil">'+
+    b.map(x=>`<button type="button" data-tstil="${x[0]}" class="b${x[1]} ${cfg[x[0]]?'on':''}" title="${x[2]}">${x[1]}</button>`).join('')+
+    '</div>';
+}
+/* Die Palette. Jedes Feld zeigt den Ton, der auf dem aktuellen Blatt gilt. */
+function farbGridHtml(val,label){
+  return`<label>${label}</label><div class="farbgrid">`+
+    TXTFARBEN.map(f=>`<button type="button" data-farbe="${f[0]}" class="${(val||'')===f[0]?'on':''}"`+
+      ` title="${f[1]}" style="--sw:${f[0]?`var(--tf-${f[0]})`:'var(--ink)'}"></button>`).join('')+
+    '</div>';
+}
 function optHtml(k,opts,val,label){
   return`<label>${label}</label><select data-k="${k}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?' selected':''}>${o[1]}</option>`).join('')}</select>`;
 }
@@ -6094,13 +6144,11 @@ function renderProps(){
         ' Ein federrückgestelltes Ventil braucht ein Dauersignal, ein Impulsventil mit zwei Spulen nur einen kurzen Impuls.</p>';
     }else if(c.type==='text'){
       body+=`<label>Text</label><textarea data-txt rows="3">${esc(c.cfg.text||'')}</textarea>`;
-      body+=optHtml('tsize',[[10,'klein'],[14,'mittel'],[20,'groß'],[28,'sehr groß']],c.cfg.size||14,'Schriftgröße');
-      body+=optHtml('tfarbe',TXTFARBEN,c.cfg.farbe||'','Schriftfarbe');
-      body+=`<label class="chk"><input type="checkbox" data-k="tfett"${c.cfg.fett?' checked':''}> fett</label>`+
-        `<label class="chk"><input type="checkbox" data-k="tkursiv"${c.cfg.kursiv?' checked':''}> kursiv</label>`+
-        `<label class="chk"><input type="checkbox" data-k="tunter"${c.cfg.unter?' checked':''}> unterstrichen</label>`;
+      body+=groessenHtml(c.cfg.size||14);
+      body+=stilHtml(c.cfg);
+      body+=farbGridHtml(c.cfg.farbe,'Schriftfarbe — '+farbName(c.cfg.farbe||''));
     }else if(c.type==='pfeil'){
-      body+=optHtml('pfarbe',TXTFARBEN,c.cfg.farbe||'','Farbe');
+      body+=farbGridHtml(c.cfg.farbe,'Farbe — '+farbName(c.cfg.farbe||''));
       body+=optHtml('pdicke',[[1,'dünn'],[1.6,'mittel'],[2.6,'kräftig'],[4,'dick']],c.cfg.dicke||1.6,'Strichstärke');
       body+=optHtml('pspitze',[['b','am Ende'],['a','am Anfang'],['ab','an beiden Enden'],['','ohne']],
         (c.cfg.spitzeA?'a':'')+(c.cfg.spitzeB?'b':''),'Pfeilspitze');
@@ -6127,6 +6175,16 @@ function renderProps(){
       render();renderProps();
     });
   });
+  /* Die drei neuen Reihen schalten unmittelbar am Bauteil — kein Umweg über applyProp */
+  p.querySelectorAll('[data-tsize]').forEach(b=>b.addEventListener('click',()=>{
+    if(!c)return;pushUndo();c.cfg.size=+b.dataset.tsize;render();renderProps();
+  }));
+  p.querySelectorAll('[data-tstil]').forEach(b=>b.addEventListener('click',()=>{
+    if(!c)return;pushUndo();const k=b.dataset.tstil;c.cfg[k]=!c.cfg[k];render();renderProps();
+  }));
+  p.querySelectorAll('[data-farbe]').forEach(b=>b.addEventListener('click',()=>{
+    if(!c)return;pushUndo();c.cfg.farbe=b.dataset.farbe;render();renderProps();
+  }));
   const dv=p.querySelector('details.adv');
   if(dv)dv.addEventListener('toggle',()=>{advOpen=dv.open;});
   p.querySelectorAll('[data-lock]').forEach(btn=>{
