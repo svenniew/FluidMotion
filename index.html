@@ -1028,7 +1028,7 @@ g.comp{cursor:move}
   <button class="pal" data-wtool="sig" title="Signalpfeil ziehen: vom Punkt auf einer Linie über beliebige Rasterpunkte zum Ziel">Signalpfeil</button>
   <button class="pal" data-wtool="oder" title="ODER-Bedingung: auf die Vereinigungsstelle zweier Signallinien klicken — sie bekommt einen Punkt">ODER-Bedingung</button>
   <button class="pal" data-wtool="und" title="UND-Bedingung: auf die Vereinigungsstelle zweier Signallinien klicken — sie bekommt einen Schrägstrich">UND-Bedingung</button>
-  <button class="pal" data-wtool="imp" title="Kurzes Signal: in eine Schaltglied-Zeile klicken — dort spricht es nur für einen Augenblick an und fällt sofort wieder ab. Noch einmal klicken nimmt es weg.">Kurzes Signal</button>
+  <button class="pal" data-wtool="imp" title="Kurzes Signal: in eine Schaltglied-Zeile klicken — dort spricht es nur für einen Augenblick an und fällt innerhalb des Schrittes wieder ab. Steigt die Linie an dieser Schrittgrenze, ersetzt das kurze Signal die Stufe. Noch einmal klicken nimmt es weg.">Kurzes Signal</button>
   <button class="pal" data-wtool="lbl" title="Bezeichnung: auf einen Signalpfeil klicken und eintragen, welches Signalglied meldet">Bezeichnung</button>
   <div class="grp">Blatt</div>
   <button class="pal" data-wcmd="istweg" title="Die blaue Aufzeichnung der letzten Simulation verwerfen">Aufzeichnung löschen</button>
@@ -10626,7 +10626,17 @@ svgW.addEventListener('pointerdown',e=>{
           pushUndo();
           if(!Array.isArray(r2.imp))r2.imp=[];
           const j=r2.imp.indexOf(k);
-          if(j>=0)r2.imp.splice(j,1);else r2.imp.push(k);
+          if(j>=0)r2.imp.splice(j,1);
+          else{
+            r2.imp.push(k);
+            /* Steigt die Linie genau an der Grenze dieses Schrittes, ersetzt das
+               kurze Signal die ganze Stufe: die Linie bleibt unten, und nur dieser
+               eine Punkt steht oben. Genau das heisst „kurzes Signal". */
+            const iS=Math.floor((k*WR-WSDG.LW)/WSDG.SW);
+            const davor=iS>0?r2.soll[iS-1]:(r2.vor?1:0);
+            if(iS>=0&&iS<r2.soll.length&&r2.soll[iS]===1&&davor===0)
+              for(let q=iS;q<r2.soll.length&&r2.soll[q]===1;q++)r2.soll[q]=0;
+          }
           render();saveWS();
         }
       }
