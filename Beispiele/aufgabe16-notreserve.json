@@ -1,0 +1,204 @@
+{
+ "comps": [
+  {
+   "id": 1,
+   "type": "quelle",
+   "x": 260,
+   "y": 720,
+   "rot": 0,
+   "cfg": {
+    "druck": 6
+   },
+   "label": "-AZ1"
+  },
+  {
+   "id": 2,
+   "type": "rueckschlag",
+   "x": 260,
+   "y": 620,
+   "rot": 270,
+   "cfg": {
+    "feder": false,
+    "pfeder": 0.5
+   },
+   "label": "-KH1"
+  },
+  {
+   "id": 3,
+   "type": "behaelter",
+   "x": 430,
+   "y": 520,
+   "rot": 0,
+   "cfg": {
+    "vol": 0.25
+   },
+   "label": "-AZ2"
+  },
+  {
+   "id": 4,
+   "type": "ventil",
+   "x": 260,
+   "y": 300,
+   "rot": 0,
+   "cfg": {
+    "pos": 2,
+    "pc": 5,
+    "rest": 1,
+    "patterns": [
+     "b",
+     "a"
+    ],
+    "actL": [
+     "knopf",
+     "none"
+    ],
+    "actR": [
+     "feder",
+     "none"
+    ]
+   },
+   "label": "-QM1"
+  },
+  {
+   "id": 5,
+   "type": "zylinder",
+   "x": 260,
+   "y": 60,
+   "rot": 0,
+   "cfg": {
+    "typ": "doppelt",
+    "daempf": "keine",
+    "einstellbar": false,
+    "mindruck": 0.5,
+    "kb": ""
+   },
+   "label": "-MM1"
+  },
+  {
+   "id": 6,
+   "type": "daempfer",
+   "x": 220,
+   "y": 400,
+   "rot": 0,
+   "cfg": {},
+   "label": "-RQ1"
+  },
+  {
+   "id": 7,
+   "type": "daempfer",
+   "x": 300,
+   "y": 400,
+   "rot": 0,
+   "cfg": {},
+   "label": "-RQ2"
+  },
+  {
+   "id": 8,
+   "type": "text",
+   "x": 590,
+   "y": 300,
+   "rot": 0,
+   "cfg": {
+    "text": "Notreserve — Auslegung\nZylinder 32/12, Hub 100 mm\nKolbenflaeche A  = 8,04 cm2\nRingflaeche  Ar = 6,91 cm2\nausfahren: 8,04 x 10 = 80 cm3\neinfahren: 6,91 x 10 = 69 cm3\nDoppelhub: 149 cm3 = 0,15 l\nbei 6 bar (7 bar abs.):\n0,15 l x 7 = 1,05 Normliter\nBehaelter gibt von 7 auf 2 bar\nabs. 5 x V ab  ->  V >= 0,21 l\ngewaehlt: 0,25 l",
+    "size": 13
+   },
+   "label": ""
+  }
+ ],
+ "wires": [
+  {
+   "id": 9,
+   "a": {
+    "c": 1,
+    "p": "1"
+   },
+   "b": {
+    "c": 2,
+    "p": "1"
+   }
+  },
+  {
+   "id": 10,
+   "a": {
+    "c": 2,
+    "p": "2"
+   },
+   "b": {
+    "c": 3,
+    "p": "1"
+   },
+   "via": [
+    {
+     "x": 260,
+     "y": 520
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "a": {
+    "c": 3,
+    "p": "2"
+   },
+   "b": {
+    "c": 4,
+    "p": "1"
+   },
+   "via": [
+    {
+     "x": 510,
+     "y": 440
+    },
+    {
+     "x": 260,
+     "y": 440
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "a": {
+    "c": 4,
+    "p": "4"
+   },
+   "b": {
+    "c": 5,
+    "p": "1"
+   }
+  },
+  {
+   "id": 13,
+   "a": {
+    "c": 4,
+    "p": "2"
+   },
+   "b": {
+    "c": 5,
+    "p": "2"
+   }
+  },
+  {
+   "id": 14,
+   "a": {
+    "c": 4,
+    "p": "3"
+   },
+   "b": {
+    "c": 6,
+    "p": "3"
+   }
+  },
+  {
+   "id": 15,
+   "a": {
+    "c": 4,
+    "p": "5"
+   },
+   "b": {
+    "c": 7,
+    "p": "3"
+   }
+  }
+ ],
+ "nextId": 17
+}
