@@ -883,6 +883,13 @@ details.adv summary:hover{color:var(--text)}
 .temp{fill:none;stroke:#9aa;stroke-width:1.6;stroke-dasharray:5 4;pointer-events:none}
 .selbox{fill:none;stroke:var(--sel);stroke-width:1.2;stroke-dasharray:5 4}
 /* Pfeil: sichtbarer Rahmen, unsichtbarer Griff darauf, Punkte zum Ziehen */
+/* Regler im Simulationsfenster der Quelle */
+.qsteuer{margin:6px 0 2px;display:flex;flex-direction:column;gap:6px}
+.qsteuer input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.qsteuer button{padding:6px 8px;border-radius:7px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;font-size:var(--fs-neben)}
+.qsteuer button:hover{border-color:var(--accent)}
+.qsteuer button.an{border-color:var(--sel);color:var(--sel);font-weight:600}
 .pfrahmen{fill:none;stroke:var(--sel);stroke-width:1.1;stroke-dasharray:4 4;opacity:.7;pointer-events:none}
 .pfgriff{fill:none;stroke:rgba(0,0,0,0);stroke-width:9;pointer-events:stroke;cursor:move}
 .pfp{fill:var(--paper);stroke:var(--sel);stroke-width:1.6;cursor:grab}
@@ -5744,8 +5751,9 @@ function renderPins(){
   const box=el('pins');
   if(!box)return;
   simPins=simPins.filter(p=>!!comp(p.id));
-  if(!simView||!simPins.length){box.innerHTML='';return;}
-  box.innerHTML=simPins.map(p=>{
+  if(!simView||!simPins.length){box.innerHTML='';simPinHtml='';return;}
+  if(qzieht)return;
+  const neu=simPins.map(p=>{
     const c=comp(p.id);
     return`<div class="pinw" data-pin="${p.id}" style="left:${p.x}px;top:${p.y}px">`+
       `<header><span>${esc(DEFS[c.type].label)}</span><span style="display:flex;gap:2px">`+
@@ -5753,7 +5761,44 @@ function renderPins(){
       `<button class="close" data-pinclose="${p.id}" title="Schließen">×</button></span></header>`+
       simInfoBody(c)+'</div>';
   }).join('');
+  if(neu!==simPinHtml){simPinHtml=neu;box.innerHTML=neu;}
 }
+let simPinHtml='';
+/* Regler und Schalter der Quelle — in beiden Fenstersorten dieselbe Behandlung.
+   Bewusst ohne pushUndo: das wuerde die Aufzeichnung des Laufs loeschen und damit
+   den eben gefahrenen Doppelhub aus der Aufgabenpruefung nehmen. */
+function quellSteuer(box){
+  if(!box)return;
+  box.addEventListener('pointerdown',e=>{
+    if(e.target.closest&&e.target.closest('[data-qdruck]'))qzieht=true;
+  });
+  box.addEventListener('input',e=>{
+    const r=e.target.closest&&e.target.closest('[data-qdruck]');
+    if(!r)return;
+    const c=comp(+r.dataset.qdruck);
+    if(!c)return;
+    c.cfg.druck=Math.max(0,Math.min(6,parseFloat(r.value)||0));
+    /* Solange gezogen wird, baut sich das Fenster nicht neu auf — die Anzeige
+       darin muss deshalb von Hand nachziehen. */
+    const w=box.querySelector(`[data-qwert="${c.id}"]`);
+    if(w)w.textContent=barTxt(c.cfg.druck)+' bar';
+    render();
+  });
+  box.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-qaus]');
+    if(!b)return;
+    const c=comp(+b.dataset.qaus);
+    if(!c)return;
+    const d=c.cfg.druck!=null?c.cfg.druck:6;
+    if(d>0){c.cfg.qvor=d;c.cfg.druck=0;}
+    else c.cfg.druck=c.cfg.qvor!=null?c.cfg.qvor:6;
+    render();renderPins();
+  });
+}
+window.addEventListener('pointerup',()=>{
+  if(qzieht){qzieht=false;render();renderPins();}
+});
+quellSteuer(el('float'));quellSteuer(el('pins'));
 el('pins').addEventListener('pointerdown',e=>{
   const zu=e.target.closest('[data-unpin],[data-pinclose]');
   if(zu){
@@ -5858,7 +5903,12 @@ function simInfoBody(c){
       }
     }
   }else if(c.type==='quelle'){
-    row('Eingestellt',bar(c.cfg.druck!=null?c.cfg.druck:6));
+    const qd=c.cfg.druck!=null?c.cfg.druck:6;
+    s+=`<div class="irow"><span>Eingestellt</span><b class="qwert" data-qwert="${c.id}">${bar(qd)}</b></div>`;
+    /* Im Lauf verstellbar: so stellt man einen Ausfall der Versorgung nach */
+    s+=`<div class="qsteuer"><input type="range" data-qdruck="${c.id}" min="0" max="6" step="0.1" value="${qd}" title="Versorgungsdruck">`+
+      `<button data-qaus="${c.id}" class="${qd<=0?'an':''}">${qd<=0
+        ?'Versorgung wieder einschalten':'Versorgung ausfallen lassen (0 bar)'}</button></div>`;
   }else if(c.type==='drossel'){
     row('Durchlass 2 → 1',`${c.cfg.faktor!=null?c.cfg.faktor:50} %`);
   }else if(c.type==='zeitventil'){
@@ -5891,23 +5941,32 @@ function simInfoBody(c){
   }
   return s;
 }
+/* Das Fenster liefe sonst bei jedem Takt neu durch den Aufbau — ein Regler darin
+   waere nicht zu greifen. Neu geschrieben wird nur, was sich geaendert hat, und
+   waehrend jemand am Regler zieht, gar nichts. */
+let simInfoHtml='',qzieht=false;
 function renderSimInfo(){
   const c=comp(simInfoId);
   const p=el('float');
-  if(!c){simInfoId=null;p.style.display='none';return;}
-  p.className='';
-  p.innerHTML=`<header><span>${DEFS[c.type].label}</span><span style="display:flex;gap:2px">`+
+  if(!c){simInfoId=null;p.style.display='none';simInfoHtml='';return;}
+  if(qzieht){p.style.display='block';return;}
+  const html=`<header><span>${DEFS[c.type].label}</span><span style="display:flex;gap:2px">`+
     `<button class="pin" id="btnPin" title="Anheften — das Fenster bleibt dann stehen, auch wenn du andere Bauteile anschaust">${ICO.pin}</button>`+
     `<button class="close" id="btnClose" title="Schließen">×</button></span></header>${simInfoBody(c)}`;
+  if(html!==simInfoHtml||p.style.display==='none'||!p.querySelector('header')){
+    p.className='';
+    simInfoHtml=html;
+    p.innerHTML=html;
+    /* Anheften macht aus dem beweglichen Fenster ein eigenständiges, das stehen bleibt */
+    el('btnPin').addEventListener('click',()=>{
+      pinAdd(simInfoId);
+      simInfoId=null;simInfoPin=false;simInfoHtml='';
+      el('float').style.display='none';
+      renderPins();
+    });
+    el('btnClose').addEventListener('click',()=>{simInfoId=null;simInfoPin=false;simInfoHtml='';p.style.display='none';});
+  }
   p.style.display='block';
-  /* Anheften macht aus dem beweglichen Fenster ein eigenständiges, das stehen bleibt */
-  el('btnPin').addEventListener('click',()=>{
-    pinAdd(simInfoId);
-    simInfoId=null;simInfoPin=false;
-    el('float').style.display='none';
-    renderPins();
-  });
-  el('btnClose').addEventListener('click',()=>{simInfoId=null;simInfoPin=false;p.style.display='none';});
   positionFloat();
 }
 function positionFloat(){
@@ -5942,6 +6001,7 @@ function renderProps(){
   const p=el('float');
   closeCombo();
   if(simView&&simInfoId!=null){renderSimInfo();return;}
+  simInfoHtml='';
   if(!selArr.length){p.style.display='none';lastSelKey='';return;}
   /* Leitungen und Knoten haben nichts einzustellen — kein Fenster beim Anfassen */
   if(selArr.length===1){
