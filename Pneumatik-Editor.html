@@ -1055,7 +1055,7 @@ g.comp{cursor:move}
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
       <li>Bauteil anklicken: Das Fenster daneben konfiguriert es. Ziehen verschiebt, <kbd>R</kbd> dreht, <kbd>X</kbd> löscht.</li>
   <li><kbd>Strg</kbd>+<kbd>C</kbd> kopiert die Auswahl, <kbd>Strg</kbd>+<kbd>V</kbd> hängt sie als Schatten an den Mauszeiger — Klick setzt sie ab, <kbd>Shift</kbd> dabei behält sie für weitere Kopien, <kbd>Esc</kbd> verwirft.</li>
-      <li><b>Elektropneumatik:</b> Der Knopf oben rechts teilt das Blatt: links der pneumatische Lastkreis, rechts der Stromlaufplan. Beide Seiten lassen sich getrennt verschieben und zoomen, die Grenze dazwischen ist verschiebbar. Der Stromlaufplan hat eine eigene Akzentfarbe in Bernstein, damit auf einen Blick klar ist, welche Seite Strom führt und welche Luft. Die Palette links zeigt jeweils die Bauteile der Seite, in die du zuletzt geklickt hast. Den Knopf gibt es nur im vollständigen Modus.</li>
+      <li><b>Elektropneumatik:</b> Der Knopf oben rechts teilt das Blatt: links der pneumatische Lastkreis, rechts der Stromlaufplan. Beide Seiten lassen sich getrennt verschieben und zoomen, die Grenze dazwischen ist verschiebbar. Der Stromlaufplan hat eine eigene Akzentfarbe in Bernstein, damit auf einen Blick klar ist, welche Seite Strom führt und welche Luft. Die Palette links zeigt jeweils die Bauteile der Seite, in die du zuletzt geklickt hast. Die beiden Knöpfe „Elektropneumatik" und „Weg-Schritt" klappen ihren Plan auf und mit demselben Knopf wieder zu — gleich, welcher Plan gerade aktiv ist; nach vorn holst du einen Plan, indem du hineinklickst. Beide Knöpfe gibt es nur im vollständigen Modus.</li>
       <li><b>Aufteilung der Fläche:</b> Der Knopf „Layout" oben wählt, wie die offenen Pläne liegen — nebeneinander, übereinander, oder einer groß und zwei daneben. Welcher Plan in welches Feld gehört, ziehst du mit den Symbolen darüber auf die Felder; ein Klick auf ein Feld tauscht den Plan darin ebenfalls durch. Ordnest du nichts zu, bekommt der pneumatische Plan das erste Feld, dann der Stromlaufplan, dann das Diagramm. Jeder Plan trägt oben links seinen Namen und drei Knöpfe in seiner eigenen Farbe: den Baukasten zurückholen (er leuchtet nur, wenn der Kasten zugeklappt ist — das Kreuz am Baukasten klappt ihn zu), den Plan allein anzeigen und ihn bis auf seine Leiste einklappen.</li>
       <li><b>Aufbau des Stromlaufplans:</b> oben eine Klemme 24 V, unten eine Klemme 0 V, dazwischen die Strompfade als Abzweige. Elektrische Leitungen sind dünner und lassen sich nur mit elektrischen Anschlüssen verbinden — beim Ziehen einer Leitung werden die Anschlusspunkte der anderen Art ausgeblendet. Das Wegeventil bekommt die Betätigung „Magnetspule mit Vorsteuerung“ und dort die Spule aus dem Stromlaufplan zugeordnet; Relaiskontakte werden ihrer Spule genauso zugeordnet. In der Simulation schaltet ein Klick auf den Schalter. Die Leitungen zeigen dabei drei Zustände: <b>kräftig</b> heißt, dass hier wirklich Strom fließt — das ist der geschlossene Kreis von der 24-V-Klemme über den Verbraucher zurück zur 0-V-Klemme; <b>blass</b> heißt, dass zwar Spannung anliegt, der Zweig aber an einem offenen Kontakt endet; <b>grau</b> heißt spannungsfrei. Beim Überfahren einer Leitung steht der Zustand als Text daneben.</li>
       <li><b>Drucken:</b> „Drucken" legt einen grünen A4-Rahmen aufs Blatt — das ist die Seite. Ihn verschiebst du über den Rand, an den Ecken änderst du den Maßstab, der kleine Knopf daneben dreht auf Hoch- oder Querformat. Im Elektropneumatik-Modus liegt der Rahmen auf <b>beiden</b> Plänen und ist dort <b>gleich groß</b> — beide stehen also im selben Maßstab auf dem Papier. Er teilt sich in zwei Felder: <b>blau</b> für den pneumatischen Plan, <b>orange</b> für den Stromlaufplan, beim Hochformat übereinander, beim Querformat nebeneinander. Schiebe links den Rahmen so, dass die gewünschten pneumatischen Bauteile im blauen Feld liegen, und rechts so, dass die elektrischen im orangen liegen; die Grenze zwischen beiden Feldern lässt sich am grünen Griff verschieben. Gedruckt wird daraus <b>ein</b> Blatt.</li>
@@ -8396,8 +8396,9 @@ document.addEventListener('dragend',()=>{
   layDrag=null;
   document.querySelectorAll('.layf.ziel').forEach(x=>x.classList.remove('ziel'));
 });
-/* Die Knöpfe oben schalten ihren Plan AUF und aktiv. Ist er schon offen, aber nicht
-   aktiv, holt der Knopf ihn nach vorn; erst der Klick auf den aktiven Plan klappt zu. */
+/* Die Knöpfe oben klappen ihren Plan auf und zu: ist er zu, kommt er auf und ist
+   gleich der aktive; ist er offen, klappt derselbe Knopf ihn wieder zu — gleich,
+   welcher Plan gerade aktiv ist. */
 function planKnopf(k){
   const t=tabs[activeTab];
   if(!t||simpleMode||tutOn)return;
@@ -8407,12 +8408,8 @@ function planKnopf(k){
     if(k==='e'?epOn():wsdOn()){planFokus=k;if(k==='e'){activePane=1;}applyPalPane();renderRBar();render();}
     return;
   }
-  if(planFokus!==k){
-    planFokus=k;
-    if(k==='e')activePane=1;
-    applyPalPane();renderRBar();render();renderTabs();
-    return;
-  }
+  /* Offen heisst: der Knopf klappt zu — auch wenn gerade ein anderer Plan aktiv ist.
+     Nach vorn holen tut ein Klick IN den Plan, dafuer braucht es den Knopf nicht. */
   if(k==='e')toggleEP();else toggleWSD();
 }
 function applyView(){
