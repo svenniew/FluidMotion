@@ -407,7 +407,10 @@ body.rbaroffen #paneW.amrand{margin-right:var(--rbarw,360px)}
 /* Beim Legen fängt die ganze Fläche den Klick und rastet ihn auf den nächsten Punkt */
 #svgW .wfang{fill:transparent;cursor:crosshair}
 #svgW .wfangpkt{fill:var(--accent);stroke:var(--paper);stroke-width:1.4;pointer-events:none}
-#svgW .wgrid,.wsd .wgrid{stroke:var(--border);stroke-width:1}
+/* Raster, gezeichnete Linie und Aufzeichnung fangen keine Klicks — genau auf ihnen
+   setzt man ja die Punkte der Linie. */
+#svgW .wgrid,.wsd .wgrid{stroke:var(--border);stroke-width:1;pointer-events:none}
+#svgW .wsoll,#svgW .wsollaus,#svgW .wist,#svgW .wband,#svgW .wlvl{pointer-events:none}
 #svgW .wgrid.stark,.wsd .wgrid.stark{stroke:var(--muted);opacity:.5}
 /* Die angedeutete Spalte vor Schritt 1 — nur eine gestrichelte Kante, kein voller Schritt */
 #svgW .wvorkante,.wsd .wvorkante{stroke:var(--border);stroke-width:1;stroke-dasharray:3 4}
@@ -439,13 +442,14 @@ body.rbaroffen #paneW.amrand{margin-right:var(--rbarw,360px)}
 #svgW .wsig,.wsd .wsig{stroke:var(--ink);stroke-width:1.3;opacity:.82;fill:none}
 #svgW .wsig polygon,.wsd .wsig polygon{fill:var(--ink);stroke:none}
 #svgW .wcell,.wsd .wcell{fill:transparent;cursor:pointer}
-/* Die beiden Anfangsfelder einer leeren Zeile */
-#svgW .wneu{cursor:pointer}
-#svgW .wneu .wnh{fill:transparent}
-#svgW .wneu .wnv{stroke:var(--accent);stroke-width:3;opacity:0;pointer-events:none;
-  stroke-dasharray:7 5;transition:opacity .12s}
-#svgW .wneu:hover .wnv{opacity:.65}
-#svgW .wneu:hover .wnh{fill:var(--accent);opacity:.10}
+/* Die Zeile ist Zeichenfläche: der Zeiger sagt es, sichtbar ist sie nicht. */
+#svgW .wlinhit{fill:transparent;cursor:crosshair}
+/* Die Punkte der gezeichneten Linie */
+#svgW .wlp{fill:var(--paper);stroke:var(--ink);stroke-width:1.6;opacity:.55;cursor:grab}
+#svgW .wlp:hover{opacity:1;stroke:var(--accent);fill:color-mix(in srgb,var(--accent) 25%,var(--paper))}
+/* Was der nächste Klick anhängen würde */
+#svgW .wlinvor{stroke:var(--accent);stroke-width:2.4;stroke-dasharray:6 5;opacity:.75;pointer-events:none}
+#svgW .wlinvorp{fill:var(--accent);opacity:.75;pointer-events:none}
 #svgW .wcell:hover{fill:var(--accent);opacity:.10}
 /* Griff: sechs Punkte wie an einer Werkzeugleiste — das sieht man an und fasst es an */
 #svgW .wgrip,.wsd .wgrip{cursor:grab}
@@ -1025,10 +1029,9 @@ g.comp{cursor:move}
   <div class="dockhead" data-dockdrag="palW"><span class="dknam" data-dkico="diag">Funktionsdiagramm</span><span class="dockbtn"><button data-dockweg="palW" class="pxclose" title="Baukasten schließen — der Knopf am Plan holt ihn zurück">×</button></span></div>
   <div class="pbox">
   <div class="grp">Werkzeuge</div>
-  <button class="pal" data-wtool="sig" title="Signalpfeil ziehen: vom Punkt auf einer Linie über beliebige Rasterpunkte zum Ziel">Signalpfeil</button>
+  <button class="pal" data-wtool="sig" title="Signalpfeil ziehen: vom Punkt auf einer Linie über beliebige Rasterpunkte zum Ziel. Ohne Werkzeug zeichnet ein Klick in eine Zeile deren eigene Linie.">Signalpfeil</button>
   <button class="pal" data-wtool="oder" title="ODER-Bedingung: auf die Vereinigungsstelle zweier Signallinien klicken — sie bekommt einen Punkt">ODER-Bedingung</button>
   <button class="pal" data-wtool="und" title="UND-Bedingung: auf die Vereinigungsstelle zweier Signallinien klicken — sie bekommt einen Schrägstrich">UND-Bedingung</button>
-  <button class="pal" data-wtool="imp" title="Kurzes Signal: in eine Schaltglied-Zeile klicken — dort spricht es nur für einen Augenblick an und fällt innerhalb des Schrittes wieder ab. Steigt die Linie an dieser Schrittgrenze, ersetzt das kurze Signal die Stufe. Noch einmal klicken nimmt es weg.">Kurzes Signal</button>
   <button class="pal" data-wtool="lbl" title="Bezeichnung: auf einen Signalpfeil klicken und eintragen, welches Signalglied meldet">Bezeichnung</button>
   <div class="grp">Blatt</div>
   <button class="pal" data-wcmd="istweg" title="Die blaue Aufzeichnung der letzten Simulation verwerfen">Aufzeichnung löschen</button>
@@ -1056,6 +1059,7 @@ g.comp{cursor:move}
       <li>Bauteil anklicken: Das Fenster daneben konfiguriert es. Ziehen verschiebt, <kbd>R</kbd> dreht, <kbd>X</kbd> löscht.</li>
   <li><kbd>Strg</kbd>+<kbd>C</kbd> kopiert die Auswahl, <kbd>Strg</kbd>+<kbd>V</kbd> hängt sie als Schatten an den Mauszeiger — Klick setzt sie ab, <kbd>Shift</kbd> dabei behält sie für weitere Kopien, <kbd>Esc</kbd> verwirft.</li>
       <li><b>Elektropneumatik:</b> Der Knopf oben rechts teilt das Blatt: links der pneumatische Lastkreis, rechts der Stromlaufplan. Beide Seiten lassen sich getrennt verschieben und zoomen, die Grenze dazwischen ist verschiebbar. Der Stromlaufplan hat eine eigene Akzentfarbe in Bernstein, damit auf einen Blick klar ist, welche Seite Strom führt und welche Luft. Die Palette links zeigt jeweils die Bauteile der Seite, in die du zuletzt geklickt hast. Die beiden Knöpfe „Elektropneumatik" und „Weg-Schritt" klappen ihren Plan auf und mit demselben Knopf wieder zu — gleich, welcher Plan gerade aktiv ist; nach vorn holst du einen Plan, indem du hineinklickst. Beide Knöpfe gibt es nur im vollständigen Modus.</li>
+      <li><b>Weg-Schritt-Diagramm:</b> Jeder Zylinder bekommt eine leere Zeile — die Linie zeichnest du selbst, Punkt für Punkt: in die Zeile klicken setzt den nächsten Rasterpunkt auf Höhe 0 oder 1, der nächste Klick hängt den nächsten an, <kbd>Esc</kbd> oder ein Klick ins Leere beendet die Kette. Zwei Punkte auf derselben Spalte ergeben die senkrechte Flanke eines Schaltgliedes, zwei im Abstand eines Schrittes die Schräge eines Zylinders, zwei benachbarte Spalten ein kurzes Signal. Fertige Punkte lassen sich ziehen; ein Klick darauf nimmt sie weg. Für die Signalpfeile zwischen den Zeilen wählst du im Baukasten „Signalpfeil" — dann erscheinen die Anfasser auf den Linien, und die Zeilen sind so lange keine Zeichenfläche.</li>
       <li><b>Aufteilung der Fläche:</b> Der Knopf „Layout" oben wählt, wie die offenen Pläne liegen — nebeneinander, übereinander, oder einer groß und zwei daneben. Welcher Plan in welches Feld gehört, ziehst du mit den Symbolen darüber auf die Felder; ein Klick auf ein Feld tauscht den Plan darin ebenfalls durch. Ordnest du nichts zu, bekommt der pneumatische Plan das erste Feld, dann der Stromlaufplan, dann das Diagramm. Jeder Plan trägt oben links seinen Namen und drei Knöpfe in seiner eigenen Farbe: den Baukasten zurückholen (er leuchtet nur, wenn der Kasten zugeklappt ist — das Kreuz am Baukasten klappt ihn zu), den Plan allein anzeigen und ihn bis auf seine Leiste einklappen.</li>
       <li><b>Aufbau des Stromlaufplans:</b> oben eine Klemme 24 V, unten eine Klemme 0 V, dazwischen die Strompfade als Abzweige. Elektrische Leitungen sind dünner und lassen sich nur mit elektrischen Anschlüssen verbinden — beim Ziehen einer Leitung werden die Anschlusspunkte der anderen Art ausgeblendet. Das Wegeventil bekommt die Betätigung „Magnetspule mit Vorsteuerung“ und dort die Spule aus dem Stromlaufplan zugeordnet; Relaiskontakte werden ihrer Spule genauso zugeordnet. In der Simulation schaltet ein Klick auf den Schalter. Die Leitungen zeigen dabei drei Zustände: <b>kräftig</b> heißt, dass hier wirklich Strom fließt — das ist der geschlossene Kreis von der 24-V-Klemme über den Verbraucher zurück zur 0-V-Klemme; <b>blass</b> heißt, dass zwar Spannung anliegt, der Zweig aber an einem offenen Kontakt endet; <b>grau</b> heißt spannungsfrei. Beim Überfahren einer Leitung steht der Zustand als Text daneben.</li>
       <li><b>Drucken:</b> „Drucken" legt einen grünen A4-Rahmen aufs Blatt — das ist die Seite. Ihn verschiebst du über den Rand, an den Ecken änderst du den Maßstab, der kleine Knopf daneben dreht auf Hoch- oder Querformat. Im Elektropneumatik-Modus liegt der Rahmen auf <b>beiden</b> Plänen und ist dort <b>gleich groß</b> — beide stehen also im selben Maßstab auf dem Papier. Er teilt sich in zwei Felder: <b>blau</b> für den pneumatischen Plan, <b>orange</b> für den Stromlaufplan, beim Hochformat übereinander, beim Querformat nebeneinander. Schiebe links den Rahmen so, dass die gewünschten pneumatischen Bauteile im blauen Feld liegen, und rechts so, dass die elektrischen im orangen liegen; die Grenze zwischen beiden Feldern lässt sich am grünen Griff verschieben. Gedruckt wird daraus <b>ein</b> Blatt.</li>
@@ -1378,26 +1382,104 @@ function wsdInit(){
     w.sigl=w.sigl.filter(l=>!l.anSig||w.sigl.some(o=>o.id===l.anSig.id&&o!==l));
   w.sigl=w.sigl.filter(l=>daZ(l.a)&&okStuetz(l)&&(l.anSig||daZ(l.b))&&
     ((l.da||l.pfad)?(l.ia<=w.schritte&&(l.anSig||l.ib<=w.schritte)):l.i<=w.schritte));
-  /* Zeilen aus frueheren Fassungen haben ihre Linie schon — die bleibt stehen */
-  for(const r of w.zeilen){wsdPasse(r,w.schritte);if(r.vor==null)r.vor=0;if(r.an==null)r.an=true;}
+  /* Zeilen aus frueheren Fassungen haben ihre Linie als Stufenfolge — daraus wird
+     einmal eine gezeichnete Linie. Danach ist `pkt` massgeblich und `soll` abgeleitet. */
+  for(const r of w.zeilen){
+    wsdPasse(r,w.schritte);
+    if(r.vor==null)r.vor=0;
+    if(r.an==null)r.an=true;
+    if(!Array.isArray(r.pkt))r.pkt=wsdAusSoll(r,w.schritte);
+    if(r.imp)delete r.imp;
+    wsdPktPasse(r,w.schritte);
+    r.an=r.pkt.length>0;
+    r.soll=wsdSollAus(r,w.schritte);
+  }
   return w;
 }
-/* `vor` ist der Zustand VOR dem ersten Schritt — die angedeutete Spalte ganz links.
-   `an:false` heisst: die Zeile ist noch leer. Die Linie zieht man selbst — ein Klick
-   in den ersten Schritt, oben oder unten, legt sie an. Nichts wird geraten. */
-function wsdNeueZeile(cid){return{c:cid,soll:[0,0,0,0,0],vor:0,an:false};}
-/* Spitzen ausserhalb des Schrittbereichs fallen weg */
-function wsdImpPasse(r,nn){
-  if(!Array.isArray(r.imp))return;
-  const kMin=Math.round(WSDG.LW/WR),kMax=Math.round((WSDG.LW+nn*WSDG.SW)/WR)-1;
-  r.imp=r.imp.filter(k=>k>=kMin&&k<=kMax);
+/* Eine neue Zeile ist leer: `pkt` ist die gezeichnete Linie und hat noch keinen Punkt.
+   `vor` stammt aus der frueheren Form und wird nur noch beim Umzug gelesen. */
+function wsdNeueZeile(cid){return{c:cid,pkt:[],soll:[0,0,0,0,0],vor:0,an:false};}
+/* ---------- Die gezeichnete Linie einer Zeile ----------
+   Sie ist eine Folge von Rasterpunkten [Spalte, Höhe]: Spalte in Rastereinheiten,
+   Höhe 0 oder 1. Zwischen zwei Punkten läuft die Linie gerade, davor und dahinter
+   waagerecht bis zum Rand. Zwei Punkte auf derselben Spalte ergeben die senkrechte
+   Flanke eines Schaltgliedes, zwei im Abstand eines Schrittes die Schräge eines
+   Zylinders — beides zeichnet man jetzt selbst, statt Zellen umzuschalten.
+   `soll` (die Höhe an jeder Schrittgrenze) wird daraus abgeleitet: daran hängen die
+   Anfasser der Signalpfeile, ihre Namensprüfung und der Vergleich mit der
+   Aufzeichnung. Wer eines von beiden ändert, muss das andere nachziehen. */
+const WK0=()=>Math.round(WSDG.LW/WR);
+const WKS=()=>Math.round(WSDG.SW/WR);
+/* Die Höhe der Linie an einer Rasterspalte. Liegen mehrere Punkte auf derselben
+   Spalte, gilt der letzte — das ist die Höhe NACH der Flanke. */
+function wsdNiveauBei(pkt,kx){
+  if(!pkt||!pkt.length)return 0;
+  /* Punkte genau auf dieser Spalte: der LETZTE gilt — das ist die Höhe nach der Flanke */
+  let v=null;
+  for(const q of pkt)if(q[0]===kx)v=q[1];
+  if(v!=null)return v;
+  if(kx<pkt[0][0])return pkt[0][1];
+  const le=pkt[pkt.length-1];
+  if(kx>le[0])return le[1];
+  for(let i=0;i+1<pkt.length;i++){
+    const a=pkt[i],b=pkt[i+1];
+    if(kx>a[0]&&kx<b[0])return a[1]+(b[1]-a[1])*(kx-a[0])/(b[0]-a[0]);
+  }
+  return le[1];
+}
+function wsdSollAus(r,nn){
+  const P=Array.isArray(r.pkt)?r.pkt:[],k0=WK0(),ks=WKS(),out=[];
+  for(let i=0;i<=nn;i++)out.push(P.length?(wsdNiveauBei(P,k0+i*ks)>=0.5?1:0):0);
+  return out;
+}
+/* Punkte ausserhalb des Schrittbereichs fallen weg, der Rest liegt der Reihe nach */
+function wsdPktPasse(r,nn){
+  if(!Array.isArray(r.pkt)){r.pkt=[];return;}
+  const k0=WK0(),kE=k0+nn*WKS();
+  r.pkt=r.pkt.filter(q=>Array.isArray(q)&&q.length===2&&q[0]>=k0&&q[0]<=kE)
+    .map(q=>[Math.round(q[0]),q[1]?1:0])
+    .sort((a,b)=>a[0]-b[0]);
+}
+/* Umzug aus der frueheren Form: Stufen je Schritt (und kurze Signale) werden zu Punkten */
+function wsdAusSoll(r,nn){
+  if(r.an===false)return[];
+  const a=r.soll||[],k0=WK0(),ks=WKS();
+  const schalt=wsdArt(comp(r.c))==='schalt';
+  const P=[];
+  const setz=(kx,v)=>{
+    const le=P[P.length-1];
+    if(le&&le[0]===kx&&le[1]===v)return;
+    P.push([kx,v]);
+  };
+  if(schalt){
+    const v0=r.vor?1:0;
+    setz(k0,v0);
+    if((a[0]|0)!==v0)setz(k0,a[0]|0);
+    for(let i=1;i<a.length;i++)if(a[i]!==a[i-1]){setz(k0+i*ks,a[i-1]);setz(k0+i*ks,a[i]);}
+  }else{
+    setz(k0,a[0]|0);
+    for(let i=1;i<a.length;i++)if(a[i]!==a[i-1]){setz(k0+(i-1)*ks,a[i-1]);setz(k0+i*ks,a[i]);}
+  }
+  /* Ein kurzes Signal war eine Rasterspalte, die den Wert kippt */
+  if(Array.isArray(r.imp))for(const k of[...r.imp].sort((x,y)=>x-y)){
+    const v=wsdNiveauBei(P,k)>=0.5?1:0;
+    P.push([k,v],[k,1-v],[k+1,1-v],[k+1,v]);
+    P.sort((x,y)=>x[0]-y[0]);
+  }
+  return P;
+}
+/* Wo liegen die beiden Höhen einer Zeile? */
+function wsdZeilenY(ri){
+  const w=state.wsd,G=WSDG;
+  const T0=G.TOP+(w&&w.start?G.START:0);
+  const ob=T0+ri*(G.RH+G.GAP);
+  return{oben:ob,y1:ob+WR,y0:ob+3*WR};
 }
 function wsdPasse(r,nn){
   const a=r.soll||[0];
   while(a.length<nn+1)a.push(a[a.length-1]||0);
   a.length=nn+1;
   r.soll=a;
-  wsdImpPasse(r,nn);
 }
 /* Zwei Arten von Zeilen, und sie werden verschieden gezeichnet:
    Ein **Arbeitsglied** (Zylinder) braucht für seinen Weg den ganzen Schritt — seine Linie
@@ -1516,8 +1598,11 @@ function wsdFahrten(){
 }
 /* Beim Klick in eine Zelle: bewegt sich das Bauteil in diesem Schritt — oder nicht?
    Die Änderung läuft nach hinten weiter, solange dort derselbe Zustand stand. */
+/* Eine Stufe umlegen — von Hand zeichnet man das jetzt, aber der Weg bleibt: er
+   rechnet die neue Stufenfolge aus und macht daraus wieder Punkte. */
 function wsdSchalte(r,i){
-  const a=r.soll,schalt=wsdArt(comp(r.c))==='schalt';
+  const nn=(state.wsd&&state.wsd.schritte)||4;
+  const a=(r.soll||[]).slice(),schalt=wsdArt(comp(r.c))==='schalt';
   /* Schaltglied: der Zustand kippt AB dieser Grenze — Klick in den ersten Schritt setzt
      also den Ausgangszustand. Arbeitsglied: die Bewegung liegt IM Schritt dahinter. */
   const von=schalt?i:i+1;
@@ -1527,6 +1612,38 @@ function wsdSchalte(r,i){
     if(a[k]!==alt)break;
     a[k]=neu;
   }
+  r.soll=a;r.an=true;
+  r.pkt=wsdAusSoll(r,nn);
+  wsdPktPasse(r,nn);
+  r.soll=wsdSollAus(r,nn);
+}
+/* Einen Punkt in die Linie einer Zeile setzen — sie bleibt der Reihe nach sortiert,
+   und Punkte auf derselben Spalte behalten die Reihenfolge, in der man sie gesetzt
+   hat: erst unten, dann oben ergibt die steigende Flanke. */
+function wsdPktSetz(r,kx,v){
+  const nn=(state.wsd&&state.wsd.schritte)||4;
+  if(!Array.isArray(r.pkt))r.pkt=[];
+  const i=r.pkt.findIndex(q=>q[0]>kx);
+  if(i<0)r.pkt.push([kx,v]);else r.pkt.splice(i,0,[kx,v]);
+  r.an=true;
+  wsdPktPasse(r,nn);
+  r.soll=wsdSollAus(r,nn);
+}
+/* Eine Zeile aus einer Stufenfolge zeichnen: praktisch fuer Vorlagen und Proben,
+   und der einzige Weg, `soll` von aussen zu setzen — die Linie muss ja mitkommen. */
+function wsdSollSetz(r,a){
+  const nn=(state.wsd&&state.wsd.schritte)||4;
+  r.soll=a.slice();r.an=true;
+  r.pkt=wsdAusSoll(r,nn);
+  wsdPktPasse(r,nn);
+  r.soll=wsdSollAus(r,nn);
+}
+function wsdPktWeg(r,qi){
+  const nn=(state.wsd&&state.wsd.schritte)||4;
+  if(!Array.isArray(r.pkt)||!r.pkt[qi])return;
+  r.pkt.splice(qi,1);
+  r.an=r.pkt.length>0;
+  r.soll=wsdSollAus(r,nn);
 }
 function wsdSpalten(){
   const w=state.wsd,gr=wsdFahrten();
@@ -1539,6 +1656,9 @@ let svg=svgP,activePane=0,curPane=0,epSplit=0.58,splitDrag=null;
 let wsdSplit=0.55,splitHDrag=null;
 /* Wartet der Editor darauf, dass ein Bauteil für eine neue Zeile angeklickt wird? */
 let wsdPick=false,wsdDrag=null,wsdStartPick=false,wslDrag=null;
+/* Die angefangene Linie einer Zeile: {ri, letzt:[Spalte,Höhe]} — dazu, wo der Zeiger
+   gerade steht, damit die Vorschau weiss, was der nächste Klick anhängen würde. */
+let wsdLin=null,wsdLinMaus=null,wsdLpDrag=null;
 /* Welche Signallinie ist gerade gewaehlt? Nur sie zeigt ihre Muelltonne.
    Und auf welche zeigt gerade ein Namensfeld? */
 let wsigSel=null,wsigHov=null;
@@ -5241,7 +5361,7 @@ function printBody(sv){
 function printWsd(){
   const c=svgW.cloneNode(true);
   c.querySelectorAll('.wanch,.whit,.wgrip,.wdel,.wplus,.wcell,.wpmark,.wpmtext,.wsigzieh,'+
-    '.wkb,.wstep,.wtonne,.wraster,.wneu,.whin').forEach(x=>x.remove());
+    '.wkb,.wstep,.wtonne,.wraster,.whin,.wlinhit,.wlp,.wlinvor,.wlinvorp').forEach(x=>x.remove());
   c.querySelectorAll('.wname').forEach(x=>x.setAttribute('x','26'));
   return c.innerHTML;
 }
@@ -7408,39 +7528,13 @@ function renderWSD(){
     const hat=r.an!==false;
     const pp=[];
     const schalt=wsdArt(c)==='schalt';
-    /* Die angedeutete Spalte davor: ein Zylinder steht dort, wo er auch bei Linie 1 steht;
-       ein Schaltglied darf hier schon betätigt sein — oder eben erst mit Schritt 1. */
-    const v0=schalt?(r.vor?1:0):r.soll[0];
-    pp.push(`${xv},${yv(v0)}`,`${G.LW},${yv(v0)}`);
-    if(schalt){
-      for(let i=0;i<r.soll.length;i++){
-        pp.push(`${x(i)},${yv(r.soll[i])}`);
-        if(i+1<r.soll.length)pp.push(`${x(i+1)},${yv(r.soll[i])}`);
-      }
-    }else for(let i=0;i<r.soll.length;i++)pp.push(`${x(i)},${yv(r.soll[i])}`);
-    /* und noch ein Stück in die angedeutete Spalte dahinter — es geht ja weiter */
-    pp.push(`${xn},${yv(r.soll[r.soll.length-1])}`);
-    /* Kurze Signale: an einer Rasterspalte springt die Linie für EINEN Rasterschritt
-       auf den anderen Wert und sofort zurück. Nur Schaltglieder kennen das —
-       ein Zylinder kann nicht springen. */
-    if(schalt&&r.imp&&r.imp.length){
-      let np=pp.map(t=>t.split(',').map(Number));
-      const niveau=(li,X)=>{
-        let y=li[0][1];
-        for(const p of li){if(p[0]<=X+1e-6)y=p[1];else break;}
-        return y;
-      };
-      for(const k of[...r.imp].sort((a,b)=>a-b)){
-        const px=k*WR;
-        if(px<x(0)-1e-6||px+WR>xn+1e-6)continue;
-        const yl=niveau(np,px),yr=niveau(np,px+WR);
-        const anders=(Math.abs(yl-yv(1))<0.5)?yv(0):yv(1);
-        np=np.filter(p=>p[0]<px-1e-6).concat(
-          [[px,yl],[px,anders],[px+WR,anders],[px+WR,yr]],
-          np.filter(p=>p[0]>px+WR+1e-6));
-      }
-      pp.length=0;
-      for(const p of np)pp.push(p[0]+','+p[1]);
+    /* Die gezeichnete Linie: durch ihre Punkte, davor und dahinter waagerecht bis
+       an die angedeuteten Spalten — es geht ja weiter. */
+    const PK=Array.isArray(r.pkt)?r.pkt:[];
+    if(PK.length){
+      pp.push(`${xv},${yv(PK[0][1])}`);
+      for(const q of PK)pp.push(`${q[0]*WR},${yv(q[1])}`);
+      pp.push(`${xn},${yv(PK[PK.length-1][1])}`);
     }
     /* Ein von HAND betätigter Schalter bleibt nicht ewig gedrückt: bleibt die Linie nach
        der letzten Betätigung bis zum Ende oben, läuft sie gestrichelt aus — wie lange
@@ -7456,19 +7550,34 @@ function renderWSD(){
        Betätigung noch eine Weile anhält, und hört dann auf. */
     const ausBis=aus<0?0:Math.min(x(Math.min(aus+1,nn)),xn);
     if(!hat){/* noch keine Linie — es wird nichts gezeichnet */}
-    else if(aus<0)s+=`<polyline class="wsoll" points="${pp.join(' ')}"/>`;
+    else if(aus<0)s+=`<polyline class="wsoll" data-soll="${ri}" points="${pp.join(' ')}"/>`;
     else{
+      /* Der Zug wird an der Schrittgrenze geteilt. Seit die Linie gezeichnet wird,
+         liegt dort nicht mehr zwangslaeufig ein Punkt — die Hoehe wird deshalb
+         ausgerechnet und der Teilungspunkt eingesetzt. */
       const gx=x(aus),fest=[],lose=[];
+      const zp=pp.map(t=>t.split(',').map(Number));
+      const yAn=X=>{
+        if(!zp.length)return 0;
+        if(X<=zp[0][0])return zp[0][1];
+        for(let q=0;q+1<zp.length;q++){
+          const A=zp[q],B=zp[q+1];
+          if(X>A[0]&&X<=B[0])
+            return B[0]===A[0]?B[1]:(A[1]+(B[1]-A[1])*(X-A[0])/(B[0]-A[0]));
+        }
+        return zp[zp.length-1][1];
+      };
       for(const t of pp){
         const px=+t.split(',')[0];
         if(px<=gx+0.01)fest.push(t);
         if(px>=gx-0.01&&px<=ausBis+0.01)lose.push(t);
       }
-      /* genau bis zum Ende des einen Schrittes, auch wenn dort kein Punkt liegt */
-      const letzteY=pp[pp.length-1].split(',')[1];
-      if(!lose.length||+lose[lose.length-1].split(',')[0]<ausBis-0.01)
-        lose.push(`${ausBis},${letzteY}`);
-      s+=`<polyline class="wsoll" points="${fest.join(' ')}"/>`;
+      const yG=yAn(gx).toFixed(1);
+      if(!fest.length||+fest[fest.length-1].split(',')[0]<gx-0.01)fest.push(`${gx},${yG}`);
+      if(!lose.length||+lose[0].split(',')[0]>gx+0.01)lose.unshift(`${gx},${yG}`);
+      if(+lose[lose.length-1].split(',')[0]<ausBis-0.01)
+        lose.push(`${ausBis},${yAn(ausBis).toFixed(1)}`);
+      s+=`<polyline class="wsoll" data-soll="${ri}" points="${fest.join(' ')}"/>`;
       s+=`<polyline class="wsollaus" points="${lose.join(' ')}"><title>Wie lange gedrückt wird, legt das Diagramm nicht fest</title></polyline>`;
     }
     /* Blau: was die Simulation gezeigt hat, auf dieselbe Schrittachse gelegt */
@@ -7485,28 +7594,32 @@ function renderWSD(){
     }
     /* Die Spalte davor lässt sich anklicken — nur bei Schaltgliedern, ein Zylinder
        kann vor dem ersten Schritt nicht woanders stehen. */
-    if(schalt&&hat)s+=`<rect class="wcell" data-vor="${ri}" x="${xv}" y="${oben(ri)}" width="${G.VOR}" height="${G.RH}"><title>Ausgangszustand vor Schritt 1</title></rect>`;
-    /* Klickflächen je Schritt */
-    if(hat)for(let i=0;i<w.schritte;i++)
-      s+=`<rect class="wcell" data-cell="${ri}.${i}" x="${x(i)}" y="${oben(ri)}" width="${G.SW}" height="${G.RH}"/>`;
-    /* Anfasser auf der Linie: von hier zieht man eine Signallinie zu einer anderen Zeile */
-    if(hat)for(let i=0;i<=w.schritte;i++)
+    /* Die ganze Zeile ist Zeichenfläche: ein Klick fängt auf dem nächsten Rasterpunkt
+       ein und hängt ihn an die Linie. Sie liegt UNTER den Anfassern und Punkten. */
+    if(!wsdTool&&!wsdSig)
+      s+=`<rect class="wlinhit" data-linrow="${ri}" x="${x(0)-WR/2}" y="${oben(ri)-6}" `+
+         `width="${w.schritte*G.SW+WR}" height="${G.RH+12}"/>`;
+    /* Anfasser für Signalpfeile — nur, wenn gerade einer gelegt wird. Sonst lägen sie
+       genau dort, wo man die Linie zeichnet, und würden jeden Klick abfangen. */
+    if(hat&&(wsdTool==='sig'||wsdSig))for(let i=0;i<=w.schritte;i++)
       s+=`<circle class="wanch" data-anch="${ri}.${i}" cx="${x(i)}" cy="${r.soll[i]?y1(ri):y0(ri)}" r="8"><title>Signallinie beginnen oder beenden</title></circle>`;
-    /* Die leere Zeile: im ersten Schritt oben oder unten anklicken — daraus wird eine
-       durchgehende Linie auf dieser Höhe, die man danach Schritt für Schritt umlegt.
-       Beim Überfahren zeigt sich schon, welche Linie daraus wird. */
+    /* Die Punkte der Linie: ziehen verschiebt, ein Klick nimmt den Punkt weg */
+    if(!wsdTool&&!wsdSig)(r.pkt||[]).forEach((q,qi)=>{
+      s+=`<circle class="wlp" data-lp="${ri}.${qi}" cx="${q[0]*WR}" cy="${yv(q[1])}" r="6">`+
+         `<title>Punkt verschieben — ein Klick nimmt ihn weg</title></circle>`;
+    });
+    /* Die angefangene Linie: was der nächste Klick anhängen würde */
+    if(wsdLin&&wsdLin.ri===ri&&wsdLinMaus){
+      const le=(r.pkt&&r.pkt.length)?r.pkt[r.pkt.length-1]:null;
+      const von=wsdLin.letzt||le;
+      if(von)s+=`<line class="wlinvor" x1="${von[0]*WR}" y1="${yv(von[1])}" `+
+        `x2="${wsdLinMaus.k*WR}" y2="${yv(wsdLinMaus.v)}"/>`;
+      s+=`<circle class="wlinvorp" cx="${wsdLinMaus.k*WR}" cy="${yv(wsdLinMaus.v)}" r="5"/>`;
+    }
     if(!hat){
       const mitte=(y1(ri)+y0(ri))/2;
-      for(const v of[1,0]){
-        const yy=yv(v);
-        s+=`<g class="wneu" data-neu="${ri}.${v}">`+
-           `<title>Linie auf Zustand ${v} beginnen — sie läuft zunächst durch alle Schritte</title>`+
-           `<line class="wnv" x1="${xv}" y1="${yy}" x2="${xn}" y2="${yy}"/>`+
-           `<rect class="wnh" x="${x(0)}" y="${v?oben(ri):mitte}" `+
-             `width="${G.SW}" height="${v?(mitte-oben(ri)):(oben(ri)+G.RH+G.GAP/2-mitte)}"/></g>`;
-      }
-      s+=`<text class="whin" x="${x(0)+G.SW/2}" y="${mitte+5}" text-anchor="middle" `+
-         `style="pointer-events:none;opacity:.5;font-size:var(--fs-mini)">hier beginnen</text>`;
+      s+=`<text class="whin" x="${x(0)+G.SW/2}" y="${mitte+5}" `+
+         `style="pointer-events:none;opacity:.5;font-size:var(--fs-mini)">Linie zeichnen: Punkt für Punkt anklicken</text>`;
     }
     s+='</g>';
   });
@@ -9150,6 +9263,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     const lm=el('layMenu');
     if(lm&&lm.classList.contains('open')){layMenuZu();return;}
+    if(typeof wsdLinFertig==='function'&&wsdLinFertig())return;
     if(wsigSel!=null){wsigSel=null;render();return;}
     const o=rOffen();if(o.length){rHide(o[o.length-1]);return;}
   }
@@ -10610,39 +10724,6 @@ svgW.addEventListener('pointerdown',e=>{
      Punkt, Punkt 2, dessen versetzter Punkt. Punkt 2 darf derselbe wie Punkt 1 sein. */
   /* Das Werkzeug „Kurzes Signal": ein Klick in eine Schaltglied-Zeile setzt dort
      eine Spitze, ein zweiter nimmt sie wieder weg. */
-  if(wsdTool==='imp'&&!wsdSig&&
-     !e.target.closest('[data-del]')&&!e.target.closest('[data-grip]')&&
-     !e.target.closest('[data-vor]')&&!e.target.closest('[data-plus]')){
-    /* Griff, Kreuz und die Spalte davor gehoeren weiter der Zeile — sonst koennte
-       man mit gewaehltem Werkzeug keine Zeile mehr loeschen oder umsortieren. */
-    const rw=e.target.closest('[data-row]');
-    if(rw){
-      const ri2=+rw.dataset.row,r2=w.zeilen[ri2];
-      if(r2&&wsdArt(comp(r2.c))==='schalt'){
-        const p=wsdPunkt(e);
-        const k=Math.round(p.x/WR);
-        const kMin=Math.round(WSDG.LW/WR),kMax=Math.round((WSDG.LW+wsdSpalten()*WSDG.SW)/WR)-1;
-        if(k>=kMin&&k<=kMax){
-          pushUndo();
-          if(!Array.isArray(r2.imp))r2.imp=[];
-          const j=r2.imp.indexOf(k);
-          if(j>=0)r2.imp.splice(j,1);
-          else{
-            r2.imp.push(k);
-            /* Steigt die Linie genau an der Grenze dieses Schrittes, ersetzt das
-               kurze Signal die ganze Stufe: die Linie bleibt unten, und nur dieser
-               eine Punkt steht oben. Genau das heisst „kurzes Signal". */
-            const iS=Math.floor((k*WR-WSDG.LW)/WSDG.SW);
-            const davor=iS>0?r2.soll[iS-1]:(r2.vor?1:0);
-            if(iS>=0&&iS<r2.soll.length&&r2.soll[iS]===1&&davor===0)
-              for(let q=iS;q<r2.soll.length&&r2.soll[q]===1;q++)r2.soll[q]=0;
-          }
-          render();saveWS();
-        }
-      }
-      e.preventDefault();return;
-    }
-  }
   /* Liegt eine Linie an, gehört JEDER Klick ihr: an einem Anfasser endet sie, an
      einer fremden Ecke hängt sie sich an, sonst kommt ein Rasterpunkt dazu. Sonst
      würden die Klickflächen der Zeilen dazwischenfunken und statt eines Stützpunktes
@@ -10716,7 +10797,9 @@ svgW.addEventListener('pointerdown',e=>{
     wsdSig={ri,i,pfad:[],ziel:null,zu:p};
     render();e.preventDefault();return;
   }
-  /* Klick ganz daneben bricht die angefangene Linie ab */
+  /* Klick ganz daneben beendet die angefangene Zeilenlinie und bricht einen
+     angefangenen Signalpfeil ab */
+  if(wsdLin||wsdLinMaus){wsdLinFertig();}
   if(wsdSig){wsdSig=null;render();e.preventDefault();return;}
   /* und hebt die Auswahl einer Linie auf */
   if(wsigSel!=null){wsigSel=null;render();}
@@ -10757,28 +10840,82 @@ svgW.addEventListener('pointerdown',e=>{
     if(r)r.vor=r.vor?0:1;
     render();saveWS();e.preventDefault();return;
   }
-  /* Eine leere Zeile bekommt ihre Linie: durchgehend auf der angeklickten Höhe */
-  const nu=e.target.closest('[data-neu]');
-  if(nu){
-    pushUndo();
-    const[ri2,v2]=nu.dataset.neu.split('.').map(Number);
-    const r2=w.zeilen[ri2];
-    if(r2){
-      r2.an=true;
-      r2.soll=Array.from({length:w.schritte+1},()=>v2);
-      r2.vor=v2;
+  /* Einen Punkt der Linie fassen: ziehen verschiebt ihn, ein Klick nimmt ihn weg */
+  const lp=e.target.closest('[data-lp]');
+  if(lp){
+    const[ri4,qi]=lp.dataset.lp.split('.').map(Number);
+    const r4=w.zeilen[ri4];
+    if(r4&&r4.pkt&&r4.pkt[qi]){
+      wsdLpDrag={ri:ri4,qi,bewegt:false,k0:r4.pkt[qi][0],v0:r4.pkt[qi][1]};
+      try{svgW.setPointerCapture(e.pointerId);}catch(err){}
     }
-    render();saveWS();e.preventDefault();return;
+    e.preventDefault();return;
   }
-  const ce=e.target.closest('[data-cell]');
-  if(ce){
-    pushUndo();
-    const[ri,i]=ce.dataset.cell.split('.').map(Number);
-    if(w.zeilen[ri])wsdSchalte(w.zeilen[ri],i);
-    render();saveWS();return;
+  /* In eine Zeile klicken: der nächste Rasterpunkt kommt an die Linie. Klick für
+     Klick entsteht so die Kette — genau wie beim Verlegen eines Signalpfeils. */
+  const lh=e.target.closest('[data-linrow]');
+  if(lh){
+    const ri4=+lh.dataset.linrow,r4=w.zeilen[ri4];
+    if(r4){
+      const t=wsdLinTreffer(e,ri4);
+      if(t){
+        pushUndo();
+        wsdPktSetz(r4,t.k,t.v);
+        wsdLin={ri:ri4,letzt:[t.k,t.v]};
+        wsdLinMaus={k:t.k,v:t.v};
+        render();saveWS();
+      }
+    }
+    e.preventDefault();return;
   }
 });
+/* Welcher Rasterpunkt ist gemeint? Die Spalte kommt aus der Waagerechten, die Höhe
+   aus der Nähe zu einer der beiden Linien der Zeile. */
+function wsdLinTreffer(e,ri){
+  const w=state.wsd;
+  if(!w||!w.zeilen[ri])return null;
+  const p=wsdPunkt(e),yy=wsdZeilenY(ri);
+  const k=Math.max(WK0(),Math.min(WK0()+w.schritte*WKS(),Math.round(p.x/WR)));
+  const v=Math.abs(p.y-yy.y1)<=Math.abs(p.y-yy.y0)?1:0;
+  return{k,v};
+}
+/* Die angefangene Kette beenden — die Linie bleibt, wie sie ist. */
+function wsdLinFertig(){
+  if(!wsdLin&&!wsdLinMaus)return false;
+  wsdLin=null;wsdLinMaus=null;
+  render();
+  return true;
+}
 window.addEventListener('pointermove',e=>{
+  /* Einen Punkt der Linie verschieben */
+  if(wsdLpDrag){
+    const w2=state.wsd,r5=w2&&w2.zeilen[wsdLpDrag.ri];
+    const t=wsdLinTreffer(e,wsdLpDrag.ri);
+    if(r5&&r5.pkt&&r5.pkt[wsdLpDrag.qi]&&t){
+      if(!wsdLpDrag.bewegt&&(t.k!==wsdLpDrag.k0||t.v!==wsdLpDrag.v0)){
+        wsdLpDrag.bewegt=true;pushUndo();
+      }
+      if(wsdLpDrag.bewegt){
+        const q=r5.pkt[wsdLpDrag.qi];
+        if(q[0]!==t.k||q[1]!==t.v){
+          q[0]=t.k;q[1]=t.v;
+          const nn=w2.schritte;
+          /* die Reihenfolge kann sich durch das Verschieben ändern */
+          const merk=r5.pkt[wsdLpDrag.qi];
+          r5.pkt.sort((a,b)=>a[0]-b[0]);
+          wsdLpDrag.qi=r5.pkt.indexOf(merk);
+          r5.soll=wsdSollAus(r5,nn);
+          render();
+        }
+      }
+    }
+    return;
+  }
+  /* Die Vorschau der angefangenen Kette folgt dem Zeiger */
+  if(wsdLin){
+    const t=wsdLinTreffer(e,wsdLin.ri);
+    if(t&&(!wsdLinMaus||wsdLinMaus.k!==t.k||wsdLinMaus.v!==t.v)){wsdLinMaus=t;render();}
+  }
   if(wPan){
     viewW.x=wPan.vx-(e.clientX-wPan.mx)*wPan.sc;
     viewW.y=wPan.vy-(e.clientY-wPan.my)*wPan.sc;
@@ -10854,19 +10991,9 @@ window.addEventListener('pointerup',()=>{
   splitHDrag=false;el('splitH').classList.remove('snap');saveWS();render();
 });
 el('lib').addEventListener('pointerdown',e=>{
-  if(false){
-    libDrag={x0:e.clientX,w0:libW};
-    e.preventDefault();
-  }
-});
-window.addEventListener('pointermove',e=>{
-  if(libDrag){
-    libW=Math.max(240,Math.min(700,libDrag.w0+(libDrag.x0-e.clientX)));
-    applyLibW();
-  }
-});
-window.addEventListener('pointerup',()=>{
-  if(libDrag){libDrag=null;saveWS();}
+  /* Die Breite der rechten Leiste zieht man am Griff, nicht am Fenster — der Rest
+     der frueheren Ziehlogik ist raus. Sie sprach eine Variable an, die es nie gab,
+     und warf damit bei JEDER Mausbewegung einen Fehler in die Konsole. */
 });
 el('libFile').addEventListener('change',e=>{
   for(const f of e.target.files){
@@ -11196,6 +11323,16 @@ window.addEventListener('pointermove',e=>{
   dockVorschau(dockZoneUnter(e.clientX,e.clientY));
 });
 window.addEventListener('pointerup',e=>{
+  if(wsdLpDrag){
+    const d=wsdLpDrag;wsdLpDrag=null;
+    const w2=state.wsd,r5=w2&&w2.zeilen[d.ri];
+    if(r5&&!d.bewegt){
+      /* nur angetippt: der Punkt geht weg */
+      pushUndo();wsdPktWeg(r5,d.qi);wsdLin=null;wsdLinMaus=null;
+    }
+    render();saveWS();
+    return;
+  }
   if(wPan){wPan=null;return;}
   if(dockGr){dockGr=null;saveDock();return;}
   if(!dockDrag)return;
@@ -11299,7 +11436,8 @@ document.querySelectorAll('.pal').forEach(b=>{
       const k=b.dataset.wcmd;
       if(k==='istweg'){w2.ist=null;}
       else if(k==='leer'){pushUndo();w2.zeilen.forEach(r=>{
-        r.an=false;r.soll=r.soll.map(()=>0);r.vor=0;r.imp=[];});}
+        r.an=false;r.pkt=[];r.soll=r.soll.map(()=>0);r.vor=0;});
+        wsdLin=null;wsdLinMaus=null;}
       planFokus='w';applyPalPane();renderRBar();renderTabs();
       render();saveWS();
       return;
