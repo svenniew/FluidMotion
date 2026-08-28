@@ -912,6 +912,12 @@ details.adv summary:hover{color:var(--text)}
   background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;font-size:var(--fs-neben)}
 .qsteuer button:hover{border-color:var(--accent)}
 .qsteuer button.an{border-color:var(--sel);color:var(--sel);font-weight:600}
+/* Sonderzeichen unter einem Bedingungsfeld */
+.zeichen{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 8px}
+.zeichen button{min-width:28px;height:26px;padding:0 6px;border-radius:6px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;font-size:14px;line-height:1}
+.zeichen button:hover{border-color:var(--accent);background:var(--panel)}
+.zeichen button.weit{font-size:12.5px}
 /* Leerer Platzhalter beim Verschieben — er zeigt nur die Stelle, nicht den Inhalt */
 .gslot{fill:rgba(0,0,0,0);stroke:var(--accent);stroke-width:1.2;stroke-dasharray:5 4;opacity:.45;pointer-events:none}
 .gslot.an{opacity:1;stroke-width:1.8;fill:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -3320,6 +3326,55 @@ function gVorschlag(c){
     }
   }
   return v;
+}
+/* Was in einer Bedingung vorkommt und nicht auf der Tastatur steht. Der
+   Ueberstrich ist kein Zeichen, sondern eine Schreibweise — er legt sich ueber
+   die Auswahl (oder ueber das letzte Wort, wenn nichts ausgewaehlt ist). */
+const UEBER='\u0305';
+const GZEICHEN=[
+  ['·','UND — beide Bedingungen müssen erfüllt sein'],
+  ['+','ODER — eine der beiden genügt'],
+  ['ueber','NICHT — Überstrich über die Auswahl',null,'a\u0305'],
+  ['(','Klammer auf'],
+  [')','Klammer zu'],
+  ['↑','steigende Flanke — der Wechsel von 0 auf 1'],
+  ['↓','fallende Flanke — der Wechsel von 1 auf 0'],
+  ['X','Schrittvariable: X4 heißt „Schritt 4 ist gesetzt"'],
+  ['≥','größer oder gleich'],
+  ['≤','kleiner oder gleich'],
+  ['≠','ungleich'],
+  ['1','immer erfüllt']
+];
+/* Die Leiste zu einem Eingabefeld */
+function zeichenHtml(k){
+  return`<div class="zeichen" data-zfeld="${k}">`+
+    GZEICHEN.map(z=>`<button type="button" data-zein="${z[0]}" title="${esc(z[1])}"`+
+      `${z[0]==='ueber'?' class="weit"':''}>${z[3]||z[0]}</button>`).join('')+
+    '</div>';
+}
+/* Einsetzen an der Schreibmarke; der Ueberstrich legt sich ueber die Auswahl */
+function zeichenEin(inp,was){
+  const v=inp.value;
+  let a=inp.selectionStart,b=inp.selectionEnd;
+  if(a==null){a=v.length;b=v.length;}
+  if(was==='ueber'){
+    /* Ohne Auswahl gilt das letzte Wort — so, wie man es beim Tippen erwartet */
+    if(a===b){
+      let i=v.length;
+      while(i>0&&/[\s·+()]/.test(v[i-1]))i--;
+      let j=i;
+      while(j>0&&!/[\s·+()]/.test(v[j-1]))j--;
+      a=j;b=i;
+    }
+    if(a===b)return;
+    const teil=[...v.slice(a,b)].filter(ch=>ch!==UEBER).map(ch=>ch+UEBER).join('');
+    inp.value=v.slice(0,a)+teil+v.slice(b);
+    inp.setSelectionRange(a,a+teil.length);
+  }else{
+    inp.value=v.slice(0,a)+was+v.slice(b);
+    inp.setSelectionRange(a+was.length,a+was.length);
+  }
+  inp.focus();
 }
 /* Alle Stellen, an die ein Zeichen dieser Art passt — die freien Anschluesse
    aller anderen GRAFCET-Zeichen. */
@@ -6525,14 +6580,15 @@ function renderProps(){
       body+='<p class="muted" style="font-size:11.5px">Der Startschritt ist beim Einschalten gesetzt. '+
         'Rechts am Schritt hängen die Aktionen, oben und unten die Wirkverbindungen.</p>';
     }else if(c.type==='gtrans'){
-      body+=`<label>Weiterschaltbedingung</label><input type="text" data-k="gbed" value="${esc(c.cfg.bed||'')}" maxlength="60">`;
+      body+=`<label>Weiterschaltbedingung</label><input type="text" data-k="gbed" value="${esc(c.cfg.bed||'')}" maxlength="90">`;
+      body+=zeichenHtml('gbed');
       /* Zeitbedingung nach DIN EN 60848: 5s/X4 heisst „5 s, nachdem Schritt 4 gesetzt wurde" */
       body+='<div class="row" style="align-items:flex-end">'+
         `<div style="flex:1"><label>Zeit</label><input type="text" data-gzt="t" value="5s" size="4"></div>`+
         `<div style="flex:1"><label>nach Schritt</label><input type="text" data-gzt="x" value="${esc(gNaechsterSchritt(c))}" size="4"></div>`+
         '<button type="button" data-gzt="setz" title="Als Bedingung eintragen: 5s/X4">einsetzen</button></div>';
-      body+='<p class="muted" style="font-size:11.5px">Verknüpfungen schreibt man wie üblich: '+
-        '<b>·</b> oder <b>*</b> für UND, <b>+</b> für ODER, ein Querstrich bzw. <b>/</b> für NICHT. '+
+      body+='<p class="muted" style="font-size:11.5px">Die Leiste setzt an der Schreibmarke ein. '+
+        'Der Überstrich legt sich über das, was markiert ist — ohne Markierung über das letzte Wort. '+
         '<b>X4</b> heißt „Schritt 4 ist gesetzt", <b>↑b1</b> die steigende Flanke.</p>';
     }else if(c.type==='gaktion'){
       body+=`<label>Aktion</label><input type="text" data-k="gtext" value="${esc(c.cfg.text||'')}" maxlength="60">`;
@@ -6542,7 +6598,8 @@ function renderProps(){
       body+=`<label${zeitAn?'':' class="muted"'}>Zeit${zeitAn?'':' — nur bei verzögert oder zeitbegrenzt'}</label>`+
         `<input type="text" data-k="gzeit" value="${esc(c.cfg.zeit||'')}" maxlength="12"${zeitAn?'':' disabled'}>`;
       body+=`<label${bedAn?'':' class="muted"'}>Bedingung${bedAn?'':' — nur bei „an Bedingung geknüpft" oder „bei Ereignis"'}</label>`+
-        `<input type="text" data-k="gabed" value="${esc(c.cfg.bed||'')}" maxlength="40"${bedAn?'':' disabled'}>`;
+        `<input type="text" data-k="gabed" value="${esc(c.cfg.bed||'')}" maxlength="60"${bedAn?'':' disabled'}>`;
+      if(bedAn)body+=zeichenHtml('gabed');
       body+='<p class="muted" style="font-size:11.5px">Das Bestimmungszeichen steht im linken Feld des Kastens, '+
         'die Bedingung über ihm. Mehrere Aktionen hängt man aneinander — jeder Kasten hat rechts einen Anschluss.</p>';
     }else if(c.type==='gverz'){
@@ -6590,6 +6647,19 @@ function renderProps(){
       render();renderProps();
     });
   });
+  /* Die Zeichenleisten schreiben unmittelbar ins Feld daneben und uebernehmen den
+     Wert gleich — das Fenster wird dabei NICHT neu gebaut, sonst waere die
+     Schreibmarke weg. */
+  p.querySelectorAll('.zeichen button').forEach(b=>b.addEventListener('click',()=>{
+    if(!c)return;
+    const k=b.closest('.zeichen').dataset.zfeld;
+    const inp=p.querySelector(`[data-k="${k}"]`);
+    if(!inp)return;
+    pushUndo();
+    zeichenEin(inp,b.dataset.zein);
+    applyProp(c,k,inp.value);
+    render();
+  }));
   /* Der Zeitbaustein der Transition setzt die Bedingung in der Schreibweise der Norm */
   const gz=p.querySelector('[data-gzt="setz"]');
   if(gz)gz.addEventListener('click',()=>{
@@ -9540,7 +9610,8 @@ onCanvas('pointerdown',e=>{
     cfg0.ankA=pfeilStart.ank;
     cfg0.ankB=an?{c:an.c,dx:an.dx,dy:an.dy}:null;
     const pc={id:state.nextId++,type:'pfeil',x:pfeilStart.x,y:pfeilStart.y,rot:0,cfg:cfg0,label:''};
-    if(curPane===1)pc.el=true;
+    /* Eine Beschriftung bleibt auf der Seite, auf der sie entstanden ist */
+    if(curPane===1)pc.el=true;else if(curPane===2)pc.gr=true;
     state.comps.push(pc);
     selArr=[{kind:'comp',id:pc.id}];
     pfeilStart=null;
@@ -9555,6 +9626,7 @@ onCanvas('pointerdown',e=>{
     const c={id:state.nextId++,type:placing,x:snap(mouse.x),y:snap(mouse.y),rot:(((DEFS[placing].rot0||0)+placeRot)%360+360)%360,cfg:cfg0,label:autoLabel(placing,cfg0)};
     /* Eine Beschriftung bleibt auf der Seite, auf der sie abgesetzt wurde */
     if(BEIDE.has(placing)&&curPane===1)c.el=true;
+    else if(BEIDE.has(placing)&&curPane===2)c.gr=true;
     if(VENTP.has(placing)){
       const b=daempferSnap(mouse.x,mouse.y,-1,placing);
       if(b){c.x=b.x;c.y=b.y;c.rot=b.rot;}
