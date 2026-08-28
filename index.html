@@ -993,6 +993,11 @@ g.comp{cursor:move}
 #frmBar{position:absolute;z-index:6;display:none;gap:3px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #frmBar button{padding:4px 6px;line-height:1}
 #frmBar button.picking{outline:2px solid #e5534b;outline-offset:-1px;color:#e5534b}
+/* Die Feld-Knoepfe tragen die Farbe ihres Plans — wie die Knoepfe oben in der Leiste */
+#frmWsd{color:var(--akzw)}
+#frmGc{color:var(--akzg)}
+#frmBar button#frmWsd.picking{outline-color:var(--akzw);color:var(--akzw)}
+#frmBar button#frmGc.picking{outline-color:var(--akzg);color:var(--akzg)}
 /* Auf dem Papier ist alles schwarzweiss. Fast alles im Editor zeichnet über diese
    Merkmale, also genügt es, sie hier umzusetzen — Farbe hat auf dem Blatt nichts
    verloren, sie kostet nur Toner und sagt in Schwarzweiss ohnehin nichts mehr. */
@@ -6219,7 +6224,9 @@ function renderPane(pane){
        Rahmen noch eine lesbare Beschriftung behalten. */
     const fs=Math.max(11,Math.min(f.w,f.h)/28);
     s+=`<g id="printFrame${pane}"><rect class="pframe" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}"/>`;
-    if(epOn()){
+    /* Die Naht zwischen den beiden Planfeldern gehoert aufs Hauptblatt. Das eigene
+       Blatt des GRAFCET traegt nur die Schrittkette. */
+    if(epOn()&&pane!==2){
       /* Beide Teilflächen sind auf beiden Seiten zu sehen — hervorgehoben die eigene.
          So sieht man beim Verschieben, wie das Blatt am Ende aussieht. */
       const zp=frameZone(0),ze=frameZone(1);
@@ -6231,7 +6238,7 @@ function renderPane(pane){
     const cs=[['nw',f.x,f.y],['ne',f.x+f.w,f.y],['sw',f.x,f.y+f.h],['se',f.x+f.w,f.y+f.h]];
     for(const[k,cx,cy]of cs)
       s+=`<rect class="fcorner ${k}" data-frame="${k}" x="${cx-hs}" y="${cy-hs}" width="${hs*2}" height="${hs*2}" rx="2"/>`;
-    if(epOn()){
+    if(epOn()&&pane!==2){
       /* Die Grenze zwischen den beiden Feldern lässt sich ziehen */
       const t=frameTeil();
       if(frameQuer()){
@@ -6247,7 +6254,9 @@ function renderPane(pane){
       }
     }
     s+='</g>';
-    if(state.wframe&&wsdOn()){
+    /* Auch das gruene Feld gehoert aufs Hauptblatt — das eigene Blatt des GRAFCET
+       traegt nur die Schrittkette. */
+    if(state.wframe&&wsdOn()&&pane!==2){
       const wf=wframeAbs(pane);
       /* dieselbe Schrift wie am Blattrand, aber nie höher als ein Fünftel des Feldes */
       const wfs=Math.max(9,Math.min(fs,wf.h*0.2));
@@ -6357,6 +6366,17 @@ function gcMasse(){
     const b=absBox(c);
     x1=Math.min(x1,b.x1);y1=Math.min(y1,b.y1);x2=Math.max(x2,b.x2);y2=Math.max(y2,b.y2);
     da=true;
+  }
+  /* Die Wirkverbindungen gehoeren dazu — eine Ruecklinie holt weit aus, und ohne
+     sie schnitt das Feld sie ab. */
+  for(const w of state.wires){
+    if(wirePane(w)!==2&&(refDom(w.a)||refDom(w.b))!=='gr')continue;
+    const A=absPort(w.a),B=absPort(w.b);
+    if(!A||!B)continue;
+    for(const p of wirePts(A,B,w.adj,w.via)){
+      x1=Math.min(x1,p.x);y1=Math.min(y1,p.y);x2=Math.max(x2,p.x);y2=Math.max(y2,p.y);
+      da=true;
+    }
   }
   if(!da)return{x:0,y:0,w:400,h:300};
   const L=30;
