@@ -3185,7 +3185,12 @@ const DEFS={
     draw(cfg,c){
       /* Gesetzt heisst: der Punkt steht im Kasten — so zeichnet es die Norm */
       const an=simView&&c&&gAktiv&&gAktiv.has(c.id);
-      let o=`<rect x="-20" y="-20" width="40" height="40"${an?' style="stroke-width:2.6"':''}/>`;
+      /* Nachleuchten: eben noch gesetzt. Der Punkt bleibt dem gesetzten Schritt
+         vorbehalten — sonst wuesste man nicht mehr, wo die Marke steht. */
+      const nach=!an&&simView&&c&&gNachleucht(c.id);
+      const fuell=nach?' style="stroke-width:2.2;fill:color-mix(in srgb,var(--ink) 13%,transparent)"'
+        :(an?' style="stroke-width:2.6"':'');
+      let o=`<rect x="-20" y="-20" width="40" height="40"${fuell}/>`;
       if(cfg.start)o+=`<rect x="-25" y="-25" width="50" height="50"${an?' style="stroke-width:2.6"':''}/>`;
       o+=`<text x="0" y="${an?2:6}" text-anchor="middle" style="fill:var(--ink);font:600 17px system-ui,sans-serif">${esc(String(cfg.nr!=null?cfg.nr:''))}</text>`;
       if(an)o+='<circle cx="0" cy="12" r="4.2" style="fill:var(--ink);stroke:none"/>';
@@ -3230,8 +3235,10 @@ const DEFS={
       const b=gaktBr(cfg),k=gaktKenn(cfg);
       /* Wirksam, solange ihr Schritt gesetzt ist */
       const an=simView&&c&&gAktionAktiv(c);
+      const nach=!an&&simView&&c&&gAktionNach(c);
       let o=`<rect x="0" y="-15" width="${b}" height="30"${an
-        ?' style="stroke-width:2.6;fill:color-mix(in srgb,var(--hot) 18%,transparent)"':''}/>`;
+        ?' style="stroke-width:2.6;fill:color-mix(in srgb,var(--hot) 18%,transparent)"'
+        :(nach?' style="stroke-width:2.2;fill:color-mix(in srgb,var(--ink) 13%,transparent)"':'')}/>`;
       const tx=k?26:0;
       if(k){
         o+='<path d="M26,-15 L26,15"/>';
@@ -3502,6 +3509,10 @@ function gBedText(t){
    haengen die Zeitbedingungen. `gFlanke` speichert die Werte des letzten Takts,
    damit man steigende und fallende Flanken erkennen kann. */
 let gAktiv=new Set(),gSeit={},gFlanke={},gNetzC=null,gStand={};
+/* Wann war dieser Schritt zuletzt gesetzt? Danach richtet sich das Nachleuchten. */
+let gLetzt={};
+const GNACH=1.5;
+const gNachleucht=id=>!gAktiv.has(id)&&gLetzt[id]!=null&&(simTime-gLetzt[id])<=GNACH;
 function gNetzBau(){
   const adj={};
   const add=(a,b)=>{(adj[a]=adj[a]||[]).push(b);(adj[b]=adj[b]||[]).push(a);};
@@ -3641,7 +3652,7 @@ function gZeitWahr(sek,bez){
 }
 /* Beim Start sind die Startschritte gesetzt */
 function gStart(){
-  gNetzC=null;gAktiv=new Set();gSeit={};gFlanke={};gStand={};gProt={};
+  gNetzC=null;gAktiv=new Set();gSeit={};gFlanke={};gStand={};gProt={};gLetzt={};
   if(!gcOn())return;
   for(const c of state.comps)if(c.type==='gschritt'&&c.cfg.start){
     gAktiv.add(c.id);gSeit[c.id]=0;gProt[c.id]={mal:1,wirk:false,fing:null};
@@ -3832,6 +3843,7 @@ function gFinger(sid){
 }
 /* Jeden Takt: hat sich bei den gesetzten Schritten etwas geruehrt? */
 function gProtTakt(){
+  for(const id of gAktiv)gLetzt[id]=simTime;
   for(const id of gAktiv){
     const p=gProt[id];
     if(!p||p.wirk)continue;
@@ -3841,9 +3853,8 @@ function gProtTakt(){
     else if(f!==p.fing)p.wirk=true;
   }
 }
-/* Welche Aktionen sind gerade wirksam? Alles, was an einem gesetzten Schritt haengt. */
-function gAktionAktiv(a){
-  if(!gAktiv||!gAktiv.size)return false;
+/* Zu welchem Schritt gehoert dieser Aktionskasten? */
+function gSchrittVon(a){
   const adj=gNetz(),seen=new Set(),st=[nk(a.id,'1')];
   while(st.length){
     const x=st.pop();
@@ -3851,11 +3862,22 @@ function gAktionAktiv(a){
     seen.add(x);
     const i=x.indexOf(':');
     const c=comp(+x.slice(0,i));
-    if(c&&c.type==='gschritt')return gAktiv.has(c.id);
+    if(c&&c.type==='gschritt')return c.id;
     if(c&&c.type==='gtrans')continue;
     for(const y of adj[x]||[])st.push(y);
   }
-  return false;
+  return null;
+}
+/* Wirksam, solange ihr Schritt gesetzt ist */
+function gAktionAktiv(a){
+  const sid=gSchrittVon(a);
+  return sid!=null&&gAktiv.has(sid);
+}
+/* Eben noch wirksam — die Markierung bleibt kurz stehen, damit man einen kurzen
+   Impuls nicht verpasst. */
+function gAktionNach(a){
+  const sid=gSchrittVon(a);
+  return sid!=null&&gNachleucht(sid);
 }
 /* Alles, was zum GRAFCET-Plan gehoert — danach entscheidet sich die Seite */
 const GRPARTS=new Set(['gschritt','gtrans','gaktion','gverz','gsprung']);
@@ -8611,7 +8633,7 @@ function startSim(){
   simTick();
 }
 function stopSim(){
-  gAktiv=new Set();gSeit={};gFlanke={};gStand={};gProt={};gNetzC=null;
+  gAktiv=new Set();gSeit={};gFlanke={};gStand={};gProt={};gLetzt={};gNetzC=null;
   if(!simOn)return;
   simOn=false;
   simLogReset();
@@ -12776,7 +12798,21 @@ function dockZonenBau(){
     z.push({k:'rechts:0',x:W-90,y:0,w:90,h:H,t:'Rechte Leiste'});
   }
   const pal=el('palette').getBoundingClientRect();
-  z.push({k:'links',x:pal.left,y:pal.top,w:Math.max(pal.width,200),h:pal.height,t:'Linke Leiste'});
+  /* Wie rechts: je Dock zwei Haelften — darueber einfuegen oder darunter. Die
+     ganze Leiste bleibt als Auffangzone dahinter stehen. */
+  const lst=stapel('links');
+  lst.forEach((o,k)=>{
+    const be=el(o);
+    if(!be||!be.offsetParent)return;
+    const b=be.getBoundingClientRect();
+    if(b.height<24)return;
+    z.push({k:'links:'+k,x:b.left,y:b.top,w:b.width,h:b.height/2,
+      t:'Links — über '+DOCKNAME[o]});
+    z.push({k:'links:'+(k+1),x:b.left,y:b.top+b.height/2,w:b.width,h:b.height/2,
+      t:'Links — unter '+DOCKNAME[o]});
+  });
+  z.push({k:'links:'+lst.length,x:pal.left,y:pal.top,w:Math.max(pal.width,200),h:pal.height,
+    t:'Linke Leiste'});
   for(const p of['p','e','w']){
     if(!planOffen(p))continue;
     const pe=el(PANEID[p]);
@@ -12967,7 +13003,15 @@ window.addEventListener('pointerup',e=>{
   const z=dockZoneUnter(e.clientX,e.clientY);
   if(z){
     const t=z.k.split(':');
-    if(t[0]==='links')docks[id]={wo:'links'};
+    if(t[0]==='links'){
+      docks[id]={wo:'links',fh:docks[id].fh||1};
+      einsortieren('links',id,+(t[1]||0));
+      /* Links steht immer nur EIN Baukasten vorne. Damit die Reihenfolge beim
+         Wechsel des Plans stehen bleibt, bekommen alle denselben Platz. */
+      const pk=DOCKID.filter(q=>DOCKPLAN[q]&&docks[q].wo==='links');
+      const einer=pk.find(q=>docks[q].ord!=null);
+      if(einer)for(const q of pk)docks[q].ord=docks[einer].ord;
+    }
     else if(t[0]==='rechts'){docks[id]={wo:'rechts',fh:docks[id].fh||1};rEinsortieren(id,+t[1]);}
     else{
       docks[id]={wo:'plan',plan:t[1],seite:t[2],w:docks[id].w||240,fh:docks[id].fh||1};
