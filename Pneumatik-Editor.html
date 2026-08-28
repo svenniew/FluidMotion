@@ -10141,9 +10141,12 @@ onCanvas('pointermove',e=>{
   if(pending){const tp=el('temppath');if(tp)tp.setAttribute('d',tempD());}
   if(placingSnip){render();return;}
   if(placing==='pfeil'&&pfeilStart){render();return;}
-  if(placing&&placing!=='leitung'){
+  if(placing&&!ZWEIKLICK.has(placing)){
     const w0=(placeSnapW||[]).join(','),g=el('ghost'),gp=ghostSnap();
-    if(!g||(placeSnapW||[]).join(',')!==w0||placeSnapW!=null)render();
+    /* Die Vorschau haengt in EINEM Plan. Wandert der Zeiger in einen anderen, muss
+       sie dort neu entstehen — nur zu verschieben liesse sie im alten Plan zurueck. */
+    const woanders=!!g&&g.ownerSVGElement!==svgOf(curPane);
+    if(!g||woanders||(placeSnapW||[]).join(',')!==w0||placeSnapW!=null)render();
     else g.setAttribute('transform',`translate(${gp.x},${gp.y}) rotate(${gp.rot})`);
   }
 });
