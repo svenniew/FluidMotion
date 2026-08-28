@@ -5475,6 +5475,9 @@ function simplifyPts(A,B,adj,via){
 function simplifyWire(w){
   const A=absPort(w.a),B=absPort(w.b);
   if(!A||!B)return;
+  /* Der bisherige Verlauf, falls das Aufraeumen ihn durch ein Bauteil legt */
+  const vorher={via:w.via?JSON.parse(JSON.stringify(w.via)):null,
+    adj:w.adj?Object.assign({},w.adj):null};
   const la=(A.d[0]||A.d[1])?14:0,lb=(B.d[0]||B.d[1])?14:0;
   const a2={x:A.x+A.d[0]*la,y:A.y+A.d[1]*la},b2={x:B.x+B.d[0]*lb,y:B.y+B.d[1]*lb};
   const gl=(p,q)=>Math.abs(p.x-q.x)<0.01&&Math.abs(p.y-q.y)<0.01;
@@ -5490,6 +5493,19 @@ function simplifyWire(w){
     if(via.length)w.via=via;else delete w.via;
     const now=wirePts(A,B,w.adj,w.via);
     if(now.length===ps.length&&now.every((p,i)=>gl(p,ps[i])))break;
+  }
+  /* Kuerzer ist nicht besser, wenn der kurze Weg mitten durch ein Bauteil geht.
+     Dann bleibt der Verlauf, den der Nutzer gelegt hat. */
+  const bs=blockBoxes(w,A,B);
+  if(bs.length){
+    const ps=wirePts(A,B,w.adj,w.via);
+    let stoert=false;
+    for(let i=0;i<ps.length-1&&!stoert;i++)
+      for(const b of bs)if(segHitsBox(ps[i],ps[i+1],b)){stoert=true;break;}
+    if(stoert){
+      if(vorher.via)w.via=vorher.via;else delete w.via;
+      if(vorher.adj)w.adj=vorher.adj;else delete w.adj;
+    }
   }
 }
 /* Deckungsgleiche Stücke zweier achsparalleler Segmente */
