@@ -912,6 +912,14 @@ details.adv summary:hover{color:var(--text)}
   background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;font-size:var(--fs-neben)}
 .qsteuer button:hover{border-color:var(--accent)}
 .qsteuer button.an{border-color:var(--sel);color:var(--sel);font-weight:600}
+/* Waehrend ein Name aus dem Plan geholt wird */
+body.bedpick #svg,body.bedpick #svgE,body.bedpick #svgG{cursor:copy}
+.pickzeile{display:flex;gap:5px;align-items:center}
+.pickzeile input{flex:1;min-width:0}
+.pickbtn{flex:0 0 auto;padding:5px 8px;border-radius:7px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;font-size:var(--fs-neben)}
+.pickbtn:hover{border-color:var(--accent)}
+.pickbtn.an{border-color:var(--sel);color:var(--sel);font-weight:600}
 /* Bedingungsfelder: system-ui zerlegt den Ueberstrich in Stuecke, Arial und
    seine Verwandten ziehen ihn durch. Deshalb hier eine eigene Schrift. */
 .bedfeld{font-family:Arial,'DejaVu Sans',Verdana,sans-serif;font-size:15px;letter-spacing:.2px}
@@ -3650,6 +3658,65 @@ function gNamen(txt){
   });
   return out;
 }
+/* Laeuft gerade eine Namensaufnahme? {cid, k, pos} */
+let bedPick=null;
+function bedPickAn(cid,k,pos){
+  bedPick={cid,k,pos};
+  document.body.classList.add('bedpick');
+  renderProps();
+}
+function bedPickAus(){
+  bedPick=null;
+  document.body.classList.remove('bedpick');
+}
+/* Ein Bauteil wurde angeklickt: seinen Namen einsetzen */
+function bedPickNimm(quelle){
+  if(!bedPick)return false;
+  const c=comp(bedPick.cid);
+  const nm=quelle&&quelle.label;
+  if(!c||!nm){bedPickAus();renderProps();return true;}
+  const feld=bedPick.k==='gtext'?'text':'bed';
+  const alt=String(c.cfg[feld]||'');
+  let p=bedPick.pos;
+  if(p==null||p>alt.length)p=alt.length;
+  pushUndo();
+  c.cfg[feld]=alt.slice(0,p)+nm+alt.slice(p);
+  bedPickAus();
+  selArr=[{kind:'comp',id:c.id}];
+  render();renderProps();
+  return true;
+}
+/* Schreibt die Namen in einer Bedingung so, wie sie im Plan stehen. Ein Wort,
+   das nur teilweise ueberstrichen ist, bleibt unangetastet — dort weiss man
+   nicht, wohin die Striche danach gehoeren. */
+function gNormBed(txt){
+  return String(txt||'').replace(/[^·*&+()\/!\s↑↓]+/g,w=>{
+    const teile=[...w];
+    const roh=teile.filter(ch=>ch!==UEBER).join('');
+    if(!roh)return w;
+    /* Wie viele Zeichen tragen einen Strich? */
+    let mit=0,zeichen=0;
+    for(let i=0;i<teile.length;i++){
+      if(teile[i]===UEBER)continue;
+      zeichen++;
+      if(teile[i+1]===UEBER)mit++;
+    }
+    const alle=mit===zeichen,keine=mit===0;
+    if(!alle&&!keine)return w;
+    let neu=roh;
+    const mx=roh.match(/^x\s*(\d+)$/i);
+    const mz=roh.match(/^(\d+(?:[.,]\d+)?)\s*s$/i);
+    if(mx)neu='X'+mx[1];
+    else if(mz)neu=mz[1]+'s';
+    else{
+      const glatt=t=>String(t||'').replace(/^-/,'').toLowerCase();
+      const c=state.comps.find(x=>x.label&&glatt(x.label)===glatt(roh));
+      if(c)neu=c.label;
+    }
+    if(neu===roh)return w;
+    return alle?[...neu].map(ch=>ch+UEBER).join(''):neu;
+  });
+}
 /* Kennt der Editor diesen Namen? */
 function gKennt(nm){
   const t=String(nm||'').trim();
@@ -6259,6 +6326,15 @@ function farbGridHtml(val,label){
       ` title="${f[1]}" style="--sw:${f[0]?`var(--tf-${f[0]})`:'var(--ink)'}"></button>`).join('')+
     '</div>';
 }
+/* Ein Feld mit dem Knopf, der einen Bauteilnamen aus dem Plan holt */
+function pickZeile(k,wert,max,aus){
+  const an=!!bedPick&&bedPick.k===k;
+  return`<div class="pickzeile">`+
+    `<input type="text" class="bedfeld" data-k="${k}" value="${esc(wert||'')}" maxlength="${max}"${aus?' disabled':''}>`+
+    `<button type="button" class="pickbtn${an?' an':''}" data-bedpick="${k}"${aus?' disabled':''} `+
+    `title="Bezeichnung aus dem Plan holen: hier klicken, dann das Bauteil im Plan anklicken">`+
+    `${an?'wähle …':'aus Plan'}</button></div>`;
+}
 function optHtml(k,opts,val,label){
   return`<label>${label}</label><select data-k="${k}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?' selected':''}>${o[1]}</option>`).join('')}</select>`;
 }
@@ -6590,7 +6666,7 @@ function positionFloat(){
   if(p.style.display==='none')return;
   const s0=(simView&&simInfoId!=null)?{kind:'comp',id:simInfoId}:selArr[0];
   if(!s0)return;
-  let ax,ay,pane=0;
+  let ax,ay,pane=0,lx=null;
   if(s0.kind==='comp'){
     const c=comp(s0.id);if(!c)return;
     pane=paneOf(c);
@@ -6598,6 +6674,14 @@ function positionFloat(){
     const pts=[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]].map(q=>rotP(q[0],q[1],c.rot));
     ax=c.x+Math.max(...pts.map(q=>q[0]))+16;
     ay=c.y+Math.min(...pts.map(q=>q[1]));
+    lx=c.x+Math.min(...pts.map(q=>q[0]));
+    /* Die blassen Vorschlaege gehoeren zum Bauteil — sonst stellt sich das
+       Fenster genau vor den Kasten „Aktion anfuegen". */
+    if(!simView&&GRPARTS.has(c.type))for(const v of gVorschlag(c)){
+      const vb=DEFS[v.typ].box(cfgFor(v.typ,null));
+      ax=Math.max(ax,v.x+vb.x+vb.w+16);
+      lx=Math.min(lx,v.x+vb.x);
+    }
   }else{
     const w=state.wires.find(x=>x.id===s0.id);if(!w)return;
     pane=wirePane(w);
@@ -6609,6 +6693,11 @@ function positionFloat(){
   if(!m)return;
   let left=m.a*ax+m.c*ay+m.e-wrap.left+floatOff.dx;
   let top=m.b*ax+m.d*ay+m.f-wrap.top+floatOff.dy;
+  /* Passt es rechts nicht mehr hin, stellt es sich links daneben statt davor */
+  if(lx!=null&&!floatOff.dx&&left>wrap.width-p.offsetWidth-4){
+    const links=m.a*lx+m.c*ay+m.e-wrap.left-p.offsetWidth-16;
+    if(links>4)left=links;
+  }
   left=Math.max(4,Math.min(left,wrap.width-p.offsetWidth-4));
   top=Math.max(4,Math.min(top,wrap.height-p.offsetHeight-4));
   p.style.left=left+'px';p.style.top=top+'px';
@@ -6825,7 +6914,7 @@ function renderProps(){
       body+='<p class="muted" style="font-size:11.5px">Der Startschritt ist beim Einschalten gesetzt. '+
         'Rechts am Schritt hängen die Aktionen, oben und unten die Wirkverbindungen.</p>';
     }else if(c.type==='gtrans'){
-      body+=`<label>Weiterschaltbedingung</label><input type="text" class="bedfeld" data-k="gbed" value="${esc(c.cfg.bed||'')}" maxlength="90">`;
+      body+=`<label>Weiterschaltbedingung</label>`+pickZeile('gbed',c.cfg.bed,90,false);
       body+=zeichenHtml('gbed');
       /* Zeitbedingung nach DIN EN 60848: 5s/X4 heisst „5 s, nachdem Schritt 4 gesetzt wurde" */
       body+='<div class="row" style="align-items:flex-end">'+
@@ -6847,14 +6936,14 @@ function renderProps(){
         'Der Überstrich legt sich über das, was markiert ist — ohne Markierung über das letzte Wort. '+
         '<b>X4</b> heißt „Schritt 4 ist gesetzt", <b>↑b1</b> die steigende Flanke.</p>';
     }else if(c.type==='gaktion'){
-      body+=`<label>Aktion</label><input type="text" class="bedfeld" data-k="gtext" value="${esc(c.cfg.text||'')}" maxlength="60">`;
+      body+=`<label>Aktion</label>`+pickZeile('gtext',c.cfg.text,60,false);
       body+=optHtml('gart',GAKTART.map(a=>[a[0],a[2]]),c.cfg.art||'kont','Art der Aktion');
       const zeitAn=(c.cfg.art==='D'||c.cfg.art==='L');
       const bedAn=(c.cfg.art==='bed'||c.cfg.art==='ereignis');
       body+=`<label${zeitAn?'':' class="muted"'}>Zeit${zeitAn?'':' — nur bei verzögert oder zeitbegrenzt'}</label>`+
         `<input type="text" data-k="gzeit" value="${esc(c.cfg.zeit||'')}" maxlength="12"${zeitAn?'':' disabled'}>`;
       body+=`<label${bedAn?'':' class="muted"'}>Bedingung${bedAn?'':' — nur bei „an Bedingung geknüpft" oder „bei Ereignis"'}</label>`+
-        `<input type="text" class="bedfeld" data-k="gabed" value="${esc(c.cfg.bed||'')}" maxlength="60"${bedAn?'':' disabled'}>`;
+        pickZeile('gabed',c.cfg.bed,60,!bedAn);
       if(bedAn)body+=zeichenHtml('gabed');
       body+='<p class="muted" style="font-size:11.5px">Das Bestimmungszeichen steht im linken Feld des Kastens, '+
         'die Bedingung über ihm. Mehrere Aktionen hängt man aneinander — jeder Kasten hat rechts einen Anschluss.</p>';
@@ -6903,6 +6992,15 @@ function renderProps(){
       render();renderProps();
     });
   });
+  /* „aus Plan": Namensaufnahme starten. Die Schreibmarke wird gemerkt, damit der
+     Name genau dort landet, wo sie stand. */
+  p.querySelectorAll('[data-bedpick]').forEach(b=>b.addEventListener('click',()=>{
+    if(!c)return;
+    const k=b.dataset.bedpick;
+    if(bedPick&&bedPick.k===k){bedPickAus();renderProps();return;}
+    const inp=p.querySelector(`[data-k="${k}"]`);
+    bedPickAn(c.id,k,inp?inp.selectionStart:null);
+  }));
   /* Die Zeichenleisten schreiben unmittelbar ins Feld daneben und uebernehmen den
      Wert gleich — das Fenster wird dabei NICHT neu gebaut, sonst waere die
      Schreibmarke weg. */
@@ -6923,7 +7021,7 @@ function renderProps(){
     const t=(p.querySelector('[data-gzt="t"]').value||'5s').trim();
     const x=(p.querySelector('[data-gzt="x"]').value||'').trim();
     pushUndo();
-    c.cfg.bed=t+'/X'+x.replace(/^X/i,'');
+    c.cfg.bed=gNormBed(t)+'/X'+x.replace(/^X/i,'');
     render();renderProps();
   });
   /* Die drei neuen Reihen schalten unmittelbar am Bauteil — kein Umweg über applyProp */
@@ -7154,12 +7252,12 @@ function applyProp(c,k,v){
     if(k==='gnr')c.cfg.nr=Math.max(0,Math.min(999,parseInt(v,10)||0));
     else if(k==='gstart')c.cfg.start=!!v;
   }else if(c.type==='gtrans'){
-    if(k==='gbed')c.cfg.bed=String(v);
+    if(k==='gbed')c.cfg.bed=gNormBed(v);
   }else if(c.type==='gaktion'){
     if(k==='gtext')c.cfg.text=String(v);
     else if(k==='gart')c.cfg.art=v;
     else if(k==='gzeit')c.cfg.zeit=String(v);
-    else if(k==='gabed')c.cfg.bed=String(v);
+    else if(k==='gabed')c.cfg.bed=gNormBed(v);
   }else if(c.type==='gverz'){
     if(k==='gvart')c.cfg.art=v;
     else if(k==='gvanz')c.cfg.anz=Math.max(2,Math.min(6,parseInt(v,10)||2));
@@ -9840,6 +9938,14 @@ onCanvas('pointerdown',e=>{
     try{svg.setPointerCapture(e.pointerId);}catch(err){}
     return;
   }
+  /* Laeuft eine Namensaufnahme, holt der naechste Klick auf ein Bauteil dessen Namen */
+  if(bedPick){
+    const gg=e.target.closest&&e.target.closest('[data-comp]');
+    const qc=gg?comp(+gg.dataset.comp):null;
+    if(qc&&qc.label){bedPickNimm(qc);return;}
+    if(!gg){bedPickAus();renderProps();return;}
+    return;
+  }
   /* Ein blasser Vorschlag wird angenommen */
   if(e.target.dataset&&e.target.dataset.gneu){
     const[gid,gi]=e.target.dataset.gneu.split(':');
@@ -10528,6 +10634,9 @@ window.addEventListener('keydown',e=>{
     document.body.classList.toggle('dev',devMode);
     renderTabs();refreshPal();e.preventDefault();return;
   }
+  /* Die Namensaufnahme laesst sich auch abbrechen, waehrend die Schreibmarke in
+     einem Feld steht — sonst kaeme man nicht mehr heraus. */
+  if(e.key==='Escape'&&bedPick){bedPickAus();renderProps();e.preventDefault();return;}
   const tag=document.activeElement&&document.activeElement.tagName;
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
   if(symMode){
