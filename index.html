@@ -317,10 +317,12 @@ body:not(.ep) #palP>.dockhead>span:first-child{opacity:.75}
 #btnMode{min-width:126px}
 #btnTheme{min-width:94px}
 #btnLib{min-width:112px}
-#btnEP{min-width:168px}
+/* Die feste Breite stammt aus der Zeit, als der Knopf seinen Text wechselte.
+   Neben den anderen Planknoepfen sah sie wie eine Luecke aus. */
 #btnHelp{min-width:126px}
 #btnEP.picking{outline:2px solid #b45309;outline-offset:-1px}
 #btnWSD.picking{outline:2px solid #2f7a24;outline-offset:-1px}
+#btnGC.picking{outline:2px solid #6b21a8;outline-offset:-1px}
 /* Der Ring sagt: der Plan ist offen. Die Fuellung sagt: er ist gerade der aktive —
    danach richtet sich, welcher Baukasten vorne steht. */
 #btnEP.aktiv{background:color-mix(in srgb,#b45309 26%,var(--panel))}
@@ -329,8 +331,14 @@ body:not(.ep) #palP>.dockhead>span:first-child{opacity:.75}
 #tabbar>button.an{outline:2px solid var(--accent);outline-offset:-1px;
   background:color-mix(in srgb,var(--accent) 20%,var(--panel))}
 #btnWSD.aktiv{background:color-mix(in srgb,#2f7a24 26%,var(--panel))}
+#btnGC.aktiv{background:color-mix(in srgb,#6b21a8 26%,var(--panel))}
 :root[data-theme="dark"] #btnEP.picking{outline-color:#e8a33a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #btnEP.picking{outline-color:#e8a33a}}
+:root[data-theme="dark"] #btnGC.picking{outline-color:#a78bfa}
+:root[data-theme="dark"] #btnGC.aktiv{background:color-mix(in srgb,#a78bfa 26%,var(--panel))}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) #btnGC.picking{outline-color:#a78bfa}
+  :root:not([data-theme="light"]) #btnGC.aktiv{background:color-mix(in srgb,#a78bfa 26%,var(--panel))}}
 /* Die Palette folgt der Seite, auf der gerade gearbeitet wird */
 /* Beide Baukästen sind eigene Karten (.pbox) — kein display:contents mehr,
    sonst gäbe es keinen Rahmen und keine eigenen Spalten. */
@@ -344,9 +352,9 @@ body.dev #palParts .pal,body.dev #palParts .grp{cursor:grab}
 /* Links steht immer genau EIN Baukasten: der des aktiven Plans, sofern er nicht
    nach rechts gewandert ist — sonst der pneumatische. Welcher das ist, entscheidet
    `renderRBar` und schreibt es als Klasse an den Kasten. */
-/* In der linken Leiste steht immer nur EIN Dock vorne: das des aktiven Plans */
-#palParts>.dock{display:none}
-#palParts.links-p>#palP,#palParts.links-e>#palE,#palParts.links-w>#palW,#palParts.links-g>#palG{display:flex}
+/* In der linken Leiste stehen alle Docks, die dort wohnen — welche das sind,
+   entscheidet `dockPlatz`, nicht mehr eine Klasse am Kasten. */
+#palParts>.dock{display:flex}
 
 /* Das × schließt die angedockte Leiste — links in der Leiste gibt es nichts zu schließen */
 .pxclose{border:none;background:none;color:var(--muted);font-size:16px;padding:0 3px}
@@ -1819,7 +1827,7 @@ let wsdHover=null;
 const epOn=()=>!!(tabs[activeTab]&&tabs[activeTab].ep);
 const wsdOn=()=>!!(tabs[activeTab]&&tabs[activeTab].wsd);
 const gcOn=()=>!!(tabs[activeTab]&&tabs[activeTab].gc);
-const svgOf=p=>p===2?svgG:(p?svgE:svgP);
+const svgOf=p=>p===2?svgG:(p===1?svgE:svgP);
 const el=id=>document.getElementById(id);
 const GRID=10;
 const snap=v=>Math.round(v/GRID)*GRID;
@@ -1927,11 +1935,10 @@ const ordSort=(a,b)=>((docks[a].ord||0)-(docks[b].ord||0))||(DOCKID.indexOf(a)-D
 function stapel(g){
   if(g==='rechts')
     return DOCKID.filter(id=>dockOffen(id)&&dockOrt(id).wo==='rechts').sort(ordSort);
-  /* Links steht immer nur EIN Baukasten vorne — der des aktiven Plans. Die anderen
-     parken dort zwar, gehoeren aber nicht in den Stapel. */
+  /* Links stehen alle Docks, die dort wohnen — auch mehrere Baukaesten. Bei vier
+     Plaenen will man sie nebeneinander haben; wer einen nicht braucht, klappt ihn zu. */
   if(g==='links')
-    return DOCKID.filter(id=>dockOffen(id)&&dockOrt(id).wo==='links'&&
-      (!DOCKPLAN[id]||DOCKPLAN[id]===palLinksWahl())).sort(ordSort);
+    return DOCKID.filter(id=>dockOffen(id)&&dockOrt(id).wo==='links').sort(ordSort);
   const t=g.split(':');
   return DOCKID.filter(id=>{
     const d=dockOrt(id);
@@ -2079,7 +2086,7 @@ let DEFAULT_SNIPS=[{"name":"5/2-Impulsventil","comps":[{"id":1,"type":"ventil","
 let DEFAULT_PLANS=[{"name":"Und-Schaltung","state":{"comps":[{"id":144,"type":"quelle","x":-40,"y":270,"rot":0,"cfg":{},"label":"-AZ1"},{"id":145,"type":"ventil","x":-160,"y":40,"rot":0,"cfg":{"pos":2,"pc":5,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[true,false]},"label":"-SJ1","lblOff":{"dx":23.39447021484375,"dy":12.38531494140625}},{"id":146,"type":"ventil","x":170,"y":40,"rot":0,"cfg":{"pos":2,"pc":5,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[true,false],"rastR":[false,false]},"label":"-SJ2","lblOff":{"dx":28.615509033203125,"dy":8.324493408203125}},{"id":150,"type":"knoten","x":-40,"y":160,"rot":0,"cfg":{},"label":""},{"id":151,"type":"zylinder","x":-30,"y":-280,"rot":0,"cfg":{"typ":"doppelt","daempf":"beid","einstellbar":false},"label":"-MM1"},{"id":153,"type":"knoten","x":20,"y":-110,"rot":0,"cfg":{},"label":""},{"id":154,"type":"knoten","x":100,"y":-110,"rot":0,"cfg":{},"label":""},{"id":155,"type":"knoten","x":60,"y":-140,"rot":0,"cfg":{},"label":""},{"id":156,"type":"knoten","x":-110,"y":-50,"rot":0,"cfg":{},"label":""},{"id":157,"type":"knoten","x":-30,"y":-50,"rot":0,"cfg":{},"label":""},{"id":158,"type":"knoten","x":-70,"y":-80,"rot":0,"cfg":{},"label":""},{"id":170,"type":"zweidruck","x":-70,"y":-50,"rot":0,"cfg":{},"label":"-KH1"},{"id":171,"type":"wechsel","x":60,"y":-110,"rot":0,"cfg":{},"label":"-KH2"},{"id":172,"type":"daempfer","x":-154,"y":102,"rot":0,"cfg":{},"label":"-RQ1"},{"id":173,"type":"daempfer","x":-126,"y":102,"rot":0,"cfg":{},"label":"-RQ2"},{"id":174,"type":"daempfer","x":176,"y":102,"rot":0,"cfg":{},"label":"-RQ3"},{"id":175,"type":"daempfer","x":204,"y":102,"rot":0,"cfg":{},"label":"-RQ4"}],"wires":[{"id":161,"a":{"c":144,"p":"1"},"b":{"c":150,"p":"1"}},{"id":162,"a":{"c":150,"p":"1"},"b":{"c":145,"p":"1"}},{"id":163,"a":{"c":146,"p":"1"},"b":{"c":150,"p":"1"}},{"id":164,"a":{"c":145,"p":"4"},"b":{"c":153,"p":"1"}},{"id":165,"a":{"c":146,"p":"4"},"b":{"c":154,"p":"1"},"adj":{"my":-110}},{"id":166,"a":{"c":145,"p":"2"},"b":{"c":156,"p":"1"},"adj":{"my":-50}},{"id":167,"a":{"c":146,"p":"2"},"b":{"c":157,"p":"1"}},{"id":168,"a":{"c":158,"p":"1"},"b":{"c":151,"p":"1"}},{"id":169,"a":{"c":155,"p":"1"},"b":{"c":151,"p":"2"},"adj":{"my":-200}}],"nextId":176}},{"name":"Oder-Schaltung","state":{"comps":[{"id":111,"type":"quelle","x":-40,"y":270,"rot":0,"cfg":{},"label":"-AZ1"},{"id":112,"type":"ventil","x":-160,"y":40,"rot":0,"cfg":{"pos":2,"pc":5,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[false,false]},"label":"-SJ1","lblOff":{"dx":26.14678955078125,"dy":12.38531494140625}},{"id":113,"type":"ventil","x":170,"y":40,"rot":0,"cfg":{"pos":2,"pc":5,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[false,false],"rastR":[false,false]},"label":"-SJ2","lblOff":{"dx":28.615509033203125,"dy":8.324493408203125}},{"id":118,"type":"knoten","x":-40,"y":160,"rot":0,"cfg":{},"label":""},{"id":128,"type":"zylinder","x":-30,"y":-280,"rot":0,"cfg":{"typ":"doppelt","daempf":"beid","einstellbar":false},"label":"-MM1"},{"id":135,"type":"knoten","x":20,"y":-110,"rot":0,"cfg":{},"label":""},{"id":136,"type":"knoten","x":100,"y":-110,"rot":0,"cfg":{},"label":""},{"id":137,"type":"knoten","x":60,"y":-140,"rot":0,"cfg":{},"label":""},{"id":139,"type":"knoten","x":-110,"y":-50,"rot":0,"cfg":{},"label":""},{"id":140,"type":"knoten","x":-30,"y":-50,"rot":0,"cfg":{},"label":""},{"id":141,"type":"knoten","x":-70,"y":-80,"rot":0,"cfg":{},"label":""},{"id":142,"type":"wechsel","x":-70,"y":-50,"rot":0,"cfg":{},"label":"-KH1"},{"id":143,"type":"zweidruck","x":60,"y":-110,"rot":0,"cfg":{},"label":"-KH2"},{"id":144,"type":"daempfer","x":-154,"y":102,"rot":0,"cfg":{},"label":"-RQ1"},{"id":145,"type":"daempfer","x":-126,"y":102,"rot":0,"cfg":{},"label":"-RQ2"},{"id":146,"type":"daempfer","x":176,"y":102,"rot":0,"cfg":{},"label":"-RQ3"},{"id":147,"type":"daempfer","x":204,"y":102,"rot":0,"cfg":{},"label":"-RQ4"}],"wires":[{"id":119,"a":{"c":111,"p":"1"},"b":{"c":118,"p":"1"}},{"id":120,"a":{"c":118,"p":"1"},"b":{"c":112,"p":"1"}},{"id":121,"a":{"c":113,"p":"1"},"b":{"c":118,"p":"1"}},{"id":124,"a":{"c":112,"p":"4"},"b":{"c":135,"p":"1"}},{"id":125,"a":{"c":113,"p":"4"},"b":{"c":136,"p":"1"},"adj":{"my":-110}},{"id":126,"a":{"c":112,"p":"2"},"b":{"c":139,"p":"1"},"adj":{"my":-50}},{"id":127,"a":{"c":113,"p":"2"},"b":{"c":140,"p":"1"}},{"id":129,"a":{"c":141,"p":"1"},"b":{"c":128,"p":"1"}},{"id":130,"a":{"c":137,"p":"1"},"b":{"c":128,"p":"2"},"adj":{"my":-200}}],"nextId":148}},{"name":"Direkt angesteuerter Zylinder","state":{"comps":[{"id":200,"type":"ventil","x":-30,"y":-20,"rot":0,"cfg":{"pos":2,"pc":3,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[false,false]},"label":"-SJ1"},{"id":201,"type":"quelle","x":-20,"y":150,"rot":0,"cfg":{},"label":"-AZ1","lblOff":{"dx":-15.858978271484375,"dy":11.792572021484375}},{"id":203,"type":"zylinder","x":30,"y":-190,"rot":0,"cfg":{"typ":"einfach","daempf":"keine","einstellbar":false},"label":"-MM1"},{"id":206,"type":"daempfer","x":0,"y":42,"rot":0,"cfg":{},"label":"-RQ1"}],"wires":[{"id":204,"a":{"c":201,"p":"1"},"b":{"c":200,"p":"1"}},{"id":205,"a":{"c":200,"p":"2"},"b":{"c":203,"p":"1"}}],"nextId":207}},{"name":"Indirekt angesteuerter Zylinder","state":{"comps":[{"id":200,"type":"ventil","x":-70,"y":0,"rot":0,"cfg":{"pos":2,"pc":3,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[false,false]},"label":"-SJ1"},{"id":201,"type":"quelle","x":-60,"y":170,"rot":0,"cfg":{},"label":"-AZ1","lblOff":{"dx":-15.858978271484375,"dy":11.792572021484375}},{"id":203,"type":"zylinder","x":110,"y":-240,"rot":0,"cfg":{"typ":"einfach","daempf":"keine","einstellbar":false},"label":"-MM1"},{"id":217,"type":"ventil","x":50,"y":-80,"rot":0,"cfg":{"pos":2,"pc":3,"rest":1,"patterns":["a","b"],"actL":["druck","none"],"actR":["feder","none"],"rastL":[false,false]},"label":"-QM1"},{"id":219,"type":"knoten","x":-60,"y":109,"rot":0,"cfg":{},"label":""},{"id":225,"type":"daempfer","x":-40,"y":62,"rot":0,"cfg":{},"label":"-RQ1"},{"id":226,"type":"daempfer","x":80,"y":-18,"rot":0,"cfg":{},"label":"-RQ2"}],"wires":[{"id":218,"a":{"c":200,"p":"2"},"b":{"c":217,"p":"12"}},{"id":220,"a":{"c":200,"p":"1"},"b":{"c":219,"p":"1"}},{"id":221,"a":{"c":219,"p":"1"},"b":{"c":201,"p":"1"}},{"id":222,"a":{"c":217,"p":"1"},"b":{"c":219,"p":"1"},"adj":{"my":110}},{"id":224,"a":{"c":217,"p":"2"},"b":{"c":203,"p":"1"}}],"nextId":227}}];
 function saveWS(){
   try{
-    localStorage.setItem(KEY,JSON.stringify({ws:1,defv:2,active:activeTab,libW,simple:simpleMode,autoD:autoDaempfer,epSplit,wsdSplit,palW,tabs:tabs.map(t=>({name:t.name,state:t.state,ep:!!t.ep,wsd:!!t.wsd,gc:!!t.gc})),snippets:snips,plans:libPlans}));
+    localStorage.setItem(KEY,JSON.stringify({ws:1,defv:2,active:activeTab,libW,simple:simpleMode,autoD:autoDaempfer,epSplit,wsdSplit,gcSplit,palW,tabs:tabs.map(t=>({name:t.name,state:t.state,ep:!!t.ep,wsd:!!t.wsd,gc:!!t.gc})),snippets:snips,plans:libPlans}));
   }catch(e){}
 }
 /* alter Name, damit die vorhandenen Aufrufe weiter greifen */
@@ -5843,16 +5850,18 @@ function grenzMarke(c){
 
 /* Welche Seite zeigt was: 1 = Stromlaufplan, 0 = pneumatischer Plan.
    Ohne Elektropneumatik-Modus liegt alles zusammen auf einem Blatt. */
+/* -1 heisst: gehoert zu einem geschlossenen Plan und wird nicht gezeichnet.
+   Die Zeichnung bleibt erhalten und kommt beim Oeffnen zurueck. */
 function paneOf(c){
   const d=compDom(c);
-  if(d==='el')return epOn()?1:0;
-  if(d==='gr')return gcOn()?2:0;
+  if(d==='el')return epOn()?1:-1;
+  if(d==='gr')return gcOn()?2:-1;
   return 0;
 }
 function wirePane(w){
   const d=refDom(w.a)||refDom(w.b);
-  if(d==='el')return epOn()?1:0;
-  if(d==='gr')return gcOn()?2:0;
+  if(d==='el')return epOn()?1:-1;
+  if(d==='gr')return gcOn()?2:-1;
   return 0;
 }
 function render(){
@@ -9583,7 +9592,7 @@ function dockPlatz(){
   stapelBau(el('palParts'),stapel('links'),'links');
   stapelDeckel(el('palParts'),stapel('links'));
   /* Die Stapel an den Planraendern */
-  for(const p of['p','e','w'])for(const se of['l','r']){
+  for(const p of['p','e','w','g'])for(const se of['l','r']){
     const g='plan:'+p+':'+se,ids=stapel(g);
     const pane=el(PANEID[p]);
     if(!pane)continue;
@@ -9786,10 +9795,15 @@ const LAYARTEN={
   3:[{haupt:'v',unter:'h',dreh:false},{haupt:'v',unter:'h',dreh:true},
      {haupt:'h',unter:'v',dreh:false},{haupt:'h',unter:'v',dreh:true},
      {haupt:'v',unter:'v',dreh:false},{haupt:'h',unter:'h',dreh:false}],
-  /* Vier Plaene: das Viererraster, vier Spalten, vier Zeilen */
-  4:[{haupt:'v',unter:'h',unter2:'h',dreh:false},
-     {haupt:'v',unter:'v',unter2:'v',dreh:false},
-     {haupt:'h',unter:'h',unter2:'h',dreh:false}]
+  /* Vier Plaene. Die beiden Haelften werden unabhaengig geteilt, deshalb gibt es
+     neben Raster, Spalten und Zeilen auch die Mischformen. */
+  4:[{haupt:'v',unter:'h',unter2:'h',dreh:false},   /* Viererraster */
+     {haupt:'v',unter:'h',unter2:'v',dreh:false},   /* links zwei Spalten, rechts zwei Zeilen */
+     {haupt:'v',unter:'v',unter2:'h',dreh:false},   /* links zwei Zeilen, rechts zwei Spalten */
+     {haupt:'h',unter:'v',unter2:'h',dreh:false},   /* oben zwei Zeilen, unten zwei Spalten */
+     {haupt:'h',unter:'h',unter2:'v',dreh:false},   /* oben zwei Spalten, unten zwei Zeilen */
+     {haupt:'v',unter:'v',unter2:'v',dreh:false},   /* vier Spalten */
+     {haupt:'h',unter:'h',unter2:'h',dreh:false}]   /* vier Zeilen */
 };
 /* Die Felder einer Aufteilung als Anteile der Flaeche. Feld 0 ist das grosse. */
 function layFelder(h,u,n,d,u2){
@@ -10911,7 +10925,7 @@ function renderTabs(){
   (devMode?`<button id="btnPalTxt" title="Die Reihenfolge der Palette als Text — Kacheln und Überschriften lassen sich mit der Maus umsortieren, dann diese Zeile weitergeben">${ICO.grip}<span>Palette-Liste</span></button>`:'')+
   ((simpleMode||tutOn)?''
     :`<button id="btnEP" class="${epOn()?'picking':''}${planFokus==='e'?' aktiv':''}" title="${epOn()
-      ?'Elektropneumatik beenden — beide Pläne bleiben erhalten, sie liegen dann wieder auf einem Blatt'
+      ?'Elektropneumatik beenden — der Stromlaufplan bleibt erhalten und kommt beim nächsten Öffnen zurück'
       :'Elektropneumatik für dieses Blatt: teilt die Fläche in pneumatischen Plan und Stromlaufplan'}">`+
       `<span class="pico pi-e">${ICO.bolt}</span><span>Elektropneumatik</span></button>`)+
   ((simpleMode||tutOn)?''
@@ -12630,6 +12644,28 @@ window.addEventListener('pointerup',()=>{
   if(!splitHDrag)return;
   splitHDrag=false;el('splitH').classList.remove('snap');saveWS();render();
 });
+/* Derselbe Griff fuer den Trenner in der ersten Haelfte */
+el('splitA').addEventListener('pointerdown',e=>{
+  splitADrag=true;
+  try{el('splitA').setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();
+});
+window.addEventListener('pointermove',e=>{
+  if(!splitADrag)return;
+  const r=el('paneA').getBoundingClientRect();
+  const waag=el('paneA').classList.contains('waag');
+  const ganz=waag?r.height:r.width;
+  let py=waag?(e.clientY-r.top):(e.clientX-r.left);
+  const mitte=Math.abs(py-ganz/2)<Math.max(12,ganz*0.02);
+  if(mitte)py=ganz/2;
+  el('splitA').classList.toggle('snap',mitte);
+  gcSplit=Math.max(0.15,Math.min(0.85,py/ganz));
+  applySplit();applyView();
+});
+window.addEventListener('pointerup',()=>{
+  if(!splitADrag)return;
+  splitADrag=false;el('splitA').classList.remove('snap');saveWS();render();
+});
 el('lib').addEventListener('pointerdown',e=>{
   /* Die Breite der rechten Leiste zieht man am Griff, nicht am Fenster — der Rest
      der frueheren Ziehlogik ist raus. Sie sprach eine Variable an, die es nie gab,
@@ -12789,9 +12825,13 @@ function dockZonenBau(){
     /* Je Dock zwei Haelften: darueber einfuegen oder darunter */
     st.forEach((o,k)=>{
       const b=el(o).getBoundingClientRect();
+      /* Die untere Haelfte reicht bis zum naechsten Dock — sonst faellt ein Zug,
+         der genau auf der Grenze endet, ins Leere. */
+      const nx=st[k+1]?el(st[k+1]).getBoundingClientRect().top:b.bottom;
       z.push({k:'rechts:'+k,x:b.left,y:b.top,w:b.width,h:b.height/2,
         t:'Rechts — über '+DOCKNAME[o]});
-      z.push({k:'rechts:'+(k+1),x:b.left,y:b.top+b.height/2,w:b.width,h:b.height/2,
+      z.push({k:'rechts:'+(k+1),x:b.left,y:b.top+b.height/2,w:b.width,
+        h:Math.max(b.height/2,nx-(b.top+b.height/2)),
         t:'Rechts — unter '+DOCKNAME[o]});
     });
   }else{
@@ -12806,14 +12846,17 @@ function dockZonenBau(){
     if(!be||!be.offsetParent)return;
     const b=be.getBoundingClientRect();
     if(b.height<24)return;
+    const nb=lst[k+1]&&el(lst[k+1])&&el(lst[k+1]).offsetParent
+      ?el(lst[k+1]).getBoundingClientRect().top:b.bottom;
     z.push({k:'links:'+k,x:b.left,y:b.top,w:b.width,h:b.height/2,
       t:'Links — über '+DOCKNAME[o]});
-    z.push({k:'links:'+(k+1),x:b.left,y:b.top+b.height/2,w:b.width,h:b.height/2,
+    z.push({k:'links:'+(k+1),x:b.left,y:b.top+b.height/2,w:b.width,
+      h:Math.max(b.height/2,nb-(b.top+b.height/2)),
       t:'Links — unter '+DOCKNAME[o]});
   });
   z.push({k:'links:'+lst.length,x:pal.left,y:pal.top,w:Math.max(pal.width,200),h:pal.height,
     t:'Linke Leiste'});
-  for(const p of['p','e','w']){
+  for(const p of['p','e','w','g']){
     if(!planOffen(p))continue;
     const pe=el(PANEID[p]);
     if(!pe||!pe.offsetParent)continue;
@@ -12859,8 +12902,18 @@ function dockZielRect(z,id){
     const pal=el('palette').getBoundingClientRect();
     const pp=el('palParts'),vor=pp&&pp.previousElementSibling;
     const oben=vor?vor.getBoundingClientRect().bottom+10:(pal.top+8);
+    const unten=pal.bottom-10;
     const br=Math.max(160,palW,pal.width);
-    return{x:pal.left,y:oben,w:br,h:Math.max(140,pal.bottom-oben-10)};
+    /* Genau wie rechts: der Platz, den das Dock einnehmen wird — dort, wo es
+       einsortiert wird. Die ganze Leiste aufleuchten zu lassen sagte nichts. */
+    const st=stapel('links').filter(o=>o!==id&&el(o)&&el(o).offsetParent);
+    if(!st.length)return{x:pal.left,y:oben,w:br,h:Math.max(140,unten-oben)};
+    const k=Math.max(0,Math.min(+(t[1]||0),st.length));
+    const hNeu=(unten-oben)/(st.length+1);
+    let y=oben;
+    if(k>0)y=el(st[k-1]).getBoundingClientRect().bottom;
+    y=Math.max(oben,Math.min(y,unten-hNeu));
+    return{x:pal.left,y,w:br,h:hNeu};
   }
   if(t[0]==='rechts'){
     const rb=el('rbar'),st=rStapel().filter(o=>o!==id);
@@ -12906,7 +12959,10 @@ function dockVorschau(z){
   }
   v.style.left=r.x+'px';v.style.top=r.y+'px';
   v.style.width=r.w+'px';v.style.height=r.h+'px';
-  v.firstElementChild.textContent=z.t||'';
+  /* Ohne Beschriftung: das Rechteck sagt schon, wohin das Dock geht, und der Text
+     lag ueber dem Plan. Der Zonentext bleibt als Erklaerung im Titel. */
+  v.firstElementChild.textContent='';
+  v.title=z.t||'';
 }
 function dockZonenWeg(){
   const b=el('dockZonen'),v=el('dockVorschau');
@@ -13006,11 +13062,6 @@ window.addEventListener('pointerup',e=>{
     if(t[0]==='links'){
       docks[id]={wo:'links',fh:docks[id].fh||1};
       einsortieren('links',id,+(t[1]||0));
-      /* Links steht immer nur EIN Baukasten vorne. Damit die Reihenfolge beim
-         Wechsel des Plans stehen bleibt, bekommen alle denselben Platz. */
-      const pk=DOCKID.filter(q=>DOCKPLAN[q]&&docks[q].wo==='links');
-      const einer=pk.find(q=>docks[q].ord!=null);
-      if(einer)for(const q of pk)docks[q].ord=docks[einer].ord;
     }
     else if(t[0]==='rechts'){docks[id]={wo:'rechts',fh:docks[id].fh||1};rEinsortieren(id,+t[1]);}
     else{
@@ -13168,6 +13219,7 @@ try{
       tabs=o.tabs.map(t=>({name:t.name||'Plan',state:t.state,ep:!!t.ep,wsd:!!t.wsd,gc:!!t.gc,undo:[],redo:[]}));
       if(o.epSplit)epSplit=Math.max(0.18,Math.min(0.82,o.epSplit));
       if(o.wsdSplit)wsdSplit=Math.max(0.15,Math.min(0.85,o.wsdSplit));
+      if(o.gcSplit)gcSplit=Math.max(0.15,Math.min(0.85,o.gcSplit));
       activeTab=Math.min(o.active||0,tabs.length-1);
       snips=Array.isArray(o.snippets)?o.snippets:[];
       libPlans=Array.isArray(o.plans)?o.plans:[];
