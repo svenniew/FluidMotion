@@ -3173,6 +3173,19 @@ const DEFS={
       if(cfg.start)o+=`<rect x="-25" y="-25" width="50" height="50"${an?' style="stroke-width:2.6"':''}/>`;
       o+=`<text x="0" y="${an?2:6}" text-anchor="middle" style="fill:var(--ink);font:600 17px system-ui,sans-serif">${esc(String(cfg.nr!=null?cfg.nr:''))}</text>`;
       if(an)o+='<circle cx="0" cy="12" r="4.2" style="fill:var(--ink);stroke:none"/>';
+      /* Mitschrift: war der Schritt schon gesetzt, und ist die Anlage gefolgt? */
+      const pr=simView&&c&&gProt&&gProt[c.id];
+      if(pr){
+        const haken=pr.wirk===true;
+        o+=`<g transform="translate(14,-14)" style="stroke:none">`+
+          `<circle r="7" style="fill:${haken?'var(--hot)':'var(--paper)'};stroke:var(--ink);stroke-width:1.2"/>`+
+          (haken
+            ?'<path d="M-3.2,0 L-1,2.4 L3.2,-2.6" style="fill:none;stroke:var(--paper);stroke-width:1.8"/>'
+            :`<text x="0" y="3.4" text-anchor="middle" style="fill:var(--ink);font:600 8.5px system-ui,sans-serif;stroke:none">${pr.mal>9?'9+':pr.mal}</text>`)+
+          `<title>${pr.mal}× gesetzt${pr.wirk===true?' · die Anlage ist gefolgt'
+            :(pr.wirk===null?' · keine Bauteile in der Aktion genannt'
+            :' · an den genannten Bauteilen hat sich noch nichts getan')}</title></g>`;
+      }
       return o;
     }
   },
@@ -3611,9 +3624,11 @@ function gZeitWahr(sek,bez){
 }
 /* Beim Start sind die Startschritte gesetzt */
 function gStart(){
-  gNetzC=null;gAktiv=new Set();gSeit={};gFlanke={};gStand={};
+  gNetzC=null;gAktiv=new Set();gSeit={};gFlanke={};gStand={};gProt={};
   if(!gcOn())return;
-  for(const c of state.comps)if(c.type==='gschritt'&&c.cfg.start){gAktiv.add(c.id);gSeit[c.id]=0;}
+  for(const c of state.comps)if(c.type==='gschritt'&&c.cfg.start){
+    gAktiv.add(c.id);gSeit[c.id]=0;gProt[c.id]={mal:1,wirk:false,fing:null};
+  }
 }
 /* Ein Takt der Kette. Erst alle schaltbereiten Transitionen sammeln, dann
    gemeinsam schalten — sonst haengt das Ergebnis an der Reihenfolge. */
@@ -3630,9 +3645,14 @@ function gTakt(){
   }
   /* Werte des Takts merken — daran erkennt der naechste die Flanken */
   gFlankeMerk();
+  gProtTakt();
   if(!feuer.length)return;
   for(const f of feuer)for(const id of f.vor)gAktiv.delete(id);
-  for(const f of feuer)for(const id of f.nach)if(!gAktiv.has(id)){gAktiv.add(id);gSeit[id]=simTime;}
+  for(const f of feuer)for(const id of f.nach)if(!gAktiv.has(id)){
+    gAktiv.add(id);gSeit[id]=simTime;
+    const alt=gProt[id];
+    gProt[id]={mal:(alt&&alt.mal||0)+1,wirk:alt?alt.wirk:false,fing:null};
+  }
 }
 /* Jeden Namen, der in einer Bedingung vorkommt, einmal ablesen */
 function gFlankeMerk(){
@@ -3725,6 +3745,60 @@ function gKennt(nm){
   if(mx)return!!gSchrittNr(mx[1]);
   const glatt=x=>String(x||'').replace(/^-/,'').toLowerCase();
   return state.comps.some(c=>c.label&&glatt(c.label)===glatt(t));
+}
+/* ---------- Mitschrift ----------
+   Je Schritt: wie oft er gesetzt war und ob sich an den Bauteilen, die seine
+   Aktionen nennen, etwas getan hat, solange er gesetzt war. */
+let gProt={};
+/* Die Aktionskaesten, die an diesem Schritt haengen */
+function gAktionenVon(sid){
+  const adj=gNetz(),seen=new Set(),st=[nk(sid,'3')],out=[];
+  while(st.length){
+    const x=st.pop();
+    if(seen.has(x))continue;
+    seen.add(x);
+    const i=x.indexOf(':');
+    const c=comp(+x.slice(0,i));
+    if(c&&c.id!==sid){
+      if(c.type==='gaktion'){if(out.indexOf(c)<0)out.push(c);}
+      else if(c.type!=='gverz')continue;
+    }
+    for(const y of adj[x]||[])st.push(y);
+  }
+  return out;
+}
+/* Ein kurzer Fingerabdruck vom Zustand der genannten Bauteile */
+function gFinger(sid){
+  const teile=new Set();
+  for(const a of gAktionenVon(sid))
+    for(const nm of gNamen(a.cfg.text).concat(gNamen(a.cfg.bed)))teile.add(nm);
+  if(!teile.size)return null;
+  const glatt=t=>String(t||'').replace(/^-/,'').toLowerCase();
+  let f='';
+  for(const nm of teile){
+    const c=state.comps.find(x=>x.label&&glatt(x.label)===glatt(nm));
+    if(!c)continue;
+    if(c.type==='zylinder')f+='|z'+Math.round((simStroke[c.id]||0)*100);
+    else if(c.type==='ventil')f+='|v'+(simPos[c.id]!=null?simPos[c.id]:c.cfg.rest);
+    else if(ELPARTS.has(c.type))f+='|e'+(simElOn[c.id]?1:0);
+    else{
+      let p=0;
+      for(const q of DEFS[c.type].ports(c.cfg))p=Math.max(p,simVals[nk(c.id,q.n)]||0);
+      f+='|p'+Math.round(p*10);
+    }
+  }
+  return f||null;
+}
+/* Jeden Takt: hat sich bei den gesetzten Schritten etwas geruehrt? */
+function gProtTakt(){
+  for(const id of gAktiv){
+    const p=gProt[id];
+    if(!p||p.wirk)continue;
+    const f=gFinger(id);
+    if(f==null){p.wirk=null;continue;}   /* keine Bauteile genannt — nichts zu pruefen */
+    if(p.fing==null)p.fing=f;
+    else if(f!==p.fing)p.wirk=true;
+  }
 }
 /* Welche Aktionen sind gerade wirksam? Alles, was an einem gesetzten Schritt haengt. */
 function gAktionAktiv(a){
@@ -6333,7 +6407,7 @@ function pickZeile(k,wert,max,aus){
     `<input type="text" class="bedfeld" data-k="${k}" value="${esc(wert||'')}" maxlength="${max}"${aus?' disabled':''}>`+
     `<button type="button" class="pickbtn${an?' an':''}" data-bedpick="${k}"${aus?' disabled':''} `+
     `title="Bezeichnung aus dem Plan holen: hier klicken, dann das Bauteil im Plan anklicken">`+
-    `${an?'wähle …':'aus Plan'}</button></div>`;
+    `${an?'wähle …':'Bauteil auswählen'}</button></div>`;
 }
 function optHtml(k,opts,val,label){
   return`<label>${label}</label><select data-k="${k}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?' selected':''}>${o[1]}</option>`).join('')}</select>`;
@@ -8448,7 +8522,7 @@ function startSim(){
   simTick();
 }
 function stopSim(){
-  gAktiv=new Set();gSeit={};gFlanke={};gStand={};gNetzC=null;
+  gAktiv=new Set();gSeit={};gFlanke={};gStand={};gProt={};gNetzC=null;
   if(!simOn)return;
   simOn=false;
   simLogReset();
