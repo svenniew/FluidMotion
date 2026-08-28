@@ -3679,6 +3679,30 @@ function gNamen(txt){
   });
   return out;
 }
+/* Ein Bauteil heisst jetzt anders — alle Bedingungen und Aktionen mitziehen,
+   die es nennen. Ohne das zeigt eine Bedingung stumm ins Leere. */
+function gUmbenennen(alt,neu){
+  const a=String(alt||'').trim(),b=String(neu||'').trim();
+  if(!a||!b||a===b)return;
+  const glatt=t=>String(t||'').replace(/^-/,'').toLowerCase();
+  const za=glatt(a);
+  const tausch=txt=>String(txt||'').replace(/[^·*&+()\/!\s↑↓]+/g,w=>{
+    const teile=[...w],roh=teile.filter(ch=>ch!==UEBER).join('');
+    if(glatt(roh)!==za)return w;
+    let mit=0,zeichen=0;
+    for(let i=0;i<teile.length;i++){
+      if(teile[i]===UEBER)continue;
+      zeichen++;
+      if(teile[i+1]===UEBER)mit++;
+    }
+    if(mit&&mit!==zeichen)return w;              /* halb ueberstrichen: nicht anfassen */
+    return mit?[...b].map(ch=>ch+UEBER).join(''):b;
+  });
+  for(const c of state.comps){
+    if(c.type==='gtrans')c.cfg.bed=tausch(c.cfg.bed);
+    else if(c.type==='gaktion'){c.cfg.text=tausch(c.cfg.text);c.cfg.bed=tausch(c.cfg.bed);}
+  }
+}
 /* Laeuft gerade eine Namensaufnahme? {cid, k, pos} */
 let bedPick=null;
 function bedPickAn(cid,k,pos){
@@ -7021,6 +7045,9 @@ function renderProps(){
       body+='<p class="muted" style="font-size:11.5px">Der Startschritt ist beim Einschalten gesetzt. '+
         'Rechts am Schritt hängen die Aktionen, oben und unten die Wirkverbindungen.</p>';
     }else if(c.type==='gtrans'){
+      /* Was frueher eingetippt wurde, bekommt jetzt die Schreibweise des Plans */
+      const norm=gNormBed(c.cfg.bed);
+      if(norm!==c.cfg.bed)c.cfg.bed=norm;
       body+=`<label>Weiterschaltbedingung</label>`+pickZeile('gbed',c.cfg.bed,90,false);
       body+=zeichenHtml('gbed');
       /* Zeitbedingung nach DIN EN 60848: 5s/X4 heisst „5 s, nachdem Schritt 4 gesetzt wurde" */
@@ -7043,6 +7070,9 @@ function renderProps(){
         'Der Überstrich legt sich über das, was markiert ist — ohne Markierung über das letzte Wort. '+
         '<b>X4</b> heißt „Schritt 4 ist gesetzt", <b>↑b1</b> die steigende Flanke.</p>';
     }else if(c.type==='gaktion'){
+      const nt=gNormBed(c.cfg.text),nb=gNormBed(c.cfg.bed);
+      if(nt!==c.cfg.text)c.cfg.text=nt;
+      if(nb!==c.cfg.bed)c.cfg.bed=nb;
       body+=`<label>Aktion</label>`+pickZeile('gtext',c.cfg.text,60,false);
       body+=optHtml('gart',GAKTART.map(a=>[a[0],a[2]]),c.cfg.art||'kont','Art der Aktion');
       const zeitAn=(c.cfg.art==='D'||c.cfg.art==='L');
@@ -7164,7 +7194,11 @@ function renderProps(){
     li.addEventListener('change',()=>{
       pushUndo();
       li.value=lblNummer(li.value,c);
+      /* Bedingungen und Aktionen im GRAFCET nennen Bauteile beim Namen — sie
+         muessen mitziehen, sonst zeigen sie stumm ins Leere. */
+      const alt=c.label;
       c.label=li.value;
+      gUmbenennen(alt,c.label);
       ensureLabels();render();
     });
   }
