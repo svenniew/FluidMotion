@@ -1,0 +1,689 @@
+{
+ "typ": "pneumatik-bibliothek",
+ "snippets": [],
+ "plans": [
+  {
+   "name": "Schaltung mit GRAFCET",
+   "ep": false,
+   "gc": true,
+   "wsd": false,
+   "state": {
+    "comps": [
+     {
+      "id": 1,
+      "type": "quelle",
+      "x": -590,
+      "y": 530,
+      "rot": 0,
+      "cfg": {
+       "druck": 6
+      },
+      "label": "-AZ1"
+     },
+     {
+      "id": 2,
+      "type": "behaelter",
+      "x": -580,
+      "y": 210,
+      "rot": 0,
+      "cfg": {
+       "vol": 0.5
+      },
+      "label": "-AZ2"
+     },
+     {
+      "id": 4,
+      "type": "zylinder",
+      "x": -500,
+      "y": -150,
+      "rot": 0,
+      "cfg": {
+       "typ": "doppelt",
+       "daempf": "keine",
+       "einstellbar": false,
+       "mindruck": 0.5,
+       "kb": ""
+      },
+      "label": "-MM1"
+     },
+     {
+      "id": 5,
+      "type": "ventil",
+      "x": -530,
+      "y": -10,
+      "rot": 0,
+      "cfg": {
+       "pos": 2,
+       "pc": 5,
+       "rest": 1,
+       "patterns": [
+        "b",
+        "a"
+       ],
+       "actL": [
+        "druck",
+        "none"
+       ],
+       "actR": [
+        "druck",
+        "none"
+       ],
+       "rastL": [
+        false,
+        false
+       ],
+       "rastR": [
+        false,
+        false
+       ]
+      },
+      "label": "-QM1"
+     },
+     {
+      "id": 9,
+      "type": "daempfer",
+      "x": -520,
+      "y": 50,
+      "rot": 0,
+      "cfg": {},
+      "label": "-RQ1"
+     },
+     {
+      "id": 10,
+      "type": "daempfer",
+      "x": -500,
+      "y": 50,
+      "rot": 0,
+      "cfg": {},
+      "label": "-RQ2"
+     },
+     {
+      "id": 11,
+      "type": "rueckschlag",
+      "x": -590,
+      "y": 420,
+      "rot": 270,
+      "cfg": {
+       "feder": false,
+       "pfeder": 0.5
+      },
+      "label": "-KH1"
+     },
+     {
+      "id": 18,
+      "type": "ventil",
+      "x": -610,
+      "y": 320,
+      "rot": 0,
+      "cfg": {
+       "pos": 2,
+       "pc": 2,
+       "rest": 1,
+       "patterns": [
+        "s",
+        "d"
+       ],
+       "actL": [
+        "muskel",
+        "none"
+       ],
+       "actR": [
+        "muskel",
+        "none"
+       ],
+       "rastR": [
+        false,
+        false
+       ],
+       "rastL": [
+        false,
+        false
+       ]
+      },
+      "label": "-SJ2",
+      "lblOff": {
+       "dx": -1.63580322265625,
+       "dy": 17.175872802734375
+      }
+     },
+     {
+      "id": 21,
+      "type": "ventil",
+      "x": -770,
+      "y": 90,
+      "rot": 0,
+      "cfg": {
+       "pos": 2,
+       "pc": 3,
+       "rest": 1,
+       "patterns": [
+        "a",
+        "b"
+       ],
+       "actL": [
+        "rollenhebel",
+        "none"
+       ],
+       "actR": [
+        "feder",
+        "none"
+       ],
+       "rastL": [
+        false,
+        false
+       ],
+       "senL": 22
+      },
+      "label": "-BG1"
+     },
+     {
+      "id": 22,
+      "type": "rollentaster",
+      "x": -428,
+      "y": -166,
+      "rot": 0,
+      "cfg": {
+       "target": 4,
+       "mode": "ein"
+      },
+      "label": "-BG1"
+     },
+     {
+      "id": 23,
+      "type": "ventil",
+      "x": -320,
+      "y": 100,
+      "rot": 0,
+      "cfg": {
+       "pos": 2,
+       "pc": 3,
+       "rest": 1,
+       "patterns": [
+        "a",
+        "b"
+       ],
+       "actL": [
+        "rollenhebel",
+        "none"
+       ],
+       "actR": [
+        "feder",
+        "none"
+       ],
+       "rastL": [
+        false,
+        false
+       ],
+       "senL": 24
+      },
+      "label": "-BG2"
+     },
+     {
+      "id": 24,
+      "type": "rollentaster",
+      "x": -372,
+      "y": -166,
+      "rot": 0,
+      "cfg": {
+       "target": 4,
+       "mode": "aus"
+      },
+      "label": "-BG2"
+     },
+     {
+      "id": 27,
+      "type": "daempfer",
+      "x": -740,
+      "y": 150,
+      "rot": 0,
+      "cfg": {},
+      "label": "-RQ3"
+     },
+     {
+      "id": 28,
+      "type": "daempfer",
+      "x": -290,
+      "y": 160,
+      "rot": 0,
+      "cfg": {},
+      "label": "-RQ4"
+     },
+     {
+      "id": 29,
+      "type": "knoten",
+      "x": -590,
+      "y": 470,
+      "rot": 0,
+      "cfg": {},
+      "label": ""
+     },
+     {
+      "id": 34,
+      "type": "ventil",
+      "x": -530,
+      "y": 120,
+      "rot": 0,
+      "cfg": {
+       "pos": 2,
+       "pc": 2,
+       "rest": 1,
+       "patterns": [
+        "d",
+        "s"
+       ],
+       "actL": [
+        "muskel",
+        "none"
+       ],
+       "actR": [
+        "muskel",
+        "none"
+       ],
+       "rastR": [
+        false,
+        false
+       ],
+       "rastL": [
+        false,
+        false
+       ]
+      },
+      "label": "-SJ1",
+      "lblOff": {
+       "dx": -1.63580322265625,
+       "dy": 17.175872802734375
+      }
+     },
+     {
+      "id": 37,
+      "type": "gschritt",
+      "x": -100,
+      "y": -560,
+      "rot": 0,
+      "cfg": {
+       "nr": 0,
+       "start": true
+      },
+      "label": "",
+      "gr": true
+     },
+     {
+      "id": 38,
+      "type": "gtrans",
+      "x": -100,
+      "y": -480,
+      "rot": 0,
+      "cfg": {
+       "bed": "-SJ1 · -BG1"
+      },
+      "label": "",
+      "gr": true
+     },
+     {
+      "id": 39,
+      "type": "gschritt",
+      "x": -100,
+      "y": -400,
+      "rot": 0,
+      "cfg": {
+       "nr": 1,
+       "start": false
+      },
+      "label": "",
+      "gr": true
+     },
+     {
+      "id": 40,
+      "type": "gaktion",
+      "x": -50,
+      "y": -400,
+      "rot": 0,
+      "cfg": {
+       "text": "Zylinder -MM1 ausfahren",
+       "art": "kont",
+       "zeit": "5s",
+       "bed": ""
+      },
+      "label": "",
+      "gr": true
+     },
+     {
+      "id": 41,
+      "type": "gtrans",
+      "x": -100,
+      "y": -320,
+      "rot": 0,
+      "cfg": {
+       "bed": "-BG2"
+      },
+      "label": "",
+      "gr": true
+     },
+     {
+      "id": 42,
+      "type": "gschritt",
+      "x": -100,
+      "y": -240,
+      "rot": 0,
+      "cfg": {
+       "nr": 2,
+       "start": false
+      },
+      "label": "",
+      "gr": true
+     },
+     {
+      "id": 43,
+      "type": "gaktion",
+      "x": -50,
+      "y": -240,
+      "rot": 0,
+      "cfg": {
+       "text": "Zylinder -MM1 einfahren",
+       "art": "kont",
+       "zeit": "5s",
+       "bed": ""
+      },
+      "label": "",
+      "gr": true
+     },
+     {
+      "id": 44,
+      "type": "gtrans",
+      "x": -100,
+      "y": -160,
+      "rot": 0,
+      "cfg": {
+       "bed": "-BG1"
+      },
+      "label": "",
+      "gr": true
+     },
+     {
+      "id": 45,
+      "type": "gsprung",
+      "x": -100,
+      "y": -90,
+      "rot": 0,
+      "cfg": {
+       "ziel": "0"
+      },
+      "label": "",
+      "gr": true
+     }
+    ],
+    "wires": [
+     {
+      "id": 6,
+      "a": {
+       "c": 5,
+       "p": "4"
+      },
+      "b": {
+       "c": 4,
+       "p": "1"
+      },
+      "via": [
+       {
+        "x": -520,
+        "y": -80
+       },
+       {
+        "x": -540,
+        "y": -80
+       }
+      ]
+     },
+     {
+      "id": 7,
+      "a": {
+       "c": 5,
+       "p": "2"
+      },
+      "b": {
+       "c": 4,
+       "p": "2"
+      },
+      "via": [
+       {
+        "x": -500,
+        "y": -80
+       },
+       {
+        "x": -460,
+        "y": -80
+       }
+      ]
+     },
+     {
+      "id": 19,
+      "a": {
+       "c": 11,
+       "p": "2"
+      },
+      "b": {
+       "c": 18,
+       "p": "1"
+      }
+     },
+     {
+      "id": 20,
+      "a": {
+       "c": 18,
+       "p": "2"
+      },
+      "b": {
+       "c": 2,
+       "p": "1"
+      },
+      "via": [
+       {
+        "x": -670,
+        "y": 276
+       },
+       {
+        "x": -670,
+        "y": 210
+       }
+      ]
+     },
+     {
+      "id": 25,
+      "a": {
+       "c": 23,
+       "p": "2"
+      },
+      "b": {
+       "c": 5,
+       "p": "14"
+      }
+     },
+     {
+      "id": 26,
+      "a": {
+       "c": 21,
+       "p": "2"
+      },
+      "b": {
+       "c": 5,
+       "p": "12"
+      }
+     },
+     {
+      "id": 30,
+      "a": {
+       "c": 1,
+       "p": "1"
+      },
+      "b": {
+       "c": 29,
+       "p": "1"
+      },
+      "via": [
+       {
+        "x": -590,
+        "y": 475
+       }
+      ]
+     },
+     {
+      "id": 31,
+      "a": {
+       "c": 29,
+       "p": "1"
+      },
+      "b": {
+       "c": 11,
+       "p": "1"
+      }
+     },
+     {
+      "id": 32,
+      "a": {
+       "c": 21,
+       "p": "1"
+      },
+      "b": {
+       "c": 29,
+       "p": "1"
+      },
+      "via": [
+       {
+        "x": -760,
+        "y": 470
+       }
+      ]
+     },
+     {
+      "id": 33,
+      "a": {
+       "c": 23,
+       "p": "1"
+      },
+      "b": {
+       "c": 29,
+       "p": "1"
+      },
+      "via": [
+       {
+        "x": -310,
+        "y": 470
+       }
+      ]
+     },
+     {
+      "id": 35,
+      "a": {
+       "c": 34,
+       "p": "2"
+      },
+      "b": {
+       "c": 5,
+       "p": "1"
+      }
+     },
+     {
+      "id": 36,
+      "a": {
+       "c": 34,
+       "p": "1"
+      },
+      "b": {
+       "c": 2,
+       "p": "2"
+      }
+     },
+     {
+      "id": 46,
+      "a": {
+       "c": 37,
+       "p": "2"
+      },
+      "b": {
+       "c": 38,
+       "p": "1"
+      }
+     },
+     {
+      "id": 47,
+      "a": {
+       "c": 38,
+       "p": "2"
+      },
+      "b": {
+       "c": 39,
+       "p": "1"
+      }
+     },
+     {
+      "id": 48,
+      "a": {
+       "c": 39,
+       "p": "3"
+      },
+      "b": {
+       "c": 40,
+       "p": "1"
+      }
+     },
+     {
+      "id": 49,
+      "a": {
+       "c": 39,
+       "p": "2"
+      },
+      "b": {
+       "c": 41,
+       "p": "1"
+      }
+     },
+     {
+      "id": 50,
+      "a": {
+       "c": 41,
+       "p": "2"
+      },
+      "b": {
+       "c": 42,
+       "p": "1"
+      }
+     },
+     {
+      "id": 51,
+      "a": {
+       "c": 42,
+       "p": "3"
+      },
+      "b": {
+       "c": 43,
+       "p": "1"
+      }
+     },
+     {
+      "id": 52,
+      "a": {
+       "c": 42,
+       "p": "2"
+      },
+      "b": {
+       "c": 44,
+       "p": "1"
+      }
+     },
+     {
+      "id": 53,
+      "a": {
+       "c": 44,
+       "p": "2"
+      },
+      "b": {
+       "c": 45,
+       "p": "1"
+      }
+     }
+    ],
+    "nextId": 55
+   }
+  }
+ ]
+}
