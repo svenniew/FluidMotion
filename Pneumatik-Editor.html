@@ -3175,16 +3175,17 @@ const DEFS={
       if(an)o+='<circle cx="0" cy="12" r="4.2" style="fill:var(--ink);stroke:none"/>';
       /* Mitschrift: war der Schritt schon gesetzt, und ist die Anlage gefolgt? */
       const pr=simView&&c&&gProt&&gProt[c.id];
-      if(pr){
+      /* Nur zwei Zustaende, damit nichts nach einer zweiten Schrittnummer aussieht:
+         offener Ring — war gesetzt, die Anlage ist noch nicht gefolgt.
+         Haken — sie ist gefolgt. Nennt die Aktion kein Bauteil, gibt es nichts
+         zu urteilen, dann bleibt der Kasten leer. */
+      if(pr&&pr.wirk!==null){
         const haken=pr.wirk===true;
         o+=`<g transform="translate(14,-14)" style="stroke:none">`+
-          `<circle r="7" style="fill:${haken?'var(--hot)':'var(--paper)'};stroke:var(--ink);stroke-width:1.2"/>`+
-          (haken
-            ?'<path d="M-3.2,0 L-1,2.4 L3.2,-2.6" style="fill:none;stroke:var(--paper);stroke-width:1.8"/>'
-            :`<text x="0" y="3.4" text-anchor="middle" style="fill:var(--ink);font:600 8.5px system-ui,sans-serif;stroke:none">${pr.mal>9?'9+':pr.mal}</text>`)+
-          `<title>${pr.mal}× gesetzt${pr.wirk===true?' · die Anlage ist gefolgt'
-            :(pr.wirk===null?' · keine Bauteile in der Aktion genannt'
-            :' · an den genannten Bauteilen hat sich noch nichts getan')}</title></g>`;
+          `<circle r="6.5" style="fill:${haken?'var(--hot)':'var(--paper)'};stroke:var(--ink);stroke-width:1.2"/>`+
+          (haken?'<path d="M-3.2,0 L-1,2.4 L3.2,-2.6" style="fill:none;stroke:var(--paper);stroke-width:1.9"/>':'')+
+          `<title>${pr.mal}× gesetzt — ${haken?'die Anlage ist gefolgt'
+            :'an den genannten Bauteilen hat sich noch nichts getan'}</title></g>`;
       }
       return o;
     }
@@ -5356,6 +5357,7 @@ function splitWireAt(w,pt){
     }else{jx=Math.round(jx);jy=Math.round(jy);}
   }
   const j={id:state.nextId++,type:'knoten',x:jx,y:jy,rot:0,cfg:{},label:''};
+  if(refDom(w.a)==='gr'||refDom(w.b)==='gr')j.gr=true;
   state.comps.push(j);
   state.wires=state.wires.filter(x=>x.id!==w.id);
   const w1={id:state.nextId++,a:w.a,b:{c:j.id,p:'1'}};
@@ -5418,6 +5420,7 @@ function openWireEnd(w,nodeId){
   const st=(F.d[0]||F.d[1])?2:1;
   const via=q.slice(st,q.length-1).map(p=>({x:p.x,y:p.y}));
   const j={id:state.nextId++,type:'knoten',x:Math.round(P.x),y:Math.round(P.y),rot:0,cfg:{},label:''};
+  if(refDom(w.a)==='gr'||refDom(w.b)==='gr')j.gr=true;
   state.comps.push(j);
   if(atA){w.a={c:j.id,p:'1'};if(via.length)w.via=via.slice().reverse();else delete w.via;}
   else{w.b={c:j.id,p:'1'};if(via.length)w.via=via;else delete w.via;}
@@ -5851,6 +5854,20 @@ function renderPane(pane){
       if(f){
         if(f.a>0.5)s+=`<path d="${'M'+partialPts(pts,f.a).map(p=>`${p.x},${p.y}`).join(' L')}" class="wire hot"${hotStyle(pva)} pointer-events="none"/>`;
         if(f.b>0.5)s+=`<path d="${'M'+partialPts([...pts].reverse(),f.b).map(p=>`${p.x},${p.y}`).join(' L')}" class="wire hot"${hotStyle(pvb)} pointer-events="none"/>`;
+      }
+    }
+    /* Im GRAFCET laeuft eine Wirkverbindung von oben nach unten. Geht sie anders
+       herum — etwa als Ruecklinie zum Anfang —, verlangt die Norm einen Pfeil. */
+    if(pane===2){
+      const zielB=(w.b.p==='1'||w.b.p==='m');
+      const zielA=(w.a.p==='1'||w.a.p==='m');
+      if(zielA||zielB){
+        const zp=zielB?wB:wA,vp=zielB?wA:wB;
+        if(zp&&vp&&zp.y<vp.y-6){
+          const pl=zielB?pts:[...pts].reverse();
+          const q=pl[pl.length-1],p0=pl[pl.length-2]||pl[0];
+          s+=pfeilSpitze([p0.x,p0.y],[q.x,q.y],'var(--wire)',1.6);
+        }
       }
     }
     s+=`<path d="${d}" class="wirehit" data-wire="${w.id}"/>`;
@@ -7533,6 +7550,9 @@ function compDom(c){
   if(!c)return null;
   if(ELPARTS.has(c.type))return'el';
   if(GRPARTS.has(c.type))return'gr';
+  /* Ein Knoten in einer Wirkverbindung gehoert zum GRAFCET — das steht an ihm selbst,
+     denn ueber die Leitungen laesst es sich erst danach ableiten. */
+  if(c.gr)return'gr';
   /* Beschriftungen gehoeren auf beide Seiten — auf welche, entscheidet sich beim
      Absetzen und steht seitdem am Bauteil selbst. */
   if(BEIDE.has(c.type))return c.gr?'gr':(c.el?'el':'pn');
