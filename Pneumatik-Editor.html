@@ -274,10 +274,15 @@ body.palleer #palGrip{display:none}
 #palP{--palakz:#0e6fb8;--palpap:#ffffff}
 #palE{--palakz:#b45309;--palpap:#fffcf5}
 #palW{--palakz:#0f3d10;--palpap:#f7fbf4}
+/* Ohne diese Zeile ist --palakz leer, die Hintergrundfarbe des Kastens damit
+   ungueltig — und der Baukasten durchsichtig. */
+#palG{--palakz:#6b21a8;--palpap:#fdfaff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #palE{--palakz:#e8a33a}
-  :root:not([data-theme="light"]) #palW{--palakz:#3f8f33}}
+  :root:not([data-theme="light"]) #palW{--palakz:#3f8f33}
+  :root:not([data-theme="light"]) #palG{--palakz:#a78bfa}}
 :root[data-theme="dark"] #palE{--palakz:#e8a33a}
 :root[data-theme="dark"] #palW{--palakz:#3f8f33}
+:root[data-theme="dark"] #palG{--palakz:#a78bfa}
 .pbox .grp{grid-column:1/-1;color:color-mix(in srgb,var(--palakz) 80%,var(--muted))}
 .pbox .pal svg{background:var(--palpap)}
 .pbox .pal:hover{border-color:var(--palakz);background:color-mix(in srgb,var(--palakz) 12%,var(--panel))}
@@ -632,11 +637,12 @@ body.wsdpick #paneL,body.wsdpick #paneE{cursor:copy}
 .pico.pi-p{color:var(--kb)}
 .pico.pi-e{color:var(--elakz)}
 .pico.pi-w{color:var(--akzw)}
+.pico.pi-g{color:var(--akzg)}
 /* Ein eingeklappter Plan zeigt nur noch seine Leiste. Steht er neben einem anderen
    statt darueber, klappt er zur Seite weg — dann stellt sich die Leiste hochkant. */
 .pmin>svg,.pmin>.planstack{display:none}
 .pmin.pquer>.panetag{writing-mode:vertical-rl;padding:8px 2px 4px}
-#svg,#svgE{background:var(--paper);display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+#svg,#svgE,#svgG{background:var(--paper);display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
 #float{position:absolute;z-index:5;width:254px;background:var(--panel);border:1px solid var(--border);border-radius:9px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px;display:none;max-height:88%;overflow-y:auto}
 #float.wide{width:500px}
 #tip{position:absolute;z-index:6;pointer-events:none;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:var(--fs-neben);display:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -892,7 +898,7 @@ details.adv summary:hover{color:var(--text)}
 #btnPlay.running:hover{background:#e5453f;border-color:#e5453f}
 #simClock{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #btnPlay{width:100%;margin-top:0;font-weight:600}
-#svg.simming g.comp,#svgE.simming g.comp{cursor:pointer}
+#svg.simming g.comp,#svgE.simming g.comp,#svgG.simming g.comp{cursor:pointer}
 .chk.dis{color:var(--muted);opacity:.55}
 .wirehit{fill:none;stroke:rgba(0,0,0,0);stroke-width:12;cursor:pointer}
 .pstub{stroke:var(--ink);stroke-width:1.5;fill:none;stroke-linecap:round;pointer-events:none}
@@ -906,6 +912,9 @@ details.adv summary:hover{color:var(--text)}
   background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;font-size:var(--fs-neben)}
 .qsteuer button:hover{border-color:var(--accent)}
 .qsteuer button.an{border-color:var(--sel);color:var(--sel);font-weight:600}
+/* Leerer Platzhalter beim Verschieben — er zeigt nur die Stelle, nicht den Inhalt */
+.gslot{fill:rgba(0,0,0,0);stroke:var(--accent);stroke-width:1.2;stroke-dasharray:5 4;opacity:.45;pointer-events:none}
+.gslot.an{opacity:1;stroke-width:1.8;fill:color-mix(in srgb,var(--accent) 14%,transparent)}
 /* Der blasse Vorschlag am Rand eines ausgewaehlten GRAFCET-Zeichens */
 .gvor{opacity:.42;pointer-events:none}
 .gvorbox{fill:rgba(0,0,0,0);stroke:var(--accent);stroke-width:1.1;stroke-dasharray:4 4;
@@ -3312,6 +3321,29 @@ function gVorschlag(c){
   }
   return v;
 }
+/* Alle Stellen, an die ein Zeichen dieser Art passt — die freien Anschluesse
+   aller anderen GRAFCET-Zeichen. */
+function gPlaetze(typ,ausser){
+  const out=[];
+  for(const c of state.comps){
+    if(c.id===ausser)continue;
+    for(const v of gVorschlag(c))
+      if(v.typ===typ)out.push({x:v.x,y:v.y,id:c.id,vp:v.vp,np:v.np});
+  }
+  return out;
+}
+/* Der Platz, auf den ein gezogenes Zeichen einrastet */
+let gRast=null;
+function gRastSuch(c){
+  gRast=null;
+  if(!c||!GRPARTS.has(c.type)||c.rot)return;
+  let bd=30;
+  for(const p of gPlaetze(c.type,c.id)){
+    const d=Math.hypot(p.x-c.x,p.y-c.y);
+    if(d<bd){bd=d;gRast=p;}
+  }
+  if(gRast){c.x=gRast.x;c.y=gRast.y;}
+}
 /* Einen Vorschlag annehmen: Zeichen setzen, verbinden, auswaehlen — dann steht
    der naechste Vorschlag schon bereit. */
 function gVorNimm(id,i){
@@ -5559,6 +5591,19 @@ function renderPane(pane){
     if(c&&c.type!=='pfeil'&&paneOf(c)===pane){const b=DEFS[c.type].box(c.cfg);
       s+=`<g transform="translate(${c.x},${c.y}) rotate(${c.rot})" pointer-events="none"><rect class="selbox" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></g>`;}
   }
+  /* Waehrend ein GRAFCET-Zeichen gezogen wird, stehen die passenden Plaetze als
+     leere Kaestchen da — man sieht, wo es hingehoert, bevor man loslaesst. */
+  if(pane===2&&!simView&&drag&&drag.items&&drag.items.length===1){
+    const dc=comp(drag.items[0].id);
+    if(dc&&GRPARTS.has(dc.type)&&!dc.rot){
+      const bx=DEFS[dc.type].box(dc.cfg);
+      for(const p of gPlaetze(dc.type,dc.id)){
+        const an=gRast&&gRast.id===p.id&&gRast.vp===p.vp;
+        s+=`<rect class="gslot${an?' an':''}" x="${p.x+bx.x}" y="${p.y+bx.y}" `+
+          `width="${bx.w}" height="${bx.h}" rx="3"/>`;
+      }
+    }
+  }
   /* Ist genau ein GRAFCET-Zeichen ausgewaehlt, steht daneben blass, was folgen kann */
   if(pane===2&&!simView&&selArr.length===1&&selArr[0].kind==='comp'){
     const gc=comp(selArr[0].id);
@@ -7662,6 +7707,11 @@ function simStep(){
     const quellen=new Set(),ablass=new Set();
     for(const c of state.comps){
       if(c.type==='quelle')quellen.add(nk(c.id,'1'));
+      /* Ein Behaelter ist ebenfalls ein Vorrat: er kann Luft abgeben und aufnehmen.
+         Genau darauf beruht die Notreserve — ist die Quelle abgesperrt, kommt die
+         Luft aus ihm. Ohne diese Zeile stand ein Zylinder hinter einem
+         geschlossenen Absperrventil still, obwohl der Behaelter voll war. */
+      else if(c.type==='behaelter'){quellen.add(nk(c.id,'1'));quellen.add(nk(c.id,'2'));}
       else if(VENTP.has(c.type))ablass.add(nk(c.id,'3'));
     }
     for(const nn of openNodes)ablass.add(nn);
@@ -10003,7 +10053,8 @@ onCanvas('pointermove',e=>{
         const j=placeJoin(c.type,c.cfg,c.x,c.y,c.rot,c.id);
         if(j){c.x=j.cx;c.y=j.cy;dragJoin=j;}
       }
-      if(c&&VENTP.has(c.type)){
+      if(c&&GRPARTS.has(c.type))gRastSuch(c);
+      else if(c&&VENTP.has(c.type)){
         const b=daempferSnap(c.x,c.y,c.id,c.type);
         if(b){c.x=b.x;c.y=b.y;c.rot=b.rot;}
       }else if(c&&GEBERTYP.has(c.type)){
@@ -10028,6 +10079,7 @@ window.addEventListener('pointerup',()=>{
   if(symMode){symPointerUp();pan=null;return;}
   const dEnd=drag,wEnd=wdrag,pfEnd=pfdrag;
   drag=null;pan=null;hdrag=null;wdrag=null;ldrag=null;fdrag=null;pgrip=null;simHeld={};
+  if(!dEnd)gRast=null;
   pfdrag=null;pfeilZiel=null;
   if(pfEnd){render();renderProps();}
   if(wEnd&&wEnd.on){
@@ -10042,6 +10094,16 @@ window.addEventListener('pointerup',()=>{
     pending=dEnd.port;pendingVia=[];
     render();renderProps();
   }else if(dEnd&&dEnd.items){
+    /* Auf einem Platz losgelassen heisst: dort auch anschliessen */
+    if(gRast&&dEnd.items.length===1){
+      const gc=comp(dEnd.items[0].id),vo=comp(gRast.id);
+      const schon=(a,pa,b,pb)=>state.wires.some(w=>
+        (w.a.c===a&&w.a.p===pa&&w.b.c===b&&w.b.p===pb)||
+        (w.b.c===a&&w.b.p===pa&&w.a.c===b&&w.a.p===pb));
+      if(gc&&vo&&!schon(vo.id,gRast.vp,gc.id,gRast.np))
+        state.wires.push({id:state.nextId++,a:{c:vo.id,p:gRast.vp},b:{c:gc.id,p:gRast.np}});
+      gRast=null;
+    }
     const joinTo=knotenSnapW,jn=dragJoin;
     knotenSnapW=null;dragJoin=null;
     if(jn&&dEnd.items.length===1){applyJoin(comp(dEnd.items[0].id),jn);tidyKnoten();}
@@ -10287,7 +10349,7 @@ function switchTab(i){
   ensureLabels();
   selArr=[];pending=null;placing=null;placingSnip=null;band=null;drag=null;
   document.querySelectorAll('.pal').forEach(x=>x.classList.remove('on'));
-  for(const sv of[svgP,svgE])sv.classList.toggle('simming',simOn&&activeTab===simTabIdx);
+  for(const sv of[svgP,svgE,svgG])sv.classList.toggle('simming',simOn&&activeTab===simTabIdx);
   renderTabs();render();renderProps();
 }
 function addTab(st,name,ep){
@@ -10314,7 +10376,7 @@ function closeTab(i){
   state=tabs[activeTab].state;
   undoStack=tabs[activeTab].undo;redoStack=tabs[activeTab].redo;
   selArr=[];pending=null;placingSnip=null;
-  for(const sv of[svgP,svgE])sv.classList.toggle('simming',simOn&&activeTab===simTabIdx);
+  for(const sv of[svgP,svgE,svgG])sv.classList.toggle('simming',simOn&&activeTab===simTabIdx);
   renderTabs();render();renderProps();saveWS();
 }
 el('tabbar').addEventListener('click',e=>{
@@ -10689,6 +10751,9 @@ function aufgCtx(){
      damit eine Drossel oder ein Rückschlagventil dazwischen den Weg nicht unterbricht */
   const DURCH={drossel:[['1','2']],drosselventil:[['1','2']],rueckschlag:[['1','2']],
     schnell:[['1','2']],behaelter:[['1','2']]};
+  /* Ein 2/2-Wegeventil ist eine Absperrung in der Leitung — fuer die Frage
+     „fuehrt hier ein Weg hin?" zaehlt es wie ein Durchgangsbauteil. */
+  const durchVon=c=>(c.type==='ventil'&&c.cfg&&c.cfg.pc===2)?[['1','2']]:DURCH[c.type];
   let wegA=null;
   const weg=(a,b)=>{
     if(!wegA){
@@ -10703,7 +10768,7 @@ function aufgCtx(){
       }
       for(const k in bk){const g=bk[k];for(let i=1;i<g.length;i++)add(g[0],g[i]);}
       for(const c of cs){
-        const pr=DURCH[c.type];
+        const pr=durchVon(c);
         if(pr)for(const q of pr)add(nk(c.id,q[0]),nk(c.id,q[1]));
       }
     }
@@ -10904,9 +10969,11 @@ const AUFG=[
   x:'Setze einen Luftbehälter mit Rückschlagventil zwischen Quelle und Anlage. Er soll nach dem Ausfall der Versorgung noch einen vollständigen Doppelhub ermöglichen. Rechne den nötigen Behälter aus und prüfe es in der Simulation. Den Ausfall stellst du nach, indem du den Quellendruck auf 0 setzt.',
   w:'Luftverbrauch je Hub aus Kolbenfläche, Hub und Druckverhältnis — und warum das Rückschlagventil dazugehört.',
   pr:[{t:'Ein Luftbehälter liegt im Plan',f:S=>S.typ('behaelter').length>=1},
+      /* Hinter dem Rueckschlagventil darf durchaus noch ein Absperrventil zum Laden
+         stehen — gefragt ist der Weg zum Behaelter, nicht derselbe Knoten. */
       {t:'Ein Rückschlagventil liegt zwischen Quelle und Behälter',
        f:S=>S.typ('rueckschlag').some(r=>S.typ('quelle').some(q=>S.verb(nk(r.id,'1'),nk(q.id,'1')))
-          &&S.typ('behaelter').some(b=>['1','2'].some(p=>S.verb(nk(r.id,'2'),nk(b.id,p)))))},
+          &&S.typ('behaelter').some(b=>['1','2'].some(p=>S.weg(nk(r.id,'2'),nk(b.id,p)))))},
       {t:'Ein vollständiger Doppelhub bei 0 bar Quellendruck',f:S=>S.ohneQuelle()},
       {t:'Luftbedarf je Hub gerechnet und mit dem Behältervolumen verglichen',man:1}]}
 ]}];
