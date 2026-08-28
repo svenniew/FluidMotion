@@ -973,6 +973,14 @@ g.comp{cursor:move}
 .wpcorner.wnw,.wpcorner.wse{cursor:nwse-resize}
 .wpcorner.wne,.wpcorner.wsw{cursor:nesw-resize}
 .wpsnap{stroke:var(--wpf);stroke-width:1.2;stroke-dasharray:2 3;pointer-events:none;opacity:.9}
+/* Dasselbe in Lila fuer den GRAFCET */
+.gpframe{fill:none;stroke:var(--akzg);stroke-width:1.8;stroke-dasharray:8 5;pointer-events:none;opacity:.92}
+.gpfill{fill:var(--akzg);opacity:.07;pointer-events:none}
+.gpflabel{fill:var(--akzg);font-family:system-ui,sans-serif;stroke:none;pointer-events:none;opacity:.95}
+.gpcorner{fill:var(--akzg);stroke:var(--paper);stroke-width:1.5}
+.gpcorner.gnw,.gpcorner.gse{cursor:nwse-resize}
+.gpcorner.gne,.gpcorner.gsw{cursor:nesw-resize}
+.gpsnap{stroke:var(--akzg);stroke-width:1.2;stroke-dasharray:2 3;pointer-events:none;opacity:.9}
 #svgW .wpmark,.wsd .wpmark{fill:none;stroke:var(--wpf);stroke-width:1.6;stroke-dasharray:8 5;opacity:.85;pointer-events:none}
 #svgW .wpmtext,.wsd .wpmtext{fill:var(--wpf);font-size:var(--fs-mikro);letter-spacing:.09em;pointer-events:none}
 .fdiv{stroke:rgba(0,0,0,0);stroke-width:14;fill:none;cursor:ew-resize}
@@ -1269,6 +1277,7 @@ g.comp{cursor:move}
     <div id="frmBar">
       <button id="frmRot" title="Hoch-/Querformat wechseln (Mitte bleibt)"></button>
       <button id="frmWsd" title="Feld für das Weg-Schritt-Diagramm aufs Blatt legen"></button>
+      <button id="frmGc" title="Feld für den GRAFCET aufs Blatt legen"></button>
       <button id="frmPrint" title="Drucken / als PDF speichern"></button>
       <button id="frmDel" title="Druckrahmen entfernen"></button>
     </div>
@@ -6201,7 +6210,9 @@ function renderPane(pane){
     const bx=Math.min(band.x0,mouse.x),by=Math.min(band.y0,mouse.y);
     s+=`<rect class="band" x="${bx}" y="${by}" width="${Math.abs(mouse.x-band.x0)}" height="${Math.abs(mouse.y-band.y0)}" pointer-events="none"/>`;
   }
-  if(state.frame&&!simView&&(pane===0||(pane===1&&epOn())||(pane===2&&gcOn()))){
+  /* Der Rahmen im GRAFCET-Plan gilt seinem eigenen Blatt — liegt ein lila Feld auf
+     dem Hauptblatt, gibt es dieses eigene Blatt nicht mehr. */
+  if(state.frame&&!simView&&(pane===0||(pane===1&&epOn())||(pane===2&&gcOn()&&!state.gframe))){
     const f=frameOf(pane),hs=7;
     /* Ein Achtundzwanzigstel der kürzeren Blattseite — das entspricht rund 4 mm auf A4
        und liest sich bei jedem Format gleich. Nach unten begrenzt, damit winzige
@@ -6249,6 +6260,22 @@ function renderPane(pane){
       if(fdrag&&fdrag.mode&&fdrag.mode[0]==='w'&&fdrag.pane===pane){
         if(fdrag.gx!=null)s+=`<line class="wpsnap" x1="${f.x+fdrag.gx}" y1="${f.y}" x2="${f.x+fdrag.gx}" y2="${f.y+f.h}"/>`;
         if(fdrag.gy!=null)s+=`<line class="wpsnap" x1="${f.x}" y1="${f.y+fdrag.gy}" x2="${f.x+f.w}" y2="${f.y+fdrag.gy}"/>`;
+      }
+      s+='</g>';
+    }
+    /* Dasselbe in Lila: das Feld fuer die Schrittkette. Es liegt auf dem Hauptblatt,
+       also nicht im GRAFCET-Plan selbst. */
+    if(state.gframe&&gcOn()&&pane!==2){
+      const gf=gframeAbs(pane);
+      const gfs=Math.max(9,Math.min(fs,gf.h*0.2));
+      s+=`<g id="gFrame${pane}"><rect class="gpfill" x="${gf.x}" y="${gf.y}" width="${gf.w}" height="${gf.h}"/>`+
+        `<rect class="gpframe" x="${gf.x}" y="${gf.y}" width="${gf.w}" height="${gf.h}"/>`+
+        `<text class="gpflabel" x="${gf.x+gfs*0.4}" y="${gf.y+gfs*1.15}" style="font-size:${gfs.toFixed(1)}px">GRAFCET</text>`+
+        `<path class="fedge" data-frame="gmove" d="M${gf.x},${gf.y} H${gf.x+gf.w} V${gf.y+gf.h} H${gf.x} Z"/>`+
+        gpEcken(gf,Math.max(6,fs*0.45));
+      if(fdrag&&fdrag.mode&&fdrag.mode[0]==='g'&&fdrag.pane===pane){
+        if(fdrag.gx!=null)s+=`<line class="gpsnap" x1="${f.x+fdrag.gx}" y1="${f.y}" x2="${f.x+fdrag.gx}" y2="${f.y+f.h}"/>`;
+        if(fdrag.gy!=null)s+=`<line class="gpsnap" x1="${f.x}" y1="${f.y+fdrag.gy}" x2="${f.x+f.w}" y2="${f.y+fdrag.gy}"/>`;
       }
       s+='</g>';
     }
@@ -6321,6 +6348,43 @@ function wsdMasse(){
     h:wsdT0(state.wsd)+nz*(G.RH+G.GAP)-G.GAP+8};
 }
 const wframeH=()=>{const m=wsdMasse();return state.wframe.w*m.h/m.w;};
+/* Wie gross ist die Schrittkette? Der umschliessende Kasten aller GRAFCET-Zeichen,
+   mit etwas Luft. Danach richtet sich das Seitenverhaeltnis des lila Feldes. */
+function gcMasse(){
+  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9,da=false;
+  for(const c of state.comps){
+    if(!GRPARTS.has(c.type)&&!(BEIDE.has(c.type)&&c.gr))continue;
+    const b=absBox(c);
+    x1=Math.min(x1,b.x1);y1=Math.min(y1,b.y1);x2=Math.max(x2,b.x2);y2=Math.max(y2,b.y2);
+    da=true;
+  }
+  if(!da)return{x:0,y:0,w:400,h:300};
+  const L=30;
+  return{x:x1-L,y:y1-L,w:Math.max(80,x2-x1+2*L),h:Math.max(80,y2-y1+2*L)};
+}
+const gframeH=()=>{const m=gcMasse();return state.gframe.w*m.h/m.w;};
+function gframeAbs(pane){
+  const f=frameOf(pane),gf=state.gframe;
+  if(!f||!gf)return null;
+  return{x:f.x+gf.x,y:f.y+gf.y,w:gf.w,h:gframeH()};
+}
+function gpEcken(gf,hs){
+  let s='';
+  for(const[k,cx,cy]of[['gnw',gf.x,gf.y],['gne',gf.x+gf.w,gf.y],
+                       ['gsw',gf.x,gf.y+gf.h],['gse',gf.x+gf.w,gf.y+gf.h]])
+    s+=`<rect class="gpcorner ${k}" data-frame="${k}" x="${cx-hs}" y="${cy-hs}" `+
+       `width="${hs*2}" height="${hs*2}" rx="${(hs*0.3).toFixed(1)}"/>`;
+  return s;
+}
+function toggleGFrame(){
+  if(!state.frame)return;
+  if(state.gframe){state.gframe=null;render();return;}
+  const f=state.frame,m=gcMasse();
+  let w=Math.round(f.w*0.42),h=w*m.h/m.w;
+  if(h>f.h*0.55){h=f.h*0.55;w=Math.round(h*m.w/m.h);}
+  state.gframe={x:12,y:Math.round(f.h-h-12),w};
+  render();
+}
 /* Der rote Rahmen wird RELATIV zum grünen gespeichert — dann wandert er von selbst mit,
    wenn man den grünen verschiebt, und steht auf beiden Plänen an derselben Stelle. */
 function wframeAbs(pane){
@@ -6373,7 +6437,7 @@ function frameZone(pane){
   return pane===1?{x:0,y:f.h*t,w:f.w,h:f.h*(1-t)}:{x:0,y:0,w:f.w,h:f.h*t};
 }
 function toggleFrame(){
-  if(state.frame){state.frame=null;state.frameE=null;state.frameG=null;state.wframe=null;render();return;}
+  if(state.frame){state.frame=null;state.frameE=null;state.frameG=null;state.wframe=null;state.gframe=null;render();return;}
   const h=Math.round(Math.min(1500,Math.max(500,viewP.h*0.8)));
   const w=Math.round(h*A4R);
   state.frame={x:Math.round(viewP.x+viewP.w/2-w/2),y:Math.round(viewP.y+viewP.h/2-h/2),w,h};
@@ -6397,6 +6461,13 @@ function positionFrmBar(){
     bw.title=state.wframe?'Feld für das Weg-Schritt-Diagramm entfernen'
       :'Feld für das Weg-Schritt-Diagramm aufs Blatt legen';
   }
+  const bg=el('frmGc');
+  if(bg){
+    bg.style.display=gcOn()?'':'none';
+    bg.classList.toggle('picking',!!state.gframe);
+    bg.title=state.gframe?'Feld für den GRAFCET entfernen — er bekommt dann wieder ein eigenes Blatt'
+      :'Feld für den GRAFCET aufs Blatt legen';
+  }
   const sx=m.a*(f.x+f.w)+m.c*f.y+m.e-wrap.left;
   const sy=m.b*(f.x+f.w)+m.d*f.y+m.f-wrap.top;
   b.style.left=Math.round(Math.max(2,Math.min(sx-b.offsetWidth,wrap.width-b.offsetWidth-2)))+'px';
@@ -6417,7 +6488,7 @@ function rotateFrame(){
 /* Inhalt einer Zeichenfläche ohne Bedienhilfen */
 function printBody(sv){
   const c=sv.cloneNode(true);
-  c.querySelectorAll('.port,.band,.selbox,.temp,.wirehit,#ghost,#printFrame0,#printFrame1,#wFrame0,#wFrame1,#gridBg,#gridBgE,.linkbox,.linkmark,'+
+  c.querySelectorAll('.port,.band,.selbox,.temp,.wirehit,#ghost,#printFrame0,#printFrame1,#printFrame2,#wFrame0,#wFrame1,#wFrame2,#gFrame0,#gFrame1,#gFrame2,#gridBg,#gridBgE,#gridBgG,.linkbox,.linkmark,'+
     '.pfrahmen,.pfgriff,.pfp,.pfziel,.nodruck').forEach(x=>x.remove());
   c.querySelectorAll('.selw').forEach(x=>x.classList.remove('selw'));
   return c.innerHTML;
@@ -6451,12 +6522,19 @@ function doPrint(){
     const wf=state.wframe,m=wsdMasse(),sc=wf.w/m.w;
     body+=`<g class="wsd" transform="translate(${wf.x},${wf.y}) scale(${sc})">${printWsd()}</g>`;
   }
+  if(state.gframe&&gcOn()){
+    const gf=state.gframe,m=gcMasse(),sc=gf.w/m.w;
+    defs+=`<clipPath id="pzcgf"><rect x="${gf.x}" y="${gf.y}" width="${gf.w}" height="${gf.w*m.h/m.w}"/></clipPath>`;
+    body+=`<g clip-path="url(#pzcgf)"><g transform="translate(${gf.x},${gf.y}) scale(${sc}) `+
+      `translate(${-m.x},${-m.y})">${printBody(svgG)}</g></g>`;
+  }
   const clone=document.createElementNS('http://www.w3.org/2000/svg','svg');
   clone.setAttribute('viewBox',`0 0 ${f.w} ${f.h}`);
   clone.setAttribute('preserveAspectRatio','xMidYMid meet');
-  /* Der GRAFCET bekommt ein zweites Blatt — auf dem ersten ist kein Platz mehr */
+  /* Liegt ein lila Feld auf dem Blatt, steht der GRAFCET dort — sonst bekommt er
+     ein zweites Blatt fuer sich. */
   let clone2=null;
-  if(gcOn()){
+  if(gcOn()&&!state.gframe){
     const fg=frameOf(2);
     clone2=document.createElementNS('http://www.w3.org/2000/svg','svg');
     clone2.setAttribute('viewBox',`0 0 ${f.w} ${f.h}`);
@@ -10125,8 +10203,12 @@ onCanvas('pointerdown',e=>{
   }
   const fh=e.target.closest&&e.target.closest('[data-frame]');
   if(fh&&state.frame){
-    fdrag={mode:fh.dataset.frame,pane:(epOn()?curPane:0),sx:mouse.x,sy:mouse.y,f0:frameOf(epOn()?curPane:0),
-      w0:state.wframe?Object.assign({},state.wframe):null,hx:null,hy:null,hw:null,gx:null,gy:null};
+    const fp=(curPane===1&&epOn())||(curPane===2&&gcOn())?curPane:0;
+    fdrag={mode:fh.dataset.frame,pane:fp,sx:mouse.x,sy:mouse.y,f0:frameOf(fp),
+      w0:(fh.dataset.frame||'')[0]==='g'
+        ?(state.gframe?Object.assign({},state.gframe):null)
+        :(state.wframe?Object.assign({},state.wframe):null),
+      hx:null,hy:null,hw:null,gx:null,gy:null};
     try{svg.setPointerCapture(e.pointerId);}catch(err){}
     return;
   }
@@ -10513,10 +10595,13 @@ onCanvas('pointermove',e=>{
     const andere=fdrag.pane===1?f:(fdrag.pane===2?f:state.frameE);
     /* Alles, was mit „w" beginnt, gehört zum roten Feld — die Modi des grünen Rahmens
        heissen move, split, nw, ne, sw, se und fangen nie mit „w" an. */
-    if(fdrag.mode&&fdrag.mode[0]==='w'){
-      if(!state.wframe||!fdrag.w0)return;
-      const wf=state.wframe,w0=fdrag.w0,m=wsdMasse();
-      if(fdrag.mode!=='wmove'){
+    if(fdrag.mode&&(fdrag.mode[0]==='w'||fdrag.mode[0]==='g')){
+      /* Beide Felder verhalten sich gleich — nur Rahmen und Mass sind andere */
+      const istG=fdrag.mode[0]==='g';
+      const wf=istG?state.gframe:state.wframe,m=istG?gcMasse():wsdMasse();
+      const w0=fdrag.w0;
+      if(!wf||!w0)return;
+      if(fdrag.mode.slice(1)!=='move'){
         /* Ecke ziehen: die gegenüberliegende Ecke bleibt stehen, das Seitenverhältnis
            des Diagramms bleibt erhalten. Eingerastet wird an denselben Kanten wie beim
            Verschieben — die gezogene Ecke sucht sich die nächste. */
@@ -12741,6 +12826,7 @@ dockKopfSymbole();
 el('icSim').innerHTML=ICO.sim;
 el('frmRot').innerHTML=ICO.rotate;
 el('frmWsd').innerHTML=ICO.diag;
+el('frmGc').innerHTML=ICO.grafcet;
 el('frmPrint').innerHTML=ICO.print;
 el('frmDel').innerHTML=ICO.x;
 el('symTools').addEventListener('click',e=>{
@@ -12768,8 +12854,9 @@ el('symList').addEventListener('input',e=>{
 el('symStepSel').addEventListener('change',e=>{symStep=parseFloat(e.target.value)||0;});
 el('frmRot').addEventListener('click',rotateFrame);
 el('frmWsd').addEventListener('click',toggleWFrame);
+el('frmGc').addEventListener('click',toggleGFrame);
 el('frmPrint').addEventListener('click',doPrint);
-el('frmDel').addEventListener('click',()=>{state.frame=null;state.wframe=null;render();renderTabs();});
+el('frmDel').addEventListener('click',()=>{state.frame=null;state.wframe=null;state.gframe=null;render();renderTabs();});
 el('spdCombo').querySelector('.cbtn').innerHTML=ICO.chev;
 el('spdCombo').querySelector('.copts').innerHTML=comboOpts(['0,25×','0,5×','1×','2×','5×','sofort'],'1×');
 el('btnPlay').innerHTML=ICO.play+'<span>Simulation starten</span>';
