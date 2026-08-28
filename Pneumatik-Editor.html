@@ -3155,10 +3155,13 @@ const DEFS={
     ports:()=>[{n:'1',x:0,y:-20,d:[0,-1],lbl:'oben'},{n:'2',x:0,y:20,d:[0,1],lbl:'unten'},
       {n:'3',x:20,y:0,d:[1,0],lbl:'Aktion'}],
     box:cfg=>cfg.start?{x:-25,y:-25,w:50,h:50}:{x:-20,y:-20,w:40,h:40},
-    draw(cfg){
-      let o='<rect x="-20" y="-20" width="40" height="40"/>';
-      if(cfg.start)o+='<rect x="-25" y="-25" width="50" height="50"/>';
-      o+=`<text x="0" y="6" text-anchor="middle" style="fill:var(--ink);font:600 17px system-ui,sans-serif">${esc(String(cfg.nr!=null?cfg.nr:''))}</text>`;
+    draw(cfg,c){
+      /* Gesetzt heisst: der Punkt steht im Kasten — so zeichnet es die Norm */
+      const an=simView&&c&&gAktiv&&gAktiv.has(c.id);
+      let o=`<rect x="-20" y="-20" width="40" height="40"${an?' style="stroke-width:2.6"':''}/>`;
+      if(cfg.start)o+=`<rect x="-25" y="-25" width="50" height="50"${an?' style="stroke-width:2.6"':''}/>`;
+      o+=`<text x="0" y="${an?2:6}" text-anchor="middle" style="fill:var(--ink);font:600 17px system-ui,sans-serif">${esc(String(cfg.nr!=null?cfg.nr:''))}</text>`;
+      if(an)o+='<circle cx="0" cy="12" r="4.2" style="fill:var(--ink);stroke:none"/>';
       return o;
     }
   },
@@ -3170,7 +3173,7 @@ const DEFS={
     box:()=>({x:-14,y:-14,w:28,h:28}),
     draw(cfg){
       return'<path d="M0,-14 L0,14"/><path d="M-13,0 L13,0" style="stroke-width:2.6"/>'+
-        `<text x="20" y="5" style="fill:var(--ink);font:13px system-ui,sans-serif">${esc(String(cfg.bed||''))}</text>`;
+        `<text x="22" y="4.5" style="fill:var(--ink);font:13.5px system-ui,sans-serif">${gBedText(cfg.bed)}</text>`;
     },
     lblBox:()=>({x:-14,y:-14,w:28,h:28})
   },
@@ -3182,19 +3185,22 @@ const DEFS={
     ports:cfg=>[{n:'1',x:0,y:0,d:[-1,0],lbl:'zum Schritt'},
       {n:'2',x:gaktBr(cfg),y:0,d:[1,0],lbl:'weiter'}],
     box:cfg=>({x:-4,y:-19,w:gaktBr(cfg)+8,h:38}),
-    draw(cfg){
+    draw(cfg,c){
       const b=gaktBr(cfg),k=gaktKenn(cfg);
-      let o=`<rect x="0" y="-15" width="${b}" height="30"/>`;
+      /* Wirksam, solange ihr Schritt gesetzt ist */
+      const an=simView&&c&&gAktionAktiv(c);
+      let o=`<rect x="0" y="-15" width="${b}" height="30"${an
+        ?' style="stroke-width:2.6;fill:color-mix(in srgb,var(--hot) 18%,transparent)"':''}/>`;
       const tx=k?26:0;
       if(k){
         o+='<path d="M26,-15 L26,15"/>';
         o+=`<text x="13" y="5" text-anchor="middle" style="fill:var(--ink);font:600 12px system-ui,sans-serif">${esc(k)}</text>`;
       }
-      o+=`<text x="${tx+(b-tx)/2}" y="5" text-anchor="middle" style="fill:var(--ink);font:13px system-ui,sans-serif">${esc(String(cfg.text||''))}</text>`;
+      o+=`<text x="${tx+(b-tx)/2}" y="5" text-anchor="middle" style="fill:var(--ink);font:13.5px system-ui,sans-serif">${gBedText(cfg.text)}</text>`;
       /* Bedingung: kurzer Strich nach oben, davor der Text — so steht sie in der Norm */
       if(gaktBed(cfg))
         o+=`<path d="M${Math.min(46,b/2)},-15 L${Math.min(46,b/2)},-30"/>`+
-          `<text x="${Math.min(46,b/2)+5}" y="-25" style="fill:var(--ink);font:12px system-ui,sans-serif">${esc(gaktBed(cfg))}</text>`;
+          `<text x="${Math.min(46,b/2)+5}" y="-24.5" style="fill:var(--ink);font:12.5px system-ui,sans-serif">${gBedText(gaktBed(cfg))}</text>`;
       return o;
     }
   },
@@ -3330,7 +3336,6 @@ function gVorschlag(c){
 /* Was in einer Bedingung vorkommt und nicht auf der Tastatur steht. Der
    Ueberstrich ist kein Zeichen, sondern eine Schreibweise — er legt sich ueber
    die Auswahl (oder ueber das letzte Wort, wenn nichts ausgewaehlt ist). */
-const UEBER='\u0305';
 const GZEICHEN=[
   ['·','UND — beide Bedingungen müssen erfüllt sein'],
   ['+','ODER — eine der beiden genügt'],
@@ -3429,6 +3434,243 @@ function gNaechsterSchritt(t){
   const oben=state.comps.filter(x=>x.type==='gschritt'&&x.y<t.y)
     .sort((x,y)=>y.y-x.y)[0];
   return oben?String(oben.cfg.nr):'';
+}
+const UEBER='\u0305';
+/* Ein Text mit Ueberstrichen wird zu tspans: die ueberstrichenen Stellen bekommen
+   einen echten durchgehenden Strich statt vieler kombinierender Zeichen. */
+function gBedText(t){
+  const st=String(t==null?'':t);
+  let o='',lauf='',neg=false,offen=false;
+  const raus=()=>{
+    if(!lauf)return;
+    o+=neg?`<tspan style="text-decoration:overline">${esc(lauf)}</tspan>`:esc(lauf);
+    lauf='';
+  };
+  for(let i=0;i<st.length;i++){
+    const ch=st[i];
+    if(ch===UEBER)continue;
+    const n2=st[i+1]===UEBER;
+    if(n2!==neg){raus();neg=n2;}
+    lauf+=ch;
+  }
+  raus();
+  return o;
+}
+/* ---------- Der GRAFCET laeuft mit ----------
+   `gAktiv` haelt die gesetzten Schritte, `gSeit` merkt sich, seit wann — daran
+   haengen die Zeitbedingungen. `gFlanke` speichert die Werte des letzten Takts,
+   damit man steigende und fallende Flanken erkennen kann. */
+let gAktiv=new Set(),gSeit={},gFlanke={},gNetzC=null,gStand={};
+function gNetzBau(){
+  const adj={};
+  const add=(a,b)=>{(adj[a]=adj[a]||[]).push(b);(adj[b]=adj[b]||[]).push(a);};
+  for(const w of state.wires)add(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
+  /* Eine Verzweigung ist ein durchgehender Strich: ihre Anschluesse haengen
+     alle aneinander. Damit stimmen Alternative wie Parallelverzweigung. */
+  for(const c of state.comps)if(c.type==='gverz'){
+    const ps=DEFS.gverz.ports(c.cfg).map(p=>nk(c.id,p.n));
+    for(let i=1;i<ps.length;i++)add(ps[0],ps[i]);
+  }
+  return adj;
+}
+const gNetz=()=>gNetzC||(gNetzC=gNetzBau());
+/* Der Schritt mit dieser Nummer */
+const gSchrittNr=nr=>state.comps.find(c=>c.type==='gschritt'&&String(c.cfg.nr)===String(nr));
+/* Welche Schritte haengen an diesem Anschluss der Transition? Verzweigungen und
+   Sprungmarken werden dabei durchlaufen. */
+function gSchritteAn(id,port){
+  const adj=gNetz(),seen=new Set(),st=[nk(id,port)],out=[];
+  while(st.length){
+    const x=st.pop();
+    if(seen.has(x))continue;
+    seen.add(x);
+    const i=x.indexOf(':');
+    const c=comp(+x.slice(0,i));
+    if(c&&c!==comp(id)){
+      if(c.type==='gschritt'){if(out.indexOf(c.id)<0)out.push(c.id);continue;}
+      if(c.type==='gsprung'){
+        const z=gSchrittNr(c.cfg.ziel);
+        if(z&&out.indexOf(z.id)<0)out.push(z.id);
+        continue;
+      }
+      if(c.type==='gtrans')continue;      /* zwei Transitionen hintereinander: Schluss */
+    }
+    for(const y of adj[x]||[])st.push(y);
+  }
+  return out;
+}
+/* ---------- Werte aus der Anlage ----------
+   Ein Name in einer Bedingung meint entweder einen Schritt (X4) oder ein Bauteil
+   mit dieser Bezeichnung. */
+function gWert(name){
+  const nm=String(name||'').trim();
+  if(!nm)return false;
+  if(nm==='1')return true;
+  if(nm==='0')return false;
+  const mx=nm.match(/^X\s*(\d+)$/i);
+  if(mx){const z=gSchrittNr(mx[1]);return!!z&&gAktiv.has(z.id);}
+  /* Bezeichnungen vergleichen sich ohne Minuszeichen und ohne Gross/Klein */
+  const glatt=t=>String(t||'').replace(/^-/,'').toLowerCase();
+  const ziel=glatt(nm);
+  const c=state.comps.find(x=>glatt(x.label)===ziel);
+  if(!c)return false;
+  if(GEBERTYP.has(c.type)||c.type==='egrenz'||c.type==='esensor')return!!sensorActive(c);
+  if(c.type==='eschalter'||c.type==='ekontakt')return!!kontAn(c);
+  if(c.type==='elampe'||c.type==='relais'||c.type==='espule')return!!simElOn[c.id];
+  if(c.type==='ventil'){
+    /* Ein Signalglied meldet ueber seinen Arbeitsanschluss */
+    for(const p of['2','4'])if((simVals[nk(c.id,p)]||0)>0.3)return true;
+    return false;
+  }
+  if(c.type==='behaelter')return(simTankP[c.id]||0)>0.3;
+  if(c.type==='zylinder')return(simStroke[c.id]||0)>0.995;
+  for(const p of DEFS[c.type].ports(c.cfg))if((simVals[nk(c.id,p.n)]||0)>0.3)return true;
+  return false;
+}
+/* ---------- Bedingung lesen ----------
+   Ausdruck := Term ('+' Term)*      Term := Faktor (('·'|'*'|'&') Faktor)*
+   Faktor   := '/' Faktor | '(' Ausdruck ')' | Name mit Flanke, Zeit oder Ueberstrich */
+function gBedWahr(text,t){
+  const roh=String(text==null?'':text).trim();
+  if(!roh)return false;
+  let i=0;
+  const src=roh;
+  const weg=()=>{while(i<src.length&&/\s/.test(src[i]))i++;};
+  function ausdruck(){
+    let v=term();
+    for(;;){weg();
+      if(src[i]==='+'){i++;const r=term();v=v||r;}
+      else return v;}
+  }
+  function term(){
+    let v=faktor();
+    for(;;){weg();
+      if(src[i]==='·'||src[i]==='*'||src[i]==='&'){i++;const r=faktor();v=v&&r;}
+      else return v;}
+  }
+  function faktor(){
+    weg();
+    if(src[i]==='/'||src[i]==='!'){i++;return!faktor();}
+    if(src[i]==='('){i++;const v=ausdruck();weg();if(src[i]===')')i++;return v;}
+    return atom();
+  }
+  function atom(){
+    weg();
+    let flanke=0;
+    if(src[i]==='↑'){flanke=1;i++;}
+    else if(src[i]==='↓'){flanke=-1;i++;}
+    weg();
+    let wort='',ueber=false;
+    while(i<src.length&&!/[·*&+()\/!\s↑↓]/.test(src[i])){
+      if(src[i]===UEBER)ueber=true;else wort+=src[i];
+      i++;
+    }
+    if(!wort)return false;
+    /* Zeitbedingung in der Schreibweise der Norm: 5s/X4 */
+    const mz=wort.match(/^(\d+(?:[.,]\d+)?)s$/i);
+    if(mz&&src[i]==='/'){
+      i++;
+      let bez='';
+      while(i<src.length&&!/[·*&+()\s]/.test(src[i])){if(src[i]!==UEBER)bez+=src[i];i++;}
+      return gZeitWahr(parseFloat(mz[1].replace(',','.')),bez);
+    }
+    let v=gWert(wort);
+    if(flanke){
+      const alt=!!gFlanke[wort];
+      v=flanke>0?(v&&!alt):(!v&&alt);
+    }
+    return ueber?!v:v;
+  }
+  const r=ausdruck();
+  return!!r;
+}
+/* „5s/X4": erfuellt, sobald X4 seit fuenf Sekunden gesetzt ist */
+function gZeitWahr(sek,bez){
+  const mx=String(bez||'').match(/^X\s*(\d+)$/i);
+  if(mx){
+    const z=gSchrittNr(mx[1]);
+    if(!z||!gAktiv.has(z.id))return false;
+    return(simTime-(gSeit[z.id]||0))>=sek;
+  }
+  /* sonst zaehlt die Zeit, seit der genannte Wert 1 ist */
+  const an=gWert(bez);
+  if(!an){gStand[bez]=null;return false;}
+  if(gStand[bez]==null)gStand[bez]=simTime;
+  return(simTime-gStand[bez])>=sek;
+}
+/* Beim Start sind die Startschritte gesetzt */
+function gStart(){
+  gNetzC=null;gAktiv=new Set();gSeit={};gFlanke={};gStand={};
+  if(!gcOn())return;
+  for(const c of state.comps)if(c.type==='gschritt'&&c.cfg.start){gAktiv.add(c.id);gSeit[c.id]=0;}
+}
+/* Ein Takt der Kette. Erst alle schaltbereiten Transitionen sammeln, dann
+   gemeinsam schalten — sonst haengt das Ergebnis an der Reihenfolge. */
+function gTakt(){
+  if(!gcOn()||!gAktiv)return;
+  gNetzC=null;
+  const feuer=[];
+  for(const t of state.comps){
+    if(t.type!=='gtrans')continue;
+    const vor=gSchritteAn(t.id,'1');
+    if(!vor.length||!vor.every(id=>gAktiv.has(id)))continue;
+    if(!gBedWahr(t.cfg.bed,t))continue;
+    feuer.push({vor,nach:gSchritteAn(t.id,'2')});
+  }
+  /* Werte des Takts merken — daran erkennt der naechste die Flanken */
+  gFlankeMerk();
+  if(!feuer.length)return;
+  for(const f of feuer)for(const id of f.vor)gAktiv.delete(id);
+  for(const f of feuer)for(const id of f.nach)if(!gAktiv.has(id)){gAktiv.add(id);gSeit[id]=simTime;}
+}
+/* Jeden Namen, der in einer Bedingung vorkommt, einmal ablesen */
+function gFlankeMerk(){
+  const neu={};
+  for(const t of state.comps){
+    if(t.type!=='gtrans'&&t.type!=='gaktion')continue;
+    const txt=String((t.type==='gtrans'?t.cfg.bed:t.cfg.bed)||'');
+    txt.replace(/[^·*&+()\/!\s↑↓]+/g,w=>{
+      const wort=w.split(UEBER).join('');
+      if(wort&&!/^\d+(?:[.,]\d+)?s$/i.test(wort))neu[wort]=gWert(wort);
+      return w;
+    });
+  }
+  gFlanke=neu;
+}
+/* Die Namen, die in einer Bedingung vorkommen — ohne Zeitangaben */
+function gNamen(txt){
+  const out=[];
+  String(txt||'').replace(/[^·*&+()\/!\s↑↓]+/g,w=>{
+    const wort=w.split(UEBER).join('');
+    if(wort&&!/^\d+(?:[.,]\d+)?s$/i.test(wort)&&out.indexOf(wort)<0)out.push(wort);
+    return w;
+  });
+  return out;
+}
+/* Kennt der Editor diesen Namen? */
+function gKennt(nm){
+  const t=String(nm||'').trim();
+  if(t==='1'||t==='0')return true;
+  const mx=t.match(/^X\s*(\d+)$/i);
+  if(mx)return!!gSchrittNr(mx[1]);
+  const glatt=x=>String(x||'').replace(/^-/,'').toLowerCase();
+  return state.comps.some(c=>c.label&&glatt(c.label)===glatt(t));
+}
+/* Welche Aktionen sind gerade wirksam? Alles, was an einem gesetzten Schritt haengt. */
+function gAktionAktiv(a){
+  if(!gAktiv||!gAktiv.size)return false;
+  const adj=gNetz(),seen=new Set(),st=[nk(a.id,'1')];
+  while(st.length){
+    const x=st.pop();
+    if(seen.has(x))continue;
+    seen.add(x);
+    const i=x.indexOf(':');
+    const c=comp(+x.slice(0,i));
+    if(c&&c.type==='gschritt')return gAktiv.has(c.id);
+    if(c&&c.type==='gtrans')continue;
+    for(const y of adj[x]||[])st.push(y);
+  }
+  return false;
 }
 /* Alles, was zum GRAFCET-Plan gehoert — danach entscheidet sich die Seite */
 const GRPARTS=new Set(['gschritt','gtrans','gaktion','gverz','gsprung']);
@@ -6587,6 +6829,17 @@ function renderProps(){
         `<div style="flex:1"><label>Zeit</label><input type="text" data-gzt="t" value="5s" size="4"></div>`+
         `<div style="flex:1"><label>nach Schritt</label><input type="text" data-gzt="x" value="${esc(gNaechsterSchritt(c))}" size="4"></div>`+
         '<button type="button" data-gzt="setz" title="Als Bedingung eintragen: 5s/X4">einsetzen</button></div>';
+      /* Was der Editor in der Bedingung wiederfindet — sonst sucht man lange */
+      {
+        const nn=gNamen(c.cfg.bed);
+        if(nn.length)body+='<p class="muted" style="font-size:11.5px">Im Plan gefunden: '+
+          nn.map(x=>gKennt(x)
+            ?`<b>${esc(x)}</b>&nbsp;✓`
+            :`<b style="color:var(--sel)">${esc(x)}</b>&nbsp;?`).join(' · ')+
+          (nn.every(gKennt)?'':'<br>Mit <b>?</b> gekennzeichnete Namen gibt es im Plan nicht — '+
+            'sie gelten immer als nicht erfüllt. Gemeint ist die Bezeichnung eines Bauteils '+
+            '(z. B. <b>-BG1</b>) oder ein Schritt (<b>X2</b>).')+'</p>';
+      }
       body+='<p class="muted" style="font-size:11.5px">Die Leiste setzt an der Schreibmarke ein. '+
         'Der Überstrich legt sich über das, was markiert ist — ohne Markierung über das letzte Wort. '+
         '<b>X4</b> heißt „Schritt 4 ist gesetzt", <b>↑b1</b> die steigende Flanke.</p>';
@@ -8063,6 +8316,7 @@ function simStep(){
       for(const k of tanks)addQ(k,-cd.q*volOf(k)/vs,null);
     }
   }
+  gTakt();
   simLogTick();
   updClock();
   render();
@@ -8079,6 +8333,7 @@ function startSim(){
   simElOn={};simElT={};simElLive=new Set();simElGnd=new Set();simElShort=new Set();simElFluss=new Set();simElFlack=false;
   simInfoId=null;simInfoPin=false;
   simLogReset();
+  gStart();
   simTabIdx=activeTab;
   for(const c of state.comps)if(c.type==='ventil')simPos[c.id]=restPos(c);
   for(const sv of[svgP,svgE])sv.classList.add('simming');
@@ -8092,6 +8347,7 @@ function startSim(){
   simTick();
 }
 function stopSim(){
+  gAktiv=new Set();gSeit={};gFlanke={};gStand={};gNetzC=null;
   if(!simOn)return;
   simOn=false;
   simLogReset();
