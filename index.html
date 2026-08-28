@@ -2286,6 +2286,22 @@ function bauInfo(c,dups){
 /* bx = abweichender Rahmen (z. B. nur für die Bezeichnung), sonst der Trefferrahmen */
 /* Aufbaufehler, die still bleiben würden: eine Betätigung, die nie ausgelöst werden kann */
 function bauWarn(c){
+  /* GRAFCET: zwischen zwei Schritten steht immer eine Transition, sonst schaltet
+     nichts weiter. `gSchritteAn` haelt an jeder Transition an — findet es von
+     einem Schritt aus trotzdem einen Schritt, fehlt sie. */
+  if(c.type==='gschritt'){
+    const nach=gSchritteAn(c.id,'2');
+    if(nach.length){
+      const nn=nach.map(id=>{const z=comp(id);return'Schritt '+(z?z.cfg.nr:'?');}).join(', ');
+      return'Zwischen zwei Schritten muss eine Transition stehen — hier führt die '+
+        'Wirkverbindung ohne eine solche zu '+nn+'. Die Marke bliebe hier stehen.';
+    }
+  }
+  if(c.type==='gtrans'){
+    const vor=gSchritteAn(c.id,'1'),nach=gSchritteAn(c.id,'2');
+    if(!vor.length)return'Vor dieser Transition liegt kein Schritt — sie kann nie freigegeben werden.';
+    if(!nach.length)return'Hinter dieser Transition liegt kein Schritt — sie führt ins Leere.';
+  }
   if(c.type==='ventil'&&c.cfg){
     for(const sd of['L','R']){
       const ga=geberAct(sideActs(c,sd));
@@ -5821,6 +5837,9 @@ function render(){
   if(symMode){renderSymCanvas();return;}
   simView=simOn&&activeTab===simTabIdx;
   pruneWires();
+  /* Das Netz der Wirkverbindungen gilt nur fuer den Stand, mit dem es gebaut wurde —
+     bei jedem Neuzeichnen also verwerfen. */
+  gNetzC=null;
   pfeilAnker();
   elRefresh();
   if(pending&&!absPort(pending))pending=null;
