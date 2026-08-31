@@ -1013,6 +1013,11 @@ g.comp{cursor:move}
 #frmBar button{padding:4px 6px;line-height:1}
 #frmBar button.picking{outline:2px solid #e5534b;outline-offset:-1px;color:#e5534b}
 /* Die Feld-Knoepfe tragen die Farbe ihres Plans — wie die Knoepfe oben in der Leiste */
+/* Das Schriftfeld auf dem Blatt */
+.pschrift rect{fill:var(--paper);stroke:var(--frame);stroke-width:1.1}
+.pschrift text{font-family:system-ui,sans-serif;fill:var(--ink);stroke:none}
+.pschrift .s1{font-weight:600}
+.pschrift .s2{fill:var(--lbl)}
 #frmWsd{color:var(--akzw)}
 #frmGc{color:var(--akzg)}
 #frmBar button#frmWsd.picking{outline-color:var(--akzw);color:var(--akzw)}
@@ -1322,6 +1327,7 @@ g.comp{cursor:move}
       <button id="frmRot" title="Hoch-/Querformat wechseln (Mitte bleibt)"></button>
       <button id="frmWsd" title="Feld für das Weg-Schritt-Diagramm aufs Blatt legen"></button>
       <button id="frmGc" title="Feld für den GRAFCET aufs Blatt legen"></button>
+      <button id="frmTitel" title="Schriftfeld unten rechts: Zeichen, Name, Plan und Datum"></button>
       <button id="frmPrint" title="Drucken / als PDF speichern"></button>
       <button id="frmDel" title="Druckrahmen entfernen"></button>
     </div>
@@ -1356,6 +1362,10 @@ const APPICON=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`
    zum Groessesetzen. */
 const APPMARK=APPICON.replace('<svg ','<svg class="applogo" ')
   .replace('id="fm"','id="fmk"').split('url(#fm)').join('url(#fmk)');
+/* Dasselbe noch einmal fuers Schriftfeld auf dem Blatt — ohne die aeussere Huelle,
+   damit es sich in die Zeichenflaeche einsetzen laesst, und mit dritter Kennung. */
+const APPBLATT=APPICON.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')
+  .replace('id="fm"','id="fmb"').split('url(#fm)').join('url(#fmb)');
 (function(){
   try{
     const svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(APPICON);
@@ -6696,6 +6706,10 @@ function renderPane(pane){
        und liest sich bei jedem Format gleich. Nach unten begrenzt, damit winzige
        Rahmen noch eine lesbare Beschriftung behalten. */
     const fs=Math.max(11,Math.min(f.w,f.h)/28);
+    /* Zuerst das Schriftfeld: es steht ausserhalb der Rahmengruppe, weil die beim
+       Drucken entfernt wird. Auf dem geteilten Blatt traegt es die zweite Haelfte. */
+    if(state.schriftfeld!==false&&(pane===2||(epOn()?pane===1:pane===0)))
+      s+=schriftfeldSvg(f,fs);
     s+=`<g id="printFrame${pane}"><rect class="pframe" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}"/>`;
     /* Die Naht zwischen den beiden Planfeldern gehoert aufs Hauptblatt. Das eigene
        Blatt des GRAFCET traegt nur die Schrittkette. */
@@ -6954,6 +6968,13 @@ function positionFrmBar(){
     bw.title=state.wframe?'Feld für das Weg-Schritt-Diagramm entfernen'
       :'Feld für das Weg-Schritt-Diagramm aufs Blatt legen';
   }
+  const bt=el('frmTitel');
+  if(bt){
+    bt.classList.toggle('picking',state.schriftfeld!==false);
+    bt.title=state.schriftfeld!==false
+      ?'Schriftfeld unten rechts entfernen'
+      :'Schriftfeld unten rechts aufs Blatt setzen: Zeichen, Name, Plan und Datum';
+  }
   const bg=el('frmGc');
   if(bg){
     bg.style.display=gcOn()?'':'none';
@@ -6977,6 +6998,24 @@ function rotateFrame(){
   /* Die zweite Seite behält ihre Mitte — sonst wandert der Ausschnitt beim Drehen weg */
   if(e){e.x=Math.round(ex-f.w/2);e.y=Math.round(ey-f.h/2);}
   render();
+}
+/* Das Schriftfeld unten rechts auf dem Blatt: Zeichen, Name, Plan und Datum.
+   Die Masse haengen an der Schriftgroesse des Blattes, damit es bei jedem Format
+   gleich aussieht. */
+function schriftfeldSvg(f,fs){
+  const h=Math.max(24,fs*2.8),b=Math.max(140,Math.min(f.w*0.36,fs*16));
+  const x=f.x+f.w-b-fs*0.6,y=f.y+f.h-h-fs*0.6;
+  const m=h*0.6,lx=x+h*0.2+m+fs*0.5;
+  const name=(tabs[activeTab]&&tabs[activeTab].name)||'';
+  const d=new Date();
+  const zz=v=>('0'+v).slice(-2);
+  const datum=zz(d.getDate())+'.'+zz(d.getMonth()+1)+'.'+d.getFullYear();
+  return`<g class="pschrift">`+
+    `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${b.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs*0.3).toFixed(1)}"/>`+
+    `<svg x="${(x+h*0.2).toFixed(1)}" y="${(y+(h-m)/2).toFixed(1)}" width="${m.toFixed(1)}" height="${m.toFixed(1)}" viewBox="0 0 64 64">${APPBLATT}</svg>`+
+    `<text class="s1" x="${lx.toFixed(1)}" y="${(y+h*0.45).toFixed(1)}" style="font-size:${(fs*0.95).toFixed(1)}px">FluidMotion Editor</text>`+
+    `<text class="s2" x="${lx.toFixed(1)}" y="${(y+h*0.83).toFixed(1)}" style="font-size:${(fs*0.78).toFixed(1)}px">${esc(name)}${name?' · ':''}${datum}</text>`+
+    `</g>`;
 }
 /* Inhalt einer Zeichenfläche ohne Bedienhilfen */
 function printBody(sv){
@@ -9426,6 +9465,10 @@ function renderWSD(){
      sie mit der Zeichnung und man sieht sie kaum noch. */
   wsdAusschnitt(W,H);
   const wsc=(viewW.w>0)?(svgW.getBoundingClientRect().width||viewW.w)/viewW.w:1;
+  /* Zeicheneinheiten je Bildschirmpunkt — damit lassen sich Trefferflaechen in
+     Bildschirmmass angeben, statt mit der Zeichnung zu schrumpfen. */
+  const uW=wsc>0?1/wsc:1;
+  const punkte=p=>p*uW;
   /* Dasselbe Verhaeltnis wie die kraeftigen Punkte im pneumatischen Plan: dort steht
      ein Radius von 1,05 auf einem Abstand von 20 (jeder zweite Rasterpunkt). Genau
      das gilt hier — 1,05 auf WR=20. Der Radius waechst also beim Hineinzoomen mit;
@@ -9482,7 +9525,8 @@ function renderWSD(){
        `<title>Eingabeelement verschieben</title></circle>`+
        ((wsdTool==='sig'||wsdSig)
          ?`<circle class="wanch" data-anch="${-1-si}.0" cx="${sp.x}" cy="${sp.y}" r="7"><title>Signallinie von hier beginnen</title></circle>`:'')+
-       `<g class="wdel" data-wstartweg="${si}"><circle class="dh" cx="${sp.x-22}" cy="${sp.y}" r="9"/>`+
+       `<g class="wdel" data-wstartweg="${si}"><circle class="dh" cx="${sp.x-22}" cy="${sp.y}"`+
+       ` r="${Math.max(9,punkte(13)).toFixed(0)}"/>`+
        `<circle cx="${sp.x-22}" cy="${sp.y}" r="6.5"/>`+
        `<line x1="${sp.x-25}" y1="${sp.y-3}" x2="${sp.x-19}" y2="${sp.y+3}"/>`+
        `<line x1="${sp.x-19}" y1="${sp.y-3}" x2="${sp.x-25}" y2="${sp.y+3}"/>`+
@@ -9519,7 +9563,9 @@ function renderWSD(){
     /* Der Treffkreis ist deutlich größer als das gezeichnete Kreuz — bei kleinem
        Diagramm wäre es sonst nur ein paar Bildschirmpunkte groß. */
     s+=`<g class="wdel" data-del="${ri}" transform="translate(${xn+20},${oben(ri)+G.RH/2})">`+
-      `<title>Zeile entfernen</title><circle class="dh" r="${(G.RH/2).toFixed(0)}"/>`+
+      `<title>Zeile entfernen</title>`+
+      `<ellipse class="dh" rx="${Math.max(G.RH/2,punkte(14)).toFixed(0)}"`+
+      ` ry="${Math.min(G.RH/2,Math.max(16,punkte(14))).toFixed(0)}"/>`+
       '<circle r="9.5"/><path d="M-3.8,-3.8 L3.8,3.8 M3.8,-3.8 L-3.8,3.8"/></g>';
     s+=`<text class="wlvl" x="${xv-6}" y="${y1(ri)+4}">1</text>`;
     s+=`<text class="wlvl" x="${xv-6}" y="${y0(ri)+4}">0</text>`;
@@ -13444,6 +13490,7 @@ el('icSim').innerHTML=ICO.sim;
 el('frmRot').innerHTML=ICO.rotate;
 el('frmWsd').innerHTML=ICO.diag;
 el('frmGc').innerHTML=ICO.grafcet;
+el('frmTitel').innerHTML=ICO.notiz;
 el('frmPrint').innerHTML=ICO.print;
 el('frmDel').innerHTML=ICO.x;
 el('symTools').addEventListener('click',e=>{
@@ -13472,6 +13519,11 @@ el('symStepSel').addEventListener('change',e=>{symStep=parseFloat(e.target.value
 el('frmRot').addEventListener('click',rotateFrame);
 el('frmWsd').addEventListener('click',toggleWFrame);
 el('frmGc').addEventListener('click',toggleGFrame);
+el('frmTitel').addEventListener('click',()=>{
+  pushUndo();
+  state.schriftfeld=state.schriftfeld===false;
+  render();positionFrmBar();
+});
 el('frmPrint').addEventListener('click',doPrint);
 el('frmDel').addEventListener('click',()=>{state.frame=null;state.wframe=null;state.gframe=null;render();renderTabs();});
 el('spdCombo').querySelector('.cbtn').innerHTML=ICO.chev;
