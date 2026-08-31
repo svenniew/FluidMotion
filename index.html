@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Pneumatik-Editor</title>
+<title>FluidMotion Editor</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#fbfcfd; --text:#22303c; --muted:#6b7885;
@@ -677,8 +677,17 @@ body.wsdpick #paneL,body.wsdpick #paneE{cursor:copy}
 h1{font-size:var(--fs-kopf);margin:0 0 10px;letter-spacing:.01em}
 /* Der Name steht als erstes in der oberen Leiste — dann braucht die linke Leiste
    nichts mehr zu tragen als ihre Docks und kann ganz zugehen. */
-#tabbar .apptitel{font-size:var(--fs-titel);font-weight:600;letter-spacing:.01em;
-  padding:0 10px 0 3px;white-space:nowrap;user-select:none;color:var(--text)}
+#tabbar .apptitel{display:flex;align-items:center;gap:6px;font-size:var(--fs-titel);
+  font-weight:600;letter-spacing:.01em;padding:0 10px 0 3px;white-space:nowrap;
+  user-select:none;color:var(--text)}
+#tabbar .applogo{width:19px;height:19px;flex-shrink:0;display:block;border-radius:5px}
+/* „Fluid" in der Schriftfarbe, „Motion" im Verlauf des Zeichens, „Editor" als
+   gesperrte Beizeile — wie im Entwurf. */
+#tabbar .mname{font-style:italic}
+#tabbar .mmotion{background:linear-gradient(100deg,#1f6fe0 15%,#15c0a4 85%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+#tabbar .medit{font-size:var(--fs-mikro);font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);margin-left:2px}
 h3{font-size:var(--fs-titel);margin:0 0 10px}
 .grp{font-size:var(--fs-mikro);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:14px 0 4px}
 button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:5px 9px;cursor:pointer;transition:border-color .12s,background .12s}
@@ -1213,7 +1222,7 @@ g.comp{cursor:move}
       <li>„Bibliothek" öffnet die rechte Leiste: Auswahl als <b>Schnellbaustein</b> speichern (z.&nbsp;B. „Oder-Schaltung") und über die Plus-Schaltfläche beliebig oft wieder platzieren.</li>
       <li>Pläne lassen sich dort ablegen, umbenennen, in neuen Tabs öffnen sowie einzeln (Häkchen) oder komplett exportieren und importieren — Importiertes erscheint erst in der Liste, ohne sich zu öffnen.</li>
       <li>Die Reihenfolge der Einträge lässt sich per Ziehen (Griff links bzw. ganze Zeile) innerhalb der jeweiligen Liste ändern.</li>
-      <li>Beim Speichern schlägt der Dateidialog den Dokumente-Ordner vor — dort z.&nbsp;B. einen Ordner „Pneumatik-Editor" anlegen; der Dialog merkt sich den zuletzt genutzten Ort.</li>
+      <li>Beim Speichern schlägt der Dateidialog den Dokumente-Ordner vor — dort z.&nbsp;B. einen Ordner „FluidMotion Editor" anlegen; der Dialog merkt sich den zuletzt genutzten Ort.</li>
     </ul></details><details class="hsec"><summary>Simulation</summary><ul>
       <li>„Simulation starten" gibt Druck auf die Quellen: Die Luft breitet sich sichtbar aus, druckführende Leitungen werden hervorgehoben.</li>
       <li>Drücke werden in <b>bar</b> gerechnet (0–6): Quellen liefern einstellbaren Druck, Drosseln lassen nur einen Anteil durch; Zylinder (Mindestdruck), druckbetätigte Ventile und Druckschaltventil (Ansprech-/Schaltdruck) sind konfigurierbar. Leitungen werden je nach Druck unterschiedlich kräftig hervorgehoben; Zeiger über Leitung, Anschluss oder Zylinder zeigt den anliegenden Druck.</li>
@@ -1312,6 +1321,11 @@ const APPICON=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`
   +`<rect x="11" y="27" width="15" height="7.5" rx="2.5"/></g>`
   +`<g transform="translate(2 0) skewX(-9)" fill="none" stroke="url(#fm)" stroke-width="8.5"`
   +` stroke-linejoin="round" stroke-linecap="round"><path d="M36,52 V21 l9,13 9,-13 V52"/></g></svg>`;
+/* Dasselbe Zeichen inline fuer die Kopfzeile: eigene Kennung fuer den Verlauf,
+   damit sie sich nicht mit einer zweiten im Dokument beisst, und eine Klasse
+   zum Groessesetzen. */
+const APPMARK=APPICON.replace('<svg ','<svg class="applogo" ')
+  .replace('id="fm"','id="fmk"').split('url(#fm)').join('url(#fmk)');
 (function(){
   try{
     const svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(APPICON);
@@ -1345,7 +1359,7 @@ const APPICON=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`
     l.type='image/svg+xml';l.href=svgUrl;
     const at=document.createElement('link');at.rel='apple-touch-icon';at.href=png;
     document.head.appendChild(at);
-    const man={name:'Pneumatik-Editor',short_name:'Pneumatik',display:'standalone',
+    const man={name:'FluidMotion Editor',short_name:'FluidMotion',display:'standalone',
       background_color:'#0a111c',theme_color:'#0a111c',
       icons:[{src:png,sizes:'256x256',type:'image/png'}]};
     const lm=document.createElement('link');
@@ -11033,7 +11047,7 @@ applyTheme();
    sonst nicht, dass die Simulation noch mitrechnet. Geschrieben wird nur bei Änderung. */
 let titelLetzt='';
 function updTitle(){
-  let t='Pneumatik-Editor';
+  let t='FluidMotion Editor';
   if(simOn){
     const pn=(tabs[simTabIdx]&&tabs[simTabIdx].name)||'';
     t=(simPaused?'\u23F8 ':'\u25B6 ')+(pn?pn+' \u00b7 ':'')+t;
@@ -11044,7 +11058,9 @@ function updTitle(){
 }
 function renderTabs(){
   updTitle();
-  el('tabbar').innerHTML='<span class="apptitel">Pneumatik-Editor</span>'+tabs.map((t,i)=>
+  el('tabbar').innerHTML='<span class="apptitel">'+APPMARK+
+    '<span class="mname">Fluid<span class="mmotion">Motion</span></span>'+
+    '<span class="medit">Editor</span></span>'+tabs.map((t,i)=>
     `<div class="tab${(!symMode&&i===activeTab)?' act':''}${simOn&&i===simTabIdx?' simtab':''}" data-tab="${i}" title="Doppelklick = umbenennen"><span>${esc(t.name)}</span><button class="tclose" data-tclose="${i}" title="Plan schließen">${ICO.x}</button></div>`
   ).join('')+`<button id="tabAdd" title="Neuer Plan">${ICO.plus}</button>`+
   (symMode?`<div class="tab symtab act" title="Symbol-Editor"><span>Symbole</span><button class="tclose" id="symTabClose" title="Symbol-Editor schließen">${ICO.x}</button></div>`:'')+
@@ -11226,7 +11242,7 @@ async function saveFile(suggested,data){
   try{
     if(window.showSaveFilePicker){
       const h=await showSaveFilePicker({suggestedName:suggested,id:'pneumatik',startIn:'documents',
-        types:[{description:'Pneumatik-Editor JSON',accept:{'application/json':['.json']}}]});
+        types:[{description:'FluidMotion Editor JSON',accept:{'application/json':['.json']}}]});
       const w=await h.createWritable();
       await w.write(data);await w.close();
       return;
@@ -11954,7 +11970,7 @@ function aufgRender(force){
   if(aufgFirst){
     aufgPut('<header data-dockdrag="aufgBox"><span>Willkommen</span>'+
       '<button class="close" id="btnAufgClose" title="Schließen">×</button></header>'+
-      '<div class="welc"><p>Dieser Editor zeichnet und simuliert pneumatische Schaltpläne. '+
+      '<div class="welc"><p>FluidMotion zeichnet und simuliert pneumatische Schaltpläne. '+
       'Wenn du magst, führt dich ein Tutorial in 16 Schritten durch die Grundlagen: Es beginnt mit Quelle, Ventil und Zylinder, '+
       'und mit jeder gelösten Lektion kommen neue Bauteile und Betätigungen dazu.</p>'+
       '<p class="ahint">Du kannst das Tutorial jederzeit über den Knopf „Aufgaben" starten und wieder verlassen.</p>'+
@@ -12083,7 +12099,7 @@ function exportLib(all){
     });
     if(!ss.length&&!pp.length){alert('Nichts angehakt — Schnellbausteine/Pläne zuerst in der Liste auswählen.');return;}
   }
-  saveFile(all?'pneumatik-bibliothek.json':'pneumatik-bibliothek-auswahl.json',
+  saveFile(all?'fluidmotion-bibliothek.json':'fluidmotion-bibliothek-auswahl.json',
     JSON.stringify({typ:'pneumatik-bibliothek',snippets:ss,plans:pp},null,1));
 }
 function importItem(arr,item,contentOf){
