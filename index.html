@@ -1051,10 +1051,21 @@ g.comp{cursor:move}
 .layf .ic{width:15px;height:15px}
 .layf.ziel{background:color-mix(in srgb,var(--accent) 26%,var(--panel));border-color:var(--accent)}
 .laytip{font-size:var(--fs-mini);margin:9px 0 0}
+/* Das Notizblatt fuellt sein Dock aus; getippt wird in Grundschrift, damit es
+   sich liest wie ein Zettel und nicht wie Quelltext. */
+#notizBox{display:flex;flex-direction:column;min-height:0}
+#notizFeld{flex:1;min-height:150px;width:100%;box-sizing:border-box;resize:none;
+  font:var(--fs-text)/1.5 system-ui,sans-serif;color:var(--text);background:var(--paper);
+  border:1px solid var(--border);border-radius:8px;padding:9px 10px;outline:none}
+#notizFeld:focus{border-color:var(--accent)}
 #printArea{display:none;
   --ink:#000;--paper:#fff;--wire:#000;--wireoff:#666;--grid:#aaa;--muted:#333;
   --inkmuted:#555;--lbl:#333;--accent:#000;--sel:#000;--kb:#000;--elakz:#000;
-  --link:#000;--frame:#000;--wpf:#000;--hot:#000;--border:#888;--text:#000}
+  --link:#000;--frame:#000;--wpf:#000;--hot:#000;--border:#888;--text:#000;
+  /* Papier ist immer weiss: die dunklen Toene, auch wenn der Bildschirm dunkel steht */
+  --tf-rot:#c62f24;--tf-orange:#bd6300;--tf-gelb:#8a6c00;--tf-limette:#5c8a00;
+  --tf-gruen:#1e7a45;--tf-tuerkis:#0d767d;--tf-blau:#2160c4;--tf-violett:#6d3fc0;
+  --tf-magenta:#ad2a76;--tf-braun:#7a5230;--tf-grau:#6b7280}
 #printArea .wslbl text,#printArea .wslbl.ok text,#printArea .wslbl.falsch text{fill:#000}
 #printArea .wsig{opacity:1}
 @media print{
@@ -1200,7 +1211,7 @@ g.comp{cursor:move}
 
 <div id="mid">
   <div id="canvasWrap"><div id="paneL"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="p"></div></div><div id="split" title="Grenze verschieben"></div><div id="paneR"><div id="paneE"><svg id="svgE" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="e"></div></div><div id="splitH" title="Grenze verschieben"></div><div id="paneW"><div class="panetag" data-ph="w"></div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="paneA"></div><div id="splitA" title="Grenze verschieben"></div><div id="paneG"><svg id="svgG" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="g"></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="layMenu"></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 09.09.2026 &middot; 11:10</span><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div><div id="notizBox" class="dock dockpanel"><header data-dockdrag="notizBox"><span>Notizen</span><span class="muted" id="notizStand" style="font-size:11px;margin-left:8px"></span><button class="close" id="btnNotizClose" title="Schließen">×</button></header><textarea id="notizFeld" spellcheck="false" placeholder="Regeln, Merksätze, Erinnerungen …&#10;&#10;Was hier steht, bleibt beim nächsten Öffnen stehen."></textarea></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 09.09.2026 &middot; 11:10</span><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -1380,10 +1391,44 @@ const APPMARK=APPICON.replace('<svg ','<svg class="applogo" ')
     document.head.appendChild(lm);
   }catch(e){}
 })();
+/* ---------- Notizen ----------
+   Das Blatt gehoert zum Editor, nicht zum einzelnen Plan: eigener Schluessel,
+   gespeichert kurz nach dem Tippen. */
+const NOTIZKEY='pneu-notiz';
+let notizUhr=null;
+function notizStand(txt){
+  const a=el('notizStand'),f=el('notizFeld');
+  if(!a)return;
+  if(txt){a.textContent=txt;return;}
+  const t=((f&&f.value)||'').trim();
+  const w=t?t.split(/\s+/).length:0;
+  a.textContent=w?(w===1?'1 Wort · gesichert':w+' Wörter · gesichert'):'noch nichts notiert';
+}
+function notizSichern(){
+  const f=el('notizFeld');
+  if(!f)return;
+  try{localStorage.setItem(NOTIZKEY,f.value);}catch(e){}
+  notizStand();
+}
+function notizLaden(){
+  const f=el('notizFeld');
+  if(!f)return;
+  try{f.value=localStorage.getItem(NOTIZKEY)||'';}catch(e){}
+  notizStand();
+  f.addEventListener('input',()=>{
+    notizStand('wird gesichert …');
+    clearTimeout(notizUhr);
+    notizUhr=setTimeout(notizSichern,400);
+  });
+  f.addEventListener('blur',notizSichern);
+  window.addEventListener('beforeunload',notizSichern);
+}
 const KEY='pneumatik-editor-v1';
 /* Einheitliche Strich-Icons statt Emoji */
 const SVGI=p=>`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${p}</svg>`;
 const ICO={
+  notiz:SVGI('<path d="M3.4 2.2h6.4l2.8 2.8v8.8H3.4z"/><path d="M9.6 2.4v3h3"/>'+
+    '<path d="M5.6 8h5M5.6 10.6h3.4"/>'),
   book:SVGI('<path d="M2 3h3.6a2 2 0 0 1 2 2v8.2a2 2 0 0 0-2-1.6H2z"/><path d="M14 3h-3.6a2 2 0 0 0-2 2v8.2a2 2 0 0 1 2-1.6H14z"/>'),
   liste:SVGI('<path d="M6.4 3.6h7.4M6.4 8h7.4M6.4 12.4h7.4"/><path d="M2.1 3.7l1 1 1.7-2M2.1 8.1l1 1 1.7-2M2.1 12.5l1 1 1.7-2"/>'),
   bolt:SVGI('<path d="M9.3 1.7 4.2 8.7h3.3l-.8 5.6 5.1-7H8.5z"/>'),
@@ -1933,16 +1978,16 @@ let libW=360,palW=334,barDrag=null;
    Wo welches steckt, gilt fuer den ganzen Browser — nicht je Blatt. */
 /* Sechs Docks: die drei Baukaesten haengen je an einem Plan, die drei Fenster
    (Bibliothek, Aufgaben, Bedienung) gehen ueber ihre Knoepfe auf und zu. */
-const DOCKID=['simBox','palP','palE','palW','palG','lib','aufgBox','helpBox'];
+const DOCKID=['simBox','palP','palE','palW','palG','lib','aufgBox','notizBox','helpBox'];
 const DOCKPLAN={palP:'p',palE:'e',palW:'w',palG:'g'};
-const DOCKSTD={simBox:'links',palP:'links',palE:'links',palW:'links',palG:'links',lib:'rechts',aufgBox:'rechts',helpBox:'rechts'};
+const DOCKSTD={simBox:'links',palP:'links',palE:'links',palW:'links',palG:'links',lib:'rechts',aufgBox:'rechts',notizBox:'rechts',helpBox:'rechts'};
 const DOCKNAME={simBox:'Simulation',palP:'Pneumatik',palE:'Elektropneumatik',palW:'Funktionsdiagramm',
-  palG:'GRAFCET',lib:'Bibliothek',aufgBox:'Aufgaben',helpBox:'Bedienung'};
+  palG:'GRAFCET',lib:'Bibliothek',aufgBox:'Aufgaben',notizBox:'Notizen',helpBox:'Bedienung'};
 /* Die Knopf-Namen der drei Fenster und ihre Kennung */
-const PANELS={lib:'lib',aufg:'aufgBox',hilfe:'helpBox'};
+const PANELS={lib:'lib',aufg:'aufgBox',notiz:'notizBox',hilfe:'helpBox'};
 /* Die Simulation ist immer da — sie laesst sich verschieben, aber nicht schliessen.
    Die drei Baukaesten dagegen kann man zuklappen; der Knopf am Plan holt sie zurueck. */
-let dockAuf={simBox:true,lib:false,aufgBox:false,helpBox:false};
+let dockAuf={simBox:true,lib:false,aufgBox:false,notizBox:false,helpBox:false};
 let dockZu={palP:false,palE:false,palW:false,palG:false};
 const PANEID={p:'paneL',e:'paneE',w:'paneW',g:'paneG'};
 const palBox=id=>{const d=el(id);return d?d.querySelector('.pbox'):null;};
@@ -3549,6 +3594,20 @@ const GZEICHEN=[
   ['1','immer erfüllt']
 ];
 /* Die Leiste zu einem Eingabefeld */
+/* Derselbe Ton wie im Plan — fuer die Anzeige im Fenster. Was kein Bauteil ist
+   (die 1, ein Schritt X4), bleibt in der Schriftfarbe. */
+function gFarbeVon(nm){
+  if(state.gfarb===false)return'var(--text)';
+  const glatt=x=>String(x||'').replace(/^-/,'').toLowerCase();
+  if(!state.comps.some(c=>c.label&&glatt(c.label)===glatt(nm)))return'var(--text)';
+  return`var(--tf-${gNameFarbe(nm)})`;
+}
+/* Der Schalter fuer die farbigen Namen — er gilt fuer den ganzen Plan und steht
+   deshalb in jedem GRAFCET-Fenster gleich. */
+function gFarbSchalter(){
+  return`<label class="chk"><input type="checkbox" data-k="gfarb"${state.gfarb!==false?' checked':''}>`+
+    ` Bezeichnungen aus dem Plan farbig</label>`;
+}
 function zeichenHtml(k){
   return`<div class="zeichen" data-zfeld="${k}">`+
     GZEICHEN.map(z=>`<button type="button" data-zein="${z[0]}" title="${esc(z[1])}"`+
@@ -3638,14 +3697,47 @@ function gNaechsterSchritt(t){
 const UEBER='\u0305';
 /* Ein Text mit Ueberstrichen wird zu tspans: die ueberstrichenen Stellen bekommen
    einen echten durchgehenden Strich statt vieler kombinierender Zeichen. */
+/* Toene fuer die Namen. Alle stammen aus der Textfarbpalette und sind damit
+   fuer hell und dunkel abgestimmt; Gelb und Grau fehlen absichtlich (zu blass
+   neben dem Lila des GRAFCET). */
+const GFARBTOENE=['blau','gruen','orange','magenta','tuerkis','braun','limette','rot'];
+/* Derselbe Name bekommt immer denselben Ton — sonst waere die Farbe keine Hilfe. */
+function gNameFarbe(nm){
+  const t=String(nm||'').replace(/^-/,'').toLowerCase();
+  let h=5381;
+  for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;
+  return GFARBTOENE[h%GFARBTOENE.length];
+}
+/* Ein Name im Text: fuehrendes Minus, dann Buchstaben und Ziffern. */
+const GNAMERE=/-?[A-Za-z][A-Za-z0-9]*/g;
 function gBedText(t){
   const st=String(t==null?'':t);
-  let o='',lauf='',neg=false,offen=false;
-  const raus=()=>{
-    if(!lauf)return;
-    o+=neg?`<tspan style="text-decoration:overline">${esc(lauf)}</tspan>`:esc(lauf);
-    lauf='';
+  const farbig=state.gfarb!==false;
+  let o='',lauf='',neg=false;
+  /* Ein Stueck Text ausgeben: was ein Name aus dem Plan ist, bekommt seinen Ton. */
+  const stueck=(txt,ueber)=>{
+    if(!txt)return'';
+    const stil=ueber?'text-decoration:overline':'';
+    if(!farbig)return stil?`<tspan style="${stil}">${esc(txt)}</tspan>`:esc(txt);
+    let r='',zu=0;
+    GNAMERE.lastIndex=0;
+    let m;
+    while((m=GNAMERE.exec(txt))){
+      const nm=m[0];
+      /* '1' und '0' sind keine Namen, Schrittvariablen (X4) faerben wir nicht ein */
+      if(!/^X\d+$/i.test(nm)&&gKennt(nm)&&state.comps.some(c=>c.label&&
+          c.label.replace(/^-/,'').toLowerCase()===nm.replace(/^-/,'').toLowerCase())){
+        const vor=txt.slice(zu,m.index);
+        if(vor)r+=stil?`<tspan style="${stil}">${esc(vor)}</tspan>`:esc(vor);
+        r+=`<tspan style="fill:var(--tf-${gNameFarbe(nm)})${stil?';'+stil:''}">${esc(nm)}</tspan>`;
+        zu=m.index+nm.length;
+      }
+    }
+    const rest=txt.slice(zu);
+    if(rest)r+=stil?`<tspan style="${stil}">${esc(rest)}</tspan>`:esc(rest);
+    return r;
   };
+  const raus=()=>{o+=stueck(lauf,neg);lauf='';};
   for(let i=0;i<st.length;i++){
     const ch=st[i];
     if(ch===UEBER)continue;
@@ -7548,12 +7640,13 @@ function renderProps(){
         const nn=gNamen(c.cfg.bed);
         if(nn.length)body+='<p class="muted" style="font-size:11.5px">Im Plan gefunden: '+
           nn.map(x=>gKennt(x)
-            ?`<b>${esc(x)}</b>&nbsp;✓`
+            ?`<b style="color:${gFarbeVon(x)}">${esc(x)}</b>&nbsp;✓`
             :`<b style="color:var(--sel)">${esc(x)}</b>&nbsp;?`).join(' · ')+
           (nn.every(gKennt)?'':'<br>Mit <b>?</b> gekennzeichnete Namen gibt es im Plan nicht — '+
             'sie gelten immer als nicht erfüllt. Gemeint ist die Bezeichnung eines Bauteils '+
             '(z. B. <b>-BG1</b>) oder ein Schritt (<b>X2</b>).')+'</p>';
       }
+      body+=gFarbSchalter();
       body+='<p class="muted" style="font-size:11.5px">Die Leiste setzt an der Schreibmarke ein. '+
         'Der Überstrich legt sich über das, was markiert ist — ohne Markierung über das letzte Wort. '+
         '<b>X4</b> heißt „Schritt 4 ist gesetzt", <b>↑b1</b> die steigende Flanke.</p>';
@@ -7570,6 +7663,7 @@ function renderProps(){
       body+=`<label${bedAn?'':' class="muted"'}>Bedingung${bedAn?'':' — nur bei „an Bedingung geknüpft" oder „bei Ereignis"'}</label>`+
         pickZeile('gabed',c.cfg.bed,60,!bedAn);
       if(bedAn)body+=zeichenHtml('gabed');
+      body+=gFarbSchalter();
       body+='<p class="muted" style="font-size:11.5px">Das Bestimmungszeichen steht im linken Feld des Kastens, '+
         'die Bedingung über ihm. Mehrere Aktionen hängt man aneinander — jeder Kasten hat rechts einen Anschluss.</p>';
     }else if(c.type==='gverz'){
@@ -7910,11 +8004,13 @@ function applyProp(c,k,v){
     else if(k==='gstart')c.cfg.start=!!v;
   }else if(c.type==='gtrans'){
     if(k==='gbed')c.cfg.bed=gNormBed(v);
+    else if(k==='gfarb')state.gfarb=!!v;      /* gilt fuer den ganzen Plan */
   }else if(c.type==='gaktion'){
     if(k==='gtext')c.cfg.text=String(v);
     else if(k==='gart')c.cfg.art=v;
     else if(k==='gzeit')c.cfg.zeit=String(v);
     else if(k==='gabed')c.cfg.bed=gNormBed(v);
+    else if(k==='gfarb')state.gfarb=!!v;
   }else if(c.type==='gverz'){
     if(k==='gvart')c.cfg.art=v;
     else if(k==='gvanz')c.cfg.anz=Math.max(2,Math.min(6,parseInt(v,10)||2));
@@ -11468,6 +11564,7 @@ function renderTabs(){
       :'Weg-Schritt-Diagramm für dieses Blatt: der Ablauf als Zeichnung, rechts unten'}">`+
       `<span class="pico pi-w">${ICO.diag}</span><span>Weg-Schritt</span></button>`)+
   `<button id="btnAufg" class="${dockAuf.aufgBox?'an':''}" title="Zusatzaufgaben mit Kontrolle">${ICO.liste}<span>Aufgaben</span></button>`+
+  `<button id="btnNotiz" class="${dockAuf.notizBox?'an':''}" title="Notizen — ein Blatt für Regeln und Merksätze, es bleibt beim nächsten Öffnen stehen">${ICO.notiz}<span>Notizen</span></button>`+
   `<button id="btnHelp" class="${dockAuf.helpBox?'an':''}" title="Bedienung — öffnet sich als Leiste rechts">${ICO.help}<span>Bedienung</span></button>`+
   `<button id="btnPrint" class="${state.frame?'an':''}" title="${state.frame?'Druckrahmen entfernen':'Druckrahmen im A4-Format aufs Blatt legen'}">${ICO.print}<span>Drucken</span></button>`+
   (tutOn?`<button id="btnMode" disabled title="Im Tutorial bleibt der einfache Modus fest eingestellt">${ICO.modeS}<span>Einfach</span></button>`
@@ -13311,6 +13408,12 @@ el('btnStepB').innerHTML=ICO.stepB;
 /* Der Knopf sitzt in der Tableiste und wird bei jedem renderTabs neu erzeugt —
    deshalb ein Handler auf der Leiste statt auf dem Knopf. */
 el('tabbar').addEventListener('click',e=>{
+  if(e.target.closest('#btnNotiz')){
+    rToggle('notiz');
+    const f=el('notizFeld');
+    if(dockAuf.notizBox&&f)setTimeout(()=>f.focus(),0);
+    return;
+  }
   if(!e.target.closest('#btnHelp'))return;
   rToggle('hilfe');
   el('autoDBox').style.display=simpleMode?'none':'block';
@@ -13322,6 +13425,8 @@ el('chkAutoD').addEventListener('change',()=>{
   saveWS();render();renderProps();
 });
 el('helpBox').addEventListener('click',e=>{if(e.target.closest('#btnHelpClose'))rHide('hilfe');});
+el('notizBox').addEventListener('click',e=>{if(e.target.closest('#btnNotizClose'))rHide('notiz');});
+notizLaden();
 el('btnPlay').addEventListener('click',()=>{simOn?stopSim():startSim();});
 el('btnPause').addEventListener('click',()=>{
   if(!simOn||activeTab!==simTabIdx)return;
