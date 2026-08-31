@@ -945,6 +945,13 @@ body.bedpick #svg,body.bedpick #svgE,body.bedpick #svgG{cursor:copy}
 .bedfeld{font-family:Arial,'DejaVu Sans',Verdana,sans-serif;font-size:15px;letter-spacing:.2px}
 /* Sonderzeichen unter einem Bedingungsfeld */
 .zeichen{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 8px}
+/* Die Namen aus Bedingung und Aktion, zum Einfaerben */
+.gnfarb{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+.gnfarb button{height:26px;padding:0 9px;border-radius:6px;border:1px solid var(--border);
+  background:var(--panel);font:600 var(--fs-neben) system-ui,sans-serif;cursor:pointer}
+.gnfarb button:hover{border-color:var(--accent)}
+.gnfarb button.an{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.gnpalette{margin-top:-4px}
 .zeichen button{min-width:28px;height:26px;padding:0 6px;border-radius:6px;border:1px solid var(--border);
   background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;font-size:14px;line-height:1}
 .zeichen button:hover{border-color:var(--accent);background:var(--panel)}
@@ -3594,19 +3601,33 @@ const GZEICHEN=[
   ['1','immer erfüllt']
 ];
 /* Die Leiste zu einem Eingabefeld */
-/* Derselbe Ton wie im Plan — fuer die Anzeige im Fenster. Was kein Bauteil ist
-   (die 1, ein Schritt X4), bleibt in der Schriftfarbe. */
+/* Derselbe Ton wie im Plan — fuer die Anzeige im Fenster. */
 function gFarbeVon(nm){
-  if(state.gfarb===false)return'var(--text)';
-  const glatt=x=>String(x||'').replace(/^-/,'').toLowerCase();
-  if(!state.comps.some(c=>c.label&&glatt(c.label)===glatt(nm)))return'var(--text)';
-  return`var(--tf-${gNameFarbe(nm)})`;
+  const t=gNameFarbe(nm);
+  return t?`var(--tf-${t})`:'var(--text)';
 }
-/* Der Schalter fuer die farbigen Namen — er gilt fuer den ganzen Plan und steht
-   deshalb in jedem GRAFCET-Fenster gleich. */
-function gFarbSchalter(){
-  return`<label class="chk"><input type="checkbox" data-k="gfarb"${state.gfarb!==false?' checked':''}>`+
-    ` Bezeichnungen aus dem Plan farbig</label>`;
+/* Welcher Name gerade eingefaerbt wird (Kleinschreibung, ohne Minus) */
+let gnPick=null;
+/* Die Namen eines Textes als Knoepfe; darunter die Palette fuer den gewaehlten. */
+function gNamenFarbHtml(namen){
+  const list=[];
+  for(const x of namen){
+    /* Zahlen und Zeiten sind keine Bezeichnungen */
+    if(!x||/^\d/.test(x))continue;
+    if(!list.some(y=>gnKey(y)===gnKey(x)))list.push(x);
+  }
+  if(!list.length)return'';
+  let h='<label>Farbe der Bezeichnungen</label><div class="gnfarb">'+
+    list.map(x=>`<button type="button" data-gnpick="${esc(x)}"`+
+      `${gnPick===gnKey(x)?' class="an"':''} style="color:${gFarbeVon(x)}"`+
+      ` title="Farbe für ${esc(x)} wählen">${esc(x)}</button>`).join('')+'</div>';
+  const off=list.find(x=>gnKey(x)===gnPick);
+  if(off)
+    h+=`<div class="farbgrid gnpalette">`+
+      TXTFARBEN.map(f=>`<button type="button" data-gnfarbe="${f[0]}" data-gnname="${esc(off)}"`+
+        `${gNameFarbe(off)===f[0]?' class="on"':''} title="${f[1]}"`+
+        ` style="--sw:${f[0]?`var(--tf-${f[0]})`:'var(--ink)'}"></button>`).join('')+'</div>';
+  return h;
 }
 function zeichenHtml(k){
   return`<div class="zeichen" data-zfeld="${k}">`+
@@ -3697,22 +3718,26 @@ function gNaechsterSchritt(t){
 const UEBER='\u0305';
 /* Ein Text mit Ueberstrichen wird zu tspans: die ueberstrichenen Stellen bekommen
    einen echten durchgehenden Strich statt vieler kombinierender Zeichen. */
-/* Toene fuer die Namen. Alle stammen aus der Textfarbpalette und sind damit
-   fuer hell und dunkel abgestimmt; Gelb und Grau fehlen absichtlich (zu blass
-   neben dem Lila des GRAFCET). */
-const GFARBTOENE=['blau','gruen','orange','magenta','tuerkis','braun','limette','rot'];
-/* Derselbe Name bekommt immer denselben Ton — sonst waere die Farbe keine Hilfe. */
+/* Welchen Ton hat dieser Name? Ohne Zuordnung keinen — dann steht er in der
+   Schriftfarbe, also weiss auf dunklem und schwarz auf hellem Grund. Die
+   Zuordnung gilt fuer den ganzen Plan, damit ein Name ueberall gleich aussieht. */
+const gnKey=nm=>String(nm||'').replace(/^-/,'').replace(new RegExp(UEBER,'g'),'').toLowerCase();
 function gNameFarbe(nm){
-  const t=String(nm||'').replace(/^-/,'').toLowerCase();
-  let h=5381;
-  for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;
-  return GFARBTOENE[h%GFARBTOENE.length];
+  const t=state.gnfarb;
+  return(t&&t[gnKey(nm)])||'';
+}
+function gNameFarbeSetz(nm,f){
+  if(!state.gnfarb)state.gnfarb={};
+  const k=gnKey(nm);
+  if(f)state.gnfarb[k]=f;
+  else delete state.gnfarb[k];
+  if(!Object.keys(state.gnfarb).length)delete state.gnfarb;
 }
 /* Ein Name im Text: fuehrendes Minus, dann Buchstaben und Ziffern. */
 const GNAMERE=/-?[A-Za-z][A-Za-z0-9]*/g;
 function gBedText(t){
   const st=String(t==null?'':t);
-  const farbig=state.gfarb!==false;
+  const farbig=!!state.gnfarb;
   let o='',lauf='',neg=false;
   /* Ein Stueck Text ausgeben: was ein Name aus dem Plan ist, bekommt seinen Ton. */
   const stueck=(txt,ueber)=>{
@@ -3723,15 +3748,12 @@ function gBedText(t){
     GNAMERE.lastIndex=0;
     let m;
     while((m=GNAMERE.exec(txt))){
-      const nm=m[0];
-      /* '1' und '0' sind keine Namen, Schrittvariablen (X4) faerben wir nicht ein */
-      if(!/^X\d+$/i.test(nm)&&gKennt(nm)&&state.comps.some(c=>c.label&&
-          c.label.replace(/^-/,'').toLowerCase()===nm.replace(/^-/,'').toLowerCase())){
-        const vor=txt.slice(zu,m.index);
-        if(vor)r+=stil?`<tspan style="${stil}">${esc(vor)}</tspan>`:esc(vor);
-        r+=`<tspan style="fill:var(--tf-${gNameFarbe(nm)})${stil?';'+stil:''}">${esc(nm)}</tspan>`;
-        zu=m.index+nm.length;
-      }
+      const nm=m[0],ton=gNameFarbe(nm);
+      if(!ton)continue;
+      const vor=txt.slice(zu,m.index);
+      if(vor)r+=stil?`<tspan style="${stil}">${esc(vor)}</tspan>`:esc(vor);
+      r+=`<tspan style="fill:var(--tf-${ton})${stil?';'+stil:''}">${esc(nm)}</tspan>`;
+      zu=m.index+nm.length;
     }
     const rest=txt.slice(zu);
     if(rest)r+=stil?`<tspan style="${stil}">${esc(rest)}</tspan>`:esc(rest);
@@ -3972,6 +3994,12 @@ function gUmbenennen(alt,neu){
   for(const c of state.comps){
     if(c.type==='gtrans')c.cfg.bed=tausch(c.cfg.bed);
     else if(c.type==='gaktion'){c.cfg.text=tausch(c.cfg.text);c.cfg.bed=tausch(c.cfg.bed);}
+  }
+  /* Der gewaehlte Ton haengt am Namen — er zieht mit um */
+  if(state.gnfarb&&state.gnfarb[za]!=null){
+    const ton=state.gnfarb[za];
+    delete state.gnfarb[za];
+    state.gnfarb[glatt(b)]=ton;
   }
 }
 /* Laeuft gerade eine Namensaufnahme? {cid, k, pos} */
@@ -7646,7 +7674,7 @@ function renderProps(){
             'sie gelten immer als nicht erfüllt. Gemeint ist die Bezeichnung eines Bauteils '+
             '(z. B. <b>-BG1</b>) oder ein Schritt (<b>X2</b>).')+'</p>';
       }
-      body+=gFarbSchalter();
+      body+=gNamenFarbHtml(gNamen(c.cfg.bed));
       body+='<p class="muted" style="font-size:11.5px">Die Leiste setzt an der Schreibmarke ein. '+
         'Der Überstrich legt sich über das, was markiert ist — ohne Markierung über das letzte Wort. '+
         '<b>X4</b> heißt „Schritt 4 ist gesetzt", <b>↑b1</b> die steigende Flanke.</p>';
@@ -7663,7 +7691,7 @@ function renderProps(){
       body+=`<label${bedAn?'':' class="muted"'}>Bedingung${bedAn?'':' — nur bei „an Bedingung geknüpft" oder „bei Ereignis"'}</label>`+
         pickZeile('gabed',c.cfg.bed,60,!bedAn);
       if(bedAn)body+=zeichenHtml('gabed');
-      body+=gFarbSchalter();
+      body+=gNamenFarbHtml(gNamen(c.cfg.text).concat(gNamen(c.cfg.bed)));
       body+='<p class="muted" style="font-size:11.5px">Das Bestimmungszeichen steht im linken Feld des Kastens, '+
         'die Bedingung über ihm. Mehrere Aktionen hängt man aneinander — jeder Kasten hat rechts einen Anschluss.</p>';
     }else if(c.type==='gverz'){
@@ -7779,6 +7807,17 @@ function renderProps(){
   }));
   p.querySelectorAll('[data-farbe]').forEach(b=>b.addEventListener('click',()=>{
     if(!c)return;pushUndo();c.cfg.farbe=b.dataset.farbe;render();renderProps();
+  }));
+  /* Die Bezeichnungen im GRAFCET: erst den Namen waehlen, dann seinen Ton */
+  p.querySelectorAll('[data-gnpick]').forEach(b=>b.addEventListener('click',()=>{
+    const k=gnKey(b.dataset.gnpick);
+    gnPick=(gnPick===k)?null:k;
+    renderProps();
+  }));
+  p.querySelectorAll('[data-gnfarbe]').forEach(b=>b.addEventListener('click',()=>{
+    pushUndo();
+    gNameFarbeSetz(b.dataset.gnname,b.dataset.gnfarbe);
+    render();renderProps();
   }));
   const dv=p.querySelector('details.adv');
   if(dv)dv.addEventListener('toggle',()=>{advOpen=dv.open;});
@@ -8004,13 +8043,11 @@ function applyProp(c,k,v){
     else if(k==='gstart')c.cfg.start=!!v;
   }else if(c.type==='gtrans'){
     if(k==='gbed')c.cfg.bed=gNormBed(v);
-    else if(k==='gfarb')state.gfarb=!!v;      /* gilt fuer den ganzen Plan */
   }else if(c.type==='gaktion'){
     if(k==='gtext')c.cfg.text=String(v);
     else if(k==='gart')c.cfg.art=v;
     else if(k==='gzeit')c.cfg.zeit=String(v);
     else if(k==='gabed')c.cfg.bed=gNormBed(v);
-    else if(k==='gfarb')state.gfarb=!!v;
   }else if(c.type==='gverz'){
     if(k==='gvart')c.cfg.art=v;
     else if(k==='gvanz')c.cfg.anz=Math.max(2,Math.min(6,parseInt(v,10)||2));
