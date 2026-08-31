@@ -3374,7 +3374,7 @@ const DEFS={
     cfg:()=>({text:'Aktion',art:'kont',zeit:'5s',bed:''}),
     ports:cfg=>[{n:'1',x:0,y:0,d:[-1,0],lbl:'zum Schritt'},
       {n:'2',x:gaktBr(cfg),y:0,d:[1,0],lbl:'weiter'}],
-    box:cfg=>({x:-4,y:-19,w:gaktBr(cfg)+8,h:38}),
+    box:cfg=>gaktBed(cfg)?{x:-4,y:-34,w:gaktBr(cfg)+8,h:53}:{x:-4,y:-19,w:gaktBr(cfg)+8,h:38},
     draw(cfg,c){
       const b=gaktBr(cfg),k=gaktKenn(cfg);
       /* Wirksam, solange ihr Schritt gesetzt ist */
@@ -3389,10 +3389,11 @@ const DEFS={
         o+=`<text x="13" y="5" text-anchor="middle" style="fill:var(--ink);font:600 12px system-ui,sans-serif">${esc(k)}</text>`;
       }
       o+=`<text x="${tx+(b-tx)/2}" y="5" text-anchor="middle" style="fill:var(--ink);font:13.5px system-ui,sans-serif">${gBedText(cfg.text)}</text>`;
-      /* Bedingung: kurzer Strich nach oben, davor der Text — so steht sie in der Norm */
+      /* Bedingung: kurzer Strich an der linken oberen Ecke, der Text daneben —
+         so steht sie in der Norm und so zeichnet sie das Buch. */
       if(gaktBed(cfg))
-        o+=`<path d="M${Math.min(46,b/2)},-15 L${Math.min(46,b/2)},-30"/>`+
-          `<text x="${Math.min(46,b/2)+5}" y="-24.5" style="fill:var(--ink);font:12.5px system-ui,sans-serif">${gBedText(gaktBed(cfg))}</text>`;
+        o+='<path d="M10,-15 L10,-31"/>'+
+          `<text x="15" y="-25.5" style="fill:var(--ink);font:12.5px system-ui,sans-serif">${gBedText(gaktBed(cfg))}</text>`;
       return o;
     }
   },
@@ -3703,6 +3704,29 @@ function gVorNimm(id,i){
 }
 /* Welcher Schritt haengt oberhalb dieser Transition? Sein Name ist der uebliche
    Bezugspunkt einer Zeitbedingung. */
+/* An welchem Schritt haengt diese Aktion? Ueber die Wirkverbindungen zurueck —
+   die Aktionen koennen aneinandergereiht sein. */
+function gAktSchrittNr(c){
+  const gesehen=new Set();
+  let k=c;
+  for(let i=0;i<12&&k;i++){
+    const vor=gSchritteAn(k.id,'1');
+    if(vor.length){
+      const st=comp(vor[0]);
+      if(st&&st.type==='gschritt')return String(st.cfg.nr!=null?st.cfg.nr:'');
+    }
+    /* eine Aktion davor? dann dort weitersuchen */
+    let weiter=null;
+    for(const w of state.wires){
+      const a=w.a.c===k.id&&w.a.p==='1'?w.b:(w.b.c===k.id&&w.b.p==='1'?w.a:null);
+      if(!a)continue;
+      const o=comp(a.c);
+      if(o&&o.type==='gaktion'&&!gesehen.has(o.id)){gesehen.add(o.id);weiter=o;break;}
+    }
+    k=weiter;
+  }
+  return'';
+}
 function gNaechsterSchritt(t){
   for(const w of state.wires){
     for(const[a,b]of[[w.a,w.b],[w.b,w.a]]){
@@ -7690,7 +7714,15 @@ function renderProps(){
         `<input type="text" data-k="gzeit" value="${esc(c.cfg.zeit||'')}" maxlength="12"${zeitAn?'':' disabled'}>`;
       body+=`<label${bedAn?'':' class="muted"'}>Bedingung${bedAn?'':' — nur bei „an Bedingung geknüpft" oder „bei Ereignis"'}</label>`+
         pickZeile('gabed',c.cfg.bed,60,!bedAn);
-      if(bedAn)body+=zeichenHtml('gabed');
+      if(bedAn){
+        body+=zeichenHtml('gabed');
+        /* Derselbe Zeitbaustein wie bei der Transition: „2s/X2" heisst „2 s, nachdem
+           Schritt 2 gesetzt wurde" — die Nummer steht schon drin. */
+        body+='<div class="row" style="align-items:flex-end">'+
+          `<div style="flex:1"><label>Zeit</label><input type="text" data-gzt="t" value="2s" size="4"></div>`+
+          `<div style="flex:1"><label>nach Schritt</label><input type="text" data-gzt="x" value="${esc(gAktSchrittNr(c))}" size="4"></div>`+
+          '<button type="button" data-gzt="setz" data-gztfeld="gabed" title="Als Bedingung eintragen: 2s/X2">einsetzen</button></div>';
+      }
       body+=gNamenFarbHtml(gNamen(c.cfg.text).concat(gNamen(c.cfg.bed)));
       body+='<p class="muted" style="font-size:11.5px">Das Bestimmungszeichen steht im linken Feld des Kastens, '+
         'die Bedingung über ihm. Mehrere Aktionen hängt man aneinander — jeder Kasten hat rechts einen Anschluss.</p>';
@@ -7794,8 +7826,14 @@ function renderProps(){
     if(!c)return;
     const t=(p.querySelector('[data-gzt="t"]').value||'5s').trim();
     const x=(p.querySelector('[data-gzt="x"]').value||'').trim();
+    const zeit=gNormBed(t)+'/X'+x.replace(/^X/i,'');
     pushUndo();
-    c.cfg.bed=gNormBed(t)+'/X'+x.replace(/^X/i,'');
+    /* Bei der Aktion an die vorhandene Bedingung anhaengen statt sie zu ersetzen —
+       im Buch steht dort „2s/X2 + …". Ist das Feld leer, steht nur die Zeit da. */
+    if(gz.dataset.gztfeld==='gabed'){
+      const alt=String(c.cfg.bed||'').trim();
+      c.cfg.bed=alt?zeit+' + '+alt:zeit;
+    }else c.cfg.bed=zeit;
     render();renderProps();
   });
   /* Die drei neuen Reihen schalten unmittelbar am Bauteil — kein Umweg über applyProp */
