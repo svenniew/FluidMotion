@@ -1297,37 +1297,57 @@ g.comp{cursor:move}
 
 <script>
 'use strict';
-/* App-Icon (Favicon + Manifest) zur Laufzeit erzeugen — Schaltbild "1-2, 4-5 (3 gesperrt)" */
+/* App-Icon (Favicon + Manifest): das Zeichen der Marke — ein F und ein M,
+   kursiv, blau nach tuerkis auf dunkler Kachel. Fuer den Reiter als SVG, damit
+   es in jeder Groesse scharf bleibt; dieselbe Zeichnung noch einmal auf
+   Leinwand, weil Startbild und Manifest ein Rasterbild brauchen. */
+const APPICON=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`
+  +`<defs><linearGradient id="fm" x1="6" y1="8" x2="58" y2="56" gradientUnits="userSpaceOnUse">`
+  +`<stop offset="0" stop-color="#1f6fe0"/><stop offset=".5" stop-color="#1a8fd0"/>`
+  +`<stop offset="1" stop-color="#15c0a4"/></linearGradient></defs>`
+  +`<rect width="64" height="64" rx="14" fill="#0a111c"/>`
+  +`<g transform="translate(2 0) skewX(-9)" fill="url(#fm)">`
+  +`<rect x="11" y="12" width="8.5" height="40" rx="2.5"/>`
+  +`<rect x="11" y="12" width="21" height="8.5" rx="2.5"/>`
+  +`<rect x="11" y="27" width="15" height="7.5" rx="2.5"/></g>`
+  +`<g transform="translate(2 0) skewX(-9)" fill="none" stroke="url(#fm)" stroke-width="8.5"`
+  +` stroke-linejoin="round" stroke-linecap="round"><path d="M36,52 V21 l9,13 9,-13 V52"/></g></svg>`;
 (function(){
   try{
+    const svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(APPICON);
     const cv=document.createElement('canvas');
     cv.width=cv.height=256;
     const g=cv.getContext('2d');
-    g.fillStyle='#0e6fb8';
-    if(g.roundRect){g.beginPath();g.roundRect(0,0,256,256,48);g.fill();}
-    else g.fillRect(0,0,256,256);
-    g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=11;g.lineCap='round';g.lineJoin='round';
-    const X=ox=>48+ox*4,TOP=48,BOT=208;
-    g.strokeRect(48,48,160,160);
-    const arrow=(x1,y1,x2,y2)=>{
-      const a=Math.atan2(y2-y1,x2-x1),s=30;
-      g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-12*Math.cos(a),y2-12*Math.sin(a));g.stroke();
+    g.scale(4,4);                       /* die Zeichnung misst 64, das Bild 256 */
+    g.fillStyle='#0a111c';
+    if(g.roundRect){g.beginPath();g.roundRect(0,0,64,64,14);g.fill();}
+    else g.fillRect(0,0,64,64);
+    const far=g.createLinearGradient(6,8,58,56);
+    far.addColorStop(0,'#1f6fe0');far.addColorStop(.5,'#1a8fd0');far.addColorStop(1,'#15c0a4');
+    g.fillStyle=far;g.strokeStyle=far;
+    g.save();
+    g.translate(2,0);
+    g.transform(1,0,-Math.tan(9*Math.PI/180),1,0,0);   /* kursiv wie im Schriftzug */
+    const balken=(x,y,w,h,r)=>{
       g.beginPath();
-      g.moveTo(x2,y2);
-      g.lineTo(x2-s*Math.cos(a-0.42),y2-s*Math.sin(a-0.42));
-      g.lineTo(x2-s*Math.cos(a+0.42),y2-s*Math.sin(a+0.42));
-      g.closePath();g.fill();
+      if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);
+      g.fill();
     };
-    arrow(X(20),BOT,X(10),TOP);
-    arrow(X(30),TOP,X(34),BOT);
-    g.beginPath();g.moveTo(X(6),BOT);g.lineTo(X(6),BOT-34);g.stroke();
-    g.beginPath();g.moveTo(X(6)-22,BOT-34);g.lineTo(X(6)+22,BOT-34);g.stroke();
-    const url=cv.toDataURL('image/png');
+    balken(11,12,8.5,40,2.5);balken(11,12,21,8.5,2.5);balken(11,27,15,7.5,2.5);
+    g.lineWidth=8.5;g.lineJoin='round';g.lineCap='round';
+    g.beginPath();
+    g.moveTo(36,52);g.lineTo(36,21);g.lineTo(45,34);g.lineTo(54,21);g.lineTo(54,52);
+    g.stroke();
+    g.restore();
+    const png=cv.toDataURL('image/png');
     let l=document.querySelector('link[rel="icon"]');
     if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l);}
-    l.type='image/png';l.href=url;
-    const at=document.createElement('link');at.rel='apple-touch-icon';at.href=url;document.head.appendChild(at);
-    const man={name:'Pneumatik-Editor',short_name:'Pneumatik',display:'standalone',background_color:'#ffffff',theme_color:'#0e6fb8',icons:[{src:url,sizes:'256x256',type:'image/png'}]};
+    l.type='image/svg+xml';l.href=svgUrl;
+    const at=document.createElement('link');at.rel='apple-touch-icon';at.href=png;
+    document.head.appendChild(at);
+    const man={name:'Pneumatik-Editor',short_name:'Pneumatik',display:'standalone',
+      background_color:'#0a111c',theme_color:'#0a111c',
+      icons:[{src:png,sizes:'256x256',type:'image/png'}]};
     const lm=document.createElement('link');
     lm.rel='manifest';
     lm.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));
@@ -2109,7 +2129,9 @@ const isSel=(kind,id)=>selArr.some(s=>s.kind===kind&&s.id===id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function labelPrefix(type,cfg){
   switch(type){
-    case'quelle':case'behaelter':return'AZ';
+    /* Skript: die Druckluftquelle ist die Versorgungseinheit -GQA, der Behaelter -AZ */
+    case'quelle':return'GQA';
+    case'behaelter':return'AZ';
     case'pschiene':return'P';
     case'daempfer':return'RQ';
     case'manometer':return'PG';
@@ -2230,14 +2252,19 @@ function autoLabel(type,cfg){
    ein handbetätigtes Eingabeglied (-SJ) oder ein Stellglied (-QM). Beim Platzieren steht
    das noch nicht fest, also zieht die Bezeichnung nach — aber nur, solange sie die
    automatisch vergebene ist. Eine selbst gewählte („-1S2") bleibt unangetastet. */
-const AUTOLBL=/^-[A-Z]{2}\d+$/;
+const AUTOLBL=/^-([A-Z]{2,3})\d+$/;
 function relabelAuto(c){
-  if(!c||!AUTOLBL.test(c.label||''))return;
+  const m=AUTOLBL.exec((c&&c.label)||'');
+  if(!m)return;
   const soll=labelPrefix(c.type,c.cfg);
-  if(!soll||c.label.slice(1,3)===soll)return;
+  if(!soll||m[1]===soll)return;
   c.label=autoLabel(c.type,c.cfg);
 }
 function ensureLabels(){
+  /* Die Druckluftquelle trug frueher das Kuerzel des Behaelters (-AZ). Aeltere
+     Plaene ziehen beim Laden nach — selbst vergebene Namen bleiben unberuehrt. */
+  for(const c of state.comps)
+    if(c.type==='quelle'&&/^-AZ\d+$/.test(c.label||''))c.label=autoLabel(c.type,c.cfg);
   /* Migration Altformat: frühere Endlagen-Sensoren (ohne gen-Marker) werden zu Rollenhebeltastern
      an identischer Position; zugehörige Ventil-Betätigung "sensor" wird zu "rollenhebel". */
   for(const c of state.comps)
@@ -2841,7 +2868,7 @@ const DEFS={
         /* Die Kupplung IST magnetisch — die vier Zeichen gehören fest zum Symbol */
         for(const sg of[-1,1])
           s+=magnetMark(px+PW/2,sg*22.2,-sg)+magnetMark(px+PW/2,sg*17.8,sg);
-        if((capC||rodC)&&D.e)s+=arrowLine(px-7,17,px+21,-17);
+        if((capC||rodC)&&D.e)s+=arrowLine(px-7,17,px+25.5,-25);
         s+='<line x1="-40" y1="20" x2="-40" y2="30"/><line x1="40" y1="20" x2="40" y2="30"/>';
         s+='<text x="-35" y="29">1</text><text x="45" y="29">2</text>';
         return s;
@@ -2871,7 +2898,7 @@ const DEFS={
       /* Dämpfungsblöcke sind Bauteile, keine Luft — deshalb mit Papierfarbe gefüllt */
       if(capC)s+=`<rect x="${px-9}" y="-12" width="9" height="24" style="fill:var(--paper)"/>`;
       if(rodC)s+=`<rect x="${px+PW}" y="-12" width="9" height="24" style="fill:var(--paper)"/>`;
-      if((capC||rodC)&&D.e)s+=arrowLine(px-8,17,px+18,-17);
+      if((capC||rodC)&&D.e)s+=arrowLine(px-8,17,px+24.5,-25);
       s+='<line x1="-40" y1="20" x2="-40" y2="30"/><text x="-35" y="29">1</text>';
       if(t!=='einfach')s+='<line x1="40" y1="20" x2="40" y2="30"/><text x="45" y="29">2</text>';
       /* einfachwirkend: Entlüftungsbohrung ohne Anschlussgewinde — Dreieck ohne Grundlinie, bündig am Zylinder */
@@ -4006,11 +4033,11 @@ function symIndex(){
   }
   symCache.clear();
 }
-/* Die bis zum 19.08.2026 gezeichneten Korrekturen sind fest eingebaut — die gespeicherte
+/* Die bis zum 31.08.2026 gezeichneten Korrekturen sind fest eingebaut — die gespeicherte
    Overlay-Fassung wird darum einmalig verworfen, sonst käme sie doppelt zur Wirkung. */
 try{
-  if(localStorage.getItem('pneu-symv')!=='8'){
-    symOvr={};localStorage.removeItem('pneu-symovr');localStorage.setItem('pneu-symv','8');
+  if(localStorage.getItem('pneu-symv')!=='9'){
+    symOvr={};localStorage.removeItem('pneu-symovr');localStorage.setItem('pneu-symv','9');
   }
 }catch(e){}
 /* Altbestand: Schlüssel hießen früher typ:signatur */
