@@ -699,7 +699,14 @@ button:disabled{opacity:.45;cursor:default}
 button:disabled:hover{border-color:var(--border);background:var(--panel)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pal{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;text-align:center;margin:0;padding:7px 5px 6px;justify-content:flex-start;line-height:1.2}
-.pal svg{width:100%;height:52px;flex-shrink:0;background:#fff;border-radius:5px}
+/* In der Kachel liegt weisses Papier — also gelten dort auch die Farben des
+   Papiers, unabhaengig vom eingestellten Anstrich. Sonst stuende im dunklen
+   Anstrich helle Tinte auf hellem Grund (Formel, Text, farbige Formen). */
+.pal svg{width:100%;height:52px;flex-shrink:0;background:#fff;border-radius:5px;
+  --ink:#1c1c1c;--paper:#fff;--lbl:#777;--inkmuted:#8a8a8a;--frame:#22303c;
+  --tf-rot:#c62f24;--tf-orange:#bd6300;--tf-gelb:#8a6c00;--tf-limette:#5c8a00;
+  --tf-gruen:#1e7a45;--tf-tuerkis:#0d767d;--tf-blau:#2160c4;--tf-violett:#6d3fc0;
+  --tf-magenta:#ad2a76;--tf-braun:#7a5230;--tf-grau:#6b7280}
 .pal span{font-size:var(--fs-mini);display:block;hyphens:auto}
 .pal .sym{color:#1c1c1c}
 .pal .sym *{stroke:#1c1c1c}
@@ -3662,7 +3669,9 @@ const DEFS={
          Maus darauf steht — sonst suchte man sie bei einer Form ohne Fuellung. */
       const griffe=[['nw',0,0,'nwse'],['ne',w,0,'nesw'],['sw',0,h,'nesw'],['se',w,h,'nwse'],
         ['n',w/2,0,'ns'],['s',w/2,h,'ns'],['w',0,h/2,'ew'],['e',w,h/2,'ew']];
-      const gew=c&&selArr.some(q=>q.kind==='comp'&&q.id===c.id);
+      /* Ohne Bauteil ist das ein Bild und kein Plan — dann keine Griffe. */
+      if(!c)return o;
+      const gew=selArr.some(q=>q.kind==='comp'&&q.id===c.id);
       o+=`<g class="fgrip${gew?' gewaehlt':''}">`+griffe.map(g=>
         `<rect class="fg" x="${(g[1]-4).toFixed(1)}" y="${(g[2]-4).toFixed(1)}" width="8" height="8"/>`+
         `<rect class="fh" data-fgrip="${g[0]}" x="${(g[1]-9).toFixed(1)}" y="${(g[2]-9).toFixed(1)}"`+
@@ -13582,7 +13591,11 @@ el('libFile').addEventListener('change',e=>{
 function palSvg(type,varr){
   if(type==='leitung')
     return'<svg viewBox="0 0 78 38"><g class="sym" style="stroke-width:2"><path d="M5,29 H73"/><path d="M39,29 V7 H62"/><circle cx="39" cy="29" r="3.5" style="fill:#1c1c1c;stroke:none"/></g></svg>';
-  const def=DEFS[type],cfg=cfgFor(type,varr),b=def.box(cfg),pad=6;
+  const def=DEFS[type],cfg=cfgFor(type,varr);
+  /* Die Kachel ist breit und flach: ein hohes Rechteck schrumpft darin auf einen
+     Fleck. Fuers Bild also flacher — der Kreis bleibt rund. */
+  if(type==='form'&&cfg.art!=='oval'){cfg.w=200;cfg.h=78;}
+  const b=def.box(cfg),pad=6;
   const body=symApply(type,def.draw(cfg)).split('url(#arr)').join('url(#parr)');
   return`<svg viewBox="${b.x-pad} ${b.y-pad} ${b.w+2*pad} ${b.h+2*pad}" preserveAspectRatio="xMidYMid meet"><defs><marker id="parr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c1c1c" stroke="none"/></marker></defs><g class="sym">${body}</g></svg>`;
 }
