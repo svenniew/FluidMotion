@@ -7799,10 +7799,15 @@ function renderProps(){
         rollentaster:'Rollenhebeltaster: sitzt an der Kolbenstangen-Bahn; die Kolbennocke läuft über die Rolle.',
         kipptaster:'Kipprollentaster mit Leerrücklauf: gibt nur beim Überfahren in Pfeilrichtung einen kurzen Impuls und fällt danach wieder ab — damit lassen sich Signalüberschneidungen an Impulsventilen vermeiden. Der Impuls muss länger stehen als die Luft für einen Leitungszug braucht (0,45 s), sonst kommt er am Steueranschluss nicht an. Betätigt am Ventil nur „Kipprolle“.'};
       const vGeb=state.comps.filter(x=>x.type==='ventil'&&x.cfg&&(x.cfg.senL===c.id||x.cfg.senR===c.id));
+      if(extern&&c.type!=='kipptaster')
+        body+=optHtml('ghalt',[['rast','rastend — der Klick bleibt stehen'],
+          ['taster','tastend — nur solange gedrückt']],g.halt||'rast','Schaltverhalten');
       if(extern)
         body+='<p class="muted" style="font-size:11.5px">Betätigt wird er nicht vom Kolben, sondern von etwas anderem — einem Schutzgitter, einem Werkstück, von Hand. '+
-          'Der Strich steht deshalb dort, wo du ihn hinsetzt, und folgt keinem Zylinder. In der Simulation den Strich anklicken; mit Strg bleibt er gedrückt'+
-          (c.type==='kipptaster'?'. Die Kipprolle gibt bei jedem Klick ihren kurzen Impuls':'')+'.</p>';
+          'Der Strich steht deshalb dort, wo du ihn hinsetzt, und folgt keinem Zylinder. In der Simulation den Strich anklicken'+
+          (c.type==='kipptaster'?'; die Kipprolle gibt dabei ihren kurzen Impuls'
+            :((g.halt||'rast')==='rast'?' — er bleibt dann stehen, ein zweiter Klick nimmt ihn zurück'
+              :'; mit Strg bleibt er gedrückt'))+'.</p>';
       body+=`<p class="muted" style="font-size:11.5px">Der Strich zeigt nur den Einbauort. ${GHINT[c.type]} Angelegt wird er im Fenster des Wegeventils — `+
         (vGeb.length?`hier gehört er zu ${vGeb.map(x=>esc(x.label||('#'+x.id))).join(', ')}.`:'im Moment gehört er zu keinem Ventil.')+'</p>';
     }else if(c.type==='klemme'){
@@ -7824,8 +7829,12 @@ function renderProps(){
         body+=optHtml('target',ziele,g.target==null?'':g.target,'Betätigt von');
         if(g.target!=='andere')
           body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
+        if(g.target==='andere')
+          body+=optHtml('ghalt',[['rast','rastend — der Klick bleibt stehen'],
+            ['taster','tastend — nur solange gedrückt']],g.halt||'rast','Schaltverhalten');
         body+='<p class="muted" style="font-size:11.5px">'+(g.target==='andere'
-          ?'Betätigt wird er nicht vom Kolben, sondern von etwas anderem — einem Schutzgitter, einem Werkstück, von Hand. In der Simulation den Kontakt anklicken; mit Strg bleibt er gedrückt.'
+          ?'Betätigt wird er nicht vom Kolben, sondern von etwas anderem — einem Schutzgitter, einem Werkstück, von Hand. In der Simulation den Kontakt anklicken'+
+            ((g.halt||'rast')==='rast'?' — er bleibt dann stehen, ein zweiter Klick nimmt ihn zurück.':'; mit Strg bleibt er gedrückt.')
           :'Der Grenztaster wird vom Nocken der Kolbenstange betätigt und gibt sein Signal an den Stromlaufplan weiter. Gezeichnet wird er auf der Signaleingabe-Ebene, nicht an seinem Einbauort.')+'</p>';
       }else{
         const rel=state.comps.filter(x=>x.type==='relais');
@@ -7843,6 +7852,11 @@ function renderProps(){
       body+=optHtml('target',zieleS,g.target==null?'':g.target,'Betätigt von');
       if(g.target!=='andere')
         body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
+    if(g.target==='andere')
+      body+=optHtml('ghalt',[['rast','rastend — der Klick bleibt stehen'],
+        ['taster','tastend — nur solange gedrückt']],g.halt||'rast','Schaltverhalten')+
+        '<p class="muted" style="font-size:11.5px">Er hängt an keinem Zylinder, sondern an einem Schutzgitter, einem Werkstück, der Hand. In der Simulation den Sensor anklicken'+
+        ((g.halt||'rast')==='rast'?' — er bleibt dann stehen, ein zweiter Klick nimmt ihn zurück.':'; mit Strg bleibt er gedrückt.')+'</p>';
       body+='<p class="muted" style="font-size:11.5px">Elektronische Näherungsschalter schalten berührungslos: 1 ist die Versorgung, 3 die Masse, 4 der Ausgang. Bei Ansprechen legt der Sensor 4 auf 1. Der Reedkontakt setzt einen Zylinder mit Magnetkolben voraus.</p>';
     }else if(c.type==='relais'){
       const g=c.cfg;
@@ -8242,6 +8256,7 @@ function applyProp(c,k,v){
   }else if(GEBERTYP.has(c.type)){
     /* 'andere' ist keine Bauteilnummer und bleibt Text */
     if(k==='target')c.cfg.target=v==='andere'?'andere':(v?+v:null);
+    else if(k==='ghalt')c.cfg.halt=v;
     else if(k==='mode')c.cfg.mode=v;
     else if(k==='rich')c.cfg.rich=v;
     else if(k==='imp')c.cfg.imp=Math.max(0.05,Math.min(5,parseFloat(v)||0.7));
@@ -8257,6 +8272,7 @@ function applyProp(c,k,v){
     else if(k==='bau')c.cfg.bau=v;
     else if(k==='target')c.cfg.target=v==='andere'?'andere':(v?+v:null);
     else if(k==='mode')c.cfg.mode=v;
+    else if(k==='ghalt')c.cfg.halt=v;
   }else if(c.type==='esensor'){
     if(k==='art'){
       c.cfg.art=v;
@@ -8266,6 +8282,7 @@ function applyProp(c,k,v){
     }
     else if(k==='target')c.cfg.target=v==='andere'?'andere':(v?+v:null);
     else if(k==='mode')c.cfg.mode=v;
+    else if(k==='ghalt')c.cfg.halt=v;
   }else if(c.type==='relais'){
     if(k==='zeit')c.cfg.zeit=v;
     else if(k==='t')c.cfg.t=Math.max(0.1,Math.min(60,parseFloat(v)||2));
@@ -10956,6 +10973,12 @@ onCanvas('pointerdown',e=>{
       if(c&&(GEBERTYP.has(c.type)||c.type==='egrenz'||c.type==='esensor')
         &&c.cfg&&c.cfg.target==='andere'){
         if(c.type==='kipptaster')simKipp[c.id]=simTime+Math.max(0.05,c.cfg.imp!=null?c.cfg.imp:0.7);
+        else if((c.cfg.halt||'rast')==='rast'){
+          /* Rastend: der Klick bleibt stehen — ein Schutzgitter ist zu, bis es
+             jemand oeffnet. */
+          const cur=!!(simLatch[c.id]&&simLatch[c.id].S);
+          simLatch[c.id]=Object.assign({},simLatch[c.id],{S:!cur});
+        }
         else if(e.ctrlKey||e.metaKey)simCtrlHeld[c.id]=Object.assign({},simCtrlHeld[c.id],{S:true});
         else simHeld[c.id]=Object.assign({},simHeld[c.id],{S:true});
         betaetigt=true;
