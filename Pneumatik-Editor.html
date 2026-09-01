@@ -2589,7 +2589,8 @@ function bauWarn(c){
   }
   if(GEBERTYP.has(c.type)&&(!c.cfg||c.cfg.target==null))
     return'Dieser Grenztaster überwacht keinen Zylinder — er meldet nie. Wird er von etwas anderem betätigt (Schutzgitter, Werkstück), im Fenster „anderes Betätigungsmittel“ wählen.';
-  if((c.type==='egrenz'||c.type==='esensor')&&(!c.cfg||c.cfg.target==null))
+  if((c.type==='egrenz'||c.type==='esensor')&&(!c.cfg||c.cfg.target==null)&&
+    (!c.cfg||c.cfg.target!=='andere'))
     return'Dieser Geber überwacht keinen Zylinder — sein Kontakt schaltet nie.';
   if(c.type==='esensor'&&c.cfg&&c.cfg.art==='reed'&&c.cfg.target!=null){
     const z=comp(c.cfg.target);
@@ -7818,9 +7819,14 @@ function renderProps(){
       }else if(c.type==='egrenz'){
         body+=optHtml('bau',[['rollenhebel','Rollenhebel'],['stoessel','Stößel'],['allgemein','ohne Antriebsangabe']],g.bau||'rollenhebel','Bauform');
         const zyl=state.comps.filter(x=>x.type==='zylinder');
-        body+=optHtml('target',[['','— wählen —']].concat(zyl.map(z=>[z.id,z.label||('Zylinder '+z.id)])),g.target==null?'':g.target,'Überwachter Zylinder');
-        body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
-        body+='<p class="muted" style="font-size:11.5px">Der Grenztaster wird vom Nocken der Kolbenstange betätigt und gibt sein Signal an den Stromlaufplan weiter. Gezeichnet wird er auf der Signaleingabe-Ebene, nicht an seinem Einbauort.</p>';
+        const ziele=[['','— wählen —']].concat(zyl.map(z=>[z.id,z.label||('Zylinder '+z.id)]));
+        ziele.push(['andere','anderes Betätigungsmittel (Schutzgitter, Werkstück …)']);
+        body+=optHtml('target',ziele,g.target==null?'':g.target,'Betätigt von');
+        if(g.target!=='andere')
+          body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
+        body+='<p class="muted" style="font-size:11.5px">'+(g.target==='andere'
+          ?'Betätigt wird er nicht vom Kolben, sondern von etwas anderem — einem Schutzgitter, einem Werkstück, von Hand. In der Simulation den Kontakt anklicken; mit Strg bleibt er gedrückt.'
+          :'Der Grenztaster wird vom Nocken der Kolbenstange betätigt und gibt sein Signal an den Stromlaufplan weiter. Gezeichnet wird er auf der Signaleingabe-Ebene, nicht an seinem Einbauort.')+'</p>';
       }else{
         const rel=state.comps.filter(x=>x.type==='relais');
         body+=optHtml('target',[['','— wählen —']].concat(rel.map(r=>[r.id,r.label||('Relais '+r.id)])),g.target==null?'':g.target,'Gehört zum Relais');
@@ -7830,8 +7836,13 @@ function renderProps(){
     }else if(c.type==='esensor'){
       const g=c.cfg,zyl=state.comps.filter(x=>x.type==='zylinder');
       body+=optHtml('art',[['reed','Reedkontakt (magnetisch)'],['induktiv','induktiv'],['kapazitiv','kapazitiv'],['optisch','optisch']],g.art||'reed','Wirkprinzip');
-      body+=optHtml('target',[['','— wählen —']].concat(zyl.map(z=>[z.id,z.label||('Zylinder '+z.id)])),g.target==null?'':g.target,'Überwachter Zylinder');
-      body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
+      const zieleS=[['','— wählen —']].concat(zyl.map(z=>[z.id,z.label||('Zylinder '+z.id)]));
+      /* Der Reedkontakt sitzt auf dem Zylinderrohr — die uebrigen erkennen auch ein
+         Werkstueck oder ein Schutzgitter. */
+      if((g.art||'reed')!=='reed')zieleS.push(['andere','anderes Betätigungsmittel (Schutzgitter, Werkstück …)']);
+      body+=optHtml('target',zieleS,g.target==null?'':g.target,'Betätigt von');
+      if(g.target!=='andere')
+        body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
       body+='<p class="muted" style="font-size:11.5px">Elektronische Näherungsschalter schalten berührungslos: 1 ist die Versorgung, 3 die Masse, 4 der Ausgang. Bei Ansprechen legt der Sensor 4 auf 1. Der Reedkontakt setzt einen Zylinder mit Magnetkolben voraus.</p>';
     }else if(c.type==='relais'){
       const g=c.cfg;
@@ -8244,11 +8255,16 @@ function applyProp(c,k,v){
   }else if(c.type==='egrenz'){
     if(k==='art')c.cfg.art=v;
     else if(k==='bau')c.cfg.bau=v;
-    else if(k==='target')c.cfg.target=v?+v:null;
+    else if(k==='target')c.cfg.target=v==='andere'?'andere':(v?+v:null);
     else if(k==='mode')c.cfg.mode=v;
   }else if(c.type==='esensor'){
-    if(k==='art')c.cfg.art=v;
-    else if(k==='target')c.cfg.target=v?+v:null;
+    if(k==='art'){
+      c.cfg.art=v;
+      /* Der Reedkontakt braucht den Magnetkolben — ein anderes Betaetigungsmittel
+         gibt es fuer ihn nicht. */
+      if(v==='reed'&&c.cfg.target==='andere')c.cfg.target=null;
+    }
+    else if(k==='target')c.cfg.target=v==='andere'?'andere':(v?+v:null);
     else if(k==='mode')c.cfg.mode=v;
   }else if(c.type==='relais'){
     if(k==='zeit')c.cfg.zeit=v;
@@ -10937,7 +10953,8 @@ onCanvas('pointerdown',e=>{
       }
       /* Ein Geber ohne Zylinder wird hier von Hand betaetigt — er vertritt das
          Schutzgitter oder das Werkstueck, das ihn im Betrieb drueckt. */
-      if(c&&GEBERTYP.has(c.type)&&c.cfg&&c.cfg.target==='andere'){
+      if(c&&(GEBERTYP.has(c.type)||c.type==='egrenz'||c.type==='esensor')
+        &&c.cfg&&c.cfg.target==='andere'){
         if(c.type==='kipptaster')simKipp[c.id]=simTime+Math.max(0.05,c.cfg.imp!=null?c.cfg.imp:0.7);
         else if(e.ctrlKey||e.metaKey)simCtrlHeld[c.id]=Object.assign({},simCtrlHeld[c.id],{S:true});
         else simHeld[c.id]=Object.assign({},simHeld[c.id],{S:true});
