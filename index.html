@@ -453,7 +453,7 @@ body.rbaroffen #paneW.amrand{margin-right:var(--rbarw,360px)}
 .pgrip .pg{stroke:var(--accent);stroke-width:2.2;opacity:0}
 .fgrip .fg{fill:var(--panel);stroke:var(--accent);stroke-width:1.4;opacity:0}
 .fgrip .fh{fill:transparent;stroke:none}
-[data-comp]:hover .fgrip .fg,[data-comp].sel .fgrip .fg{opacity:1}
+[data-comp]:hover .fgrip .fg,.fgrip.gewaehlt .fg{opacity:1}
 .pgrip .ph{fill:transparent;cursor:ew-resize}
 [data-comp]:hover .pgrip .pg{opacity:1}
 /* Das Punktraster des Diagramms — dieselbe Anmutung wie in den anderen Plänen */
@@ -699,7 +699,14 @@ button:disabled{opacity:.45;cursor:default}
 button:disabled:hover{border-color:var(--border);background:var(--panel)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pal{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;text-align:center;margin:0;padding:7px 5px 6px;justify-content:flex-start;line-height:1.2}
-.pal svg{width:100%;height:52px;flex-shrink:0;background:#fff;border-radius:5px}
+/* In der Kachel liegt weisses Papier — also gelten dort auch die Farben des
+   Papiers, unabhaengig vom eingestellten Anstrich. Sonst stuende im dunklen
+   Anstrich helle Tinte auf hellem Grund (Formel, Text, farbige Formen). */
+.pal svg{width:100%;height:52px;flex-shrink:0;background:#fff;border-radius:5px;
+  --ink:#1c1c1c;--paper:#fff;--lbl:#777;--inkmuted:#8a8a8a;--frame:#22303c;
+  --tf-rot:#c62f24;--tf-orange:#bd6300;--tf-gelb:#8a6c00;--tf-limette:#5c8a00;
+  --tf-gruen:#1e7a45;--tf-tuerkis:#0d767d;--tf-blau:#2160c4;--tf-violett:#6d3fc0;
+  --tf-magenta:#ad2a76;--tf-braun:#7a5230;--tf-grau:#6b7280}
 .pal span{font-size:var(--fs-mini);display:block;hyphens:auto}
 .pal .sym{color:#1c1c1c}
 .pal .sym *{stroke:#1c1c1c}
@@ -1066,6 +1073,11 @@ g.comp{cursor:move}
 /* Das Notizblatt fuellt sein Dock aus; getippt wird in Grundschrift, damit es
    sich liest wie ein Zettel und nicht wie Quelltext. */
 #notizBox{display:flex;flex-direction:column;min-height:0}
+#notizWerkzeug{flex:0 0 auto;margin:0 0 7px}
+#notizWerkzeug .agrp,#notizWerkzeug .farbgrid{margin:0 0 5px}
+#notizWerkzeug .agrp button{height:30px}
+#notizWerkzeug .agrp.stil button,#notizWerkzeug .agrp.liste button{width:34px;font-size:15px}
+#notizWerkzeug .farbgrid button{height:20px}
 #notizFeld{flex:1;min-height:150px;width:100%;box-sizing:border-box;resize:none;
   font:var(--fs-text)/1.5 system-ui,sans-serif;color:var(--text);background:var(--paper);
   border:1px solid var(--border);border-radius:8px;padding:9px 10px;outline:none}
@@ -1223,7 +1235,7 @@ g.comp{cursor:move}
 
 <div id="mid">
   <div id="canvasWrap"><div id="paneL"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="p"></div></div><div id="split" title="Grenze verschieben"></div><div id="paneR"><div id="paneE"><svg id="svgE" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="e"></div></div><div id="splitH" title="Grenze verschieben"></div><div id="paneW"><div class="panetag" data-ph="w"></div><svg id="svgW" xmlns="http://www.w3.org/2000/svg"></svg></div></div><div id="paneA"></div><div id="splitA" title="Grenze verschieben"></div><div id="paneG"><svg id="svgG" xmlns="http://www.w3.org/2000/svg"></svg><div class="panetag" data-ph="g"></div></div><div id="dockFrei"></div><div id="dockZonen"><div id="dockVorschau"><span></span></div></div><div id="layMenu"></div><div id="float"></div><div id="tip"></div><div id="gloss"></div><div id="pins"></div><div id="symed"></div><div id="rbar"><div class="bgrip" id="rGrip" title="Breite ziehen — rastet auf der Breite der linken Leiste ein"></div>
-      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div><div id="notizBox" class="dock dockpanel"><header data-dockdrag="notizBox"><span>Notizen</span><span class="muted" id="notizStand" style="font-size:11px;margin-left:8px"></span><button class="close" id="btnNotizClose" title="Schließen">×</button></header><textarea id="notizFeld" spellcheck="false" placeholder="Regeln, Merksätze, Erinnerungen …&#10;&#10;Was hier steht, bleibt beim nächsten Öffnen stehen."></textarea></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 09.09.2026 &middot; 11:10</span><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
+      <div id="rbody"><div id="rTeile"></div><div id="lib" class="dock dockpanel"></div><div id="aufgBox" class="dock dockpanel"></div><div id="notizBox" class="dock dockpanel"><header data-dockdrag="notizBox"><span>Notizen</span><span class="muted" id="notizStand" style="font-size:11px;margin-left:8px"></span><button class="close" id="btnNotizClose" title="Schließen">×</button></header><div id="notizWerkzeug"></div><textarea id="notizFeld" spellcheck="false" placeholder="Regeln, Merksätze, Erinnerungen …&#10;&#10;Was hier steht, bleibt beim nächsten Öffnen stehen."></textarea></div>  <div id="helpBox" class="dock dockpanel"><header data-dockdrag="helpBox"><span>Bedienung</span><span class="muted" style="font-size:11px;margin-left:8px">Stand 09.09.2026 &middot; 11:10</span><button class="close" id="btnHelpClose">×</button></header><p class="muted" style="margin:0 0 10px">Klick auf einen Abschnitt klappt ihn auf.</p><details class="hsec"><summary>Zeichnen</summary><ul>
       <li><b>Tutorial:</b> Der Knopf „Aufgaben" oben rechts führt in 16 Schritten durch die Grundlagen. Im Tutorial zeigt die Palette nur die schon freigeschalteten Bauteile, und der Modus bleibt auf „einfach"; verlassen kannst du es im selben Fenster jederzeit. Der zweite Reiter enthält die Zusatzaufgaben.</li>
   <li>Bauteil in der Palette wählen, dann aufs Blatt klicken — <kbd>Shift</kbd> hält den Modus für mehrfaches Platzieren, <kbd>R</kbd> dreht schon den Schatten.</li>
   <li>Liegt ein Anschluss des Schattens genau auf einer Leitung, hängt sich das Bauteil dort ein; liegen zwei gegenüberliegende Anschlüsse auf demselben Stück, wird es in die Leitung eingebaut. Das geht auch, wenn man ein noch unverdrahtetes Bauteil auf eine Leitung zieht.</li>
@@ -1411,8 +1423,90 @@ const APPBLATT=APPICON.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')
 /* ---------- Notizen ----------
    Das Blatt gehoert zum Editor, nicht zum einzelnen Plan: eigener Schluessel,
    gespeichert kurz nach dem Tippen. */
-const NOTIZKEY='pneu-notiz';
+const NOTIZKEY='pneu-notiz',NOTIZFMT='pneu-notizfmt';
 let notizUhr=null;
+/* Dieselben Stufen wie im Textfeld, nur auf Bildschirmgroesse gebracht */
+const NGROESSEN=[[12,'klein',13],[13.5,'mittel',16],[16,'groß',19],[19,'sehr groß',22]];
+let notizFmt={size:13.5,farbe:'',fett:false,kursiv:false,unter:false};
+function notizStil(){
+  const f=el('notizFeld');
+  if(!f)return;
+  f.style.fontSize=notizFmt.size+'px';
+  f.style.color=notizFmt.farbe?`var(--tf-${notizFmt.farbe})`:'var(--text)';
+  f.style.fontWeight=notizFmt.fett?'700':'400';
+  f.style.fontStyle=notizFmt.kursiv?'italic':'normal';
+  f.style.textDecoration=notizFmt.unter?'underline':'none';
+}
+function notizFmtSichern(){try{localStorage.setItem(NOTIZFMT,JSON.stringify(notizFmt));}catch(e){}}
+function notizWerkzeugBau(){
+  const w=el('notizWerkzeug');
+  if(!w)return;
+  const knopf=(art,wert,inhalt,titel,an,stil)=>
+    `<button type="button" data-n${art}="${wert}"${an?' class="on"':''} title="${esc(titel)}"`+
+    (stil?` style="${stil}"`:'')+`>${inhalt}</button>`;
+  w.innerHTML=
+    '<div class="agrp">'+NGROESSEN.map(g=>
+      knopf('size',g[0],'A',g[1],notizFmt.size===g[0],'font-size:'+g[2]+'px')).join('')+'</div>'+
+    '<div class="agrp stil">'+
+      [['fett','F','fett'],['kursiv','K','kursiv'],['unter','U','unterstrichen']].map(x=>
+        `<button type="button" data-nstil="${x[0]}" class="b${x[1]}${notizFmt[x[0]]?' on':''}"`+
+        ` title="${x[2]}">${x[1]}</button>`).join('')+'</div>'+
+    '<div class="agrp liste">'+
+      knopf('liste','\u2022 ','\u2022','Aufzählungspunkt')+
+      knopf('liste','\u2610 ','\u2610','Kästchen zum Abhaken')+
+      knopf('haken','1','\u2611','abhaken oder Haken wegnehmen')+
+      knopf('ein','1','\u21e5','Unterpunkt: einrücken (Tabulator)')+
+      knopf('aus','1','\u21e4','ausrücken (Umschalt+Tabulator)')+'</div>'+
+    '<div class="farbgrid">'+TXTFARBEN.map(f=>
+      `<button type="button" data-nfarbe="${f[0]}"${(notizFmt.farbe||'')===f[0]?' class="on"':''}`+
+      ` title="${f[1]}" style="--sw:${f[0]?`var(--tf-${f[0]})`:'var(--ink)'}"></button>`).join('')+'</div>';
+}
+/* Die Zeilen, die von der Auswahl beruehrt werden */
+function notizZeilen(f){
+  const v=f.value;
+  const a=v.lastIndexOf('\n',Math.max(0,f.selectionStart-1))+1;
+  let b=v.indexOf('\n',f.selectionEnd);
+  if(b<0)b=v.length;
+  return[a,b];
+}
+/* Einrueckung und Listenzeichen einer Zeile */
+const NVOR=/^([ \t]*)(\u2022 |\u2610 |\u2611 )?/;
+function notizListe(f,zeichen){
+  const[a,b]=notizZeilen(f);
+  const zeilen=f.value.slice(a,b).split('\n');
+  /* Steht das Zeichen schon vor jeder Zeile, nimmt derselbe Knopf es wieder weg */
+  const schon=zeilen.every(z=>(NVOR.exec(z)[2]||'')===zeichen);
+  const neu=zeilen.map(z=>{
+    const m=NVOR.exec(z);
+    return m[1]+(schon?'':zeichen)+z.slice(m[0].length);
+  }).join('\n');
+  f.setRangeText(neu,a,b,'end');
+}
+function notizHaken(f){
+  const[a,b]=notizZeilen(f);
+  const neu=f.value.slice(a,b).split('\n').map(z=>{
+    const m=NVOR.exec(z);
+    return m[1]+((m[2]==='\u2611 ')?'\u2610 ':'\u2611 ')+z.slice(m[0].length);
+  }).join('\n');
+  f.setRangeText(neu,a,b,'end');
+}
+function notizRuecken(f,r){
+  const[a,b]=notizZeilen(f);
+  const neu=f.value.slice(a,b).split('\n')
+    .map(z=>r>0?'  '+z:z.replace(/^ {1,2}|^\t/,'')).join('\n');
+  f.setRangeText(neu,a,b,'end');
+}
+/* Die Eingabetaste fuehrt eine Liste fort; auf einem leeren Punkt endet sie */
+function notizEingabe(f,e){
+  const v=f.value,a=v.lastIndexOf('\n',Math.max(0,f.selectionStart-1))+1;
+  const zeile=v.slice(a,f.selectionStart),m=NVOR.exec(zeile);
+  if(!m||!m[2])return false;
+  e.preventDefault();
+  if(zeile.slice(m[0].length).trim()==='')f.setRangeText('',a,f.selectionStart,'end');
+  else f.setRangeText('\n'+m[1]+(m[2]==='\u2611 '?'\u2610 ':m[2]),
+    f.selectionStart,f.selectionEnd,'end');
+  return true;
+}
 function notizStand(txt){
   const a=el('notizStand'),f=el('notizFeld');
   if(!a)return;
@@ -1431,6 +1525,38 @@ function notizLaden(){
   const f=el('notizFeld');
   if(!f)return;
   try{f.value=localStorage.getItem(NOTIZKEY)||'';}catch(e){}
+  try{
+    const g=JSON.parse(localStorage.getItem(NOTIZFMT)||'null');
+    if(g&&typeof g==='object')notizFmt=Object.assign(notizFmt,g);
+  }catch(e){}
+  notizWerkzeugBau();notizStil();
+  el('notizWerkzeug').addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    const d=b.dataset;
+    if(d.nsize)notizFmt.size=+d.nsize;
+    else if(d.nstil)notizFmt[d.nstil]=!notizFmt[d.nstil];
+    else if(d.nfarbe!=null)notizFmt.farbe=d.nfarbe;
+    else if(d.nliste)notizListe(f,d.nliste);
+    else if(d.nhaken)notizHaken(f);
+    else if(d.nein)notizRuecken(f,1);
+    else if(d.naus)notizRuecken(f,-1);
+    notizWerkzeugBau();notizStil();notizFmtSichern();notizSichern();
+    f.focus();
+  });
+  f.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){
+      e.preventDefault();
+      notizRuecken(f,e.shiftKey?-1:1);
+      notizStand('wird gesichert …');
+      clearTimeout(notizUhr);notizUhr=setTimeout(notizSichern,400);
+      return;
+    }
+    if(e.key==='Enter'&&!e.shiftKey&&notizEingabe(f,e)){
+      notizStand('wird gesichert …');
+      clearTimeout(notizUhr);notizUhr=setTimeout(notizSichern,400);
+    }
+  });
   notizStand();
   f.addEventListener('input',()=>{
     notizStand('wird gesichert …');
@@ -1977,7 +2103,11 @@ function cfgFor(type,varr){
     g.nr=k;
   }
   if(varr&&type==='gverz')g.art=varr;
-  if(varr&&type==='form')g.art=varr;
+  if(varr&&type==='form'){
+    g.art=varr;
+    /* Ein Oval faengt als Kreis an — wer eines will, zieht an einer Kantenmitte. */
+    if(varr==='oval'){g.w=140;g.h=140;}
+  }
   if(varr&&ELVAR[type])g[ELVAR[type]]=varr;
   return g;
 }
@@ -2459,7 +2589,8 @@ function bauWarn(c){
   }
   if(GEBERTYP.has(c.type)&&(!c.cfg||c.cfg.target==null))
     return'Dieser Grenztaster überwacht keinen Zylinder — er meldet nie. Wird er von etwas anderem betätigt (Schutzgitter, Werkstück), im Fenster „anderes Betätigungsmittel“ wählen.';
-  if((c.type==='egrenz'||c.type==='esensor')&&(!c.cfg||c.cfg.target==null))
+  if((c.type==='egrenz'||c.type==='esensor')&&(!c.cfg||c.cfg.target==null)&&
+    (!c.cfg||c.cfg.target!=='andere'))
     return'Dieser Geber überwacht keinen Zylinder — sein Kontakt schaltet nie.';
   if(c.type==='esensor'&&c.cfg&&c.cfg.art==='reed'&&c.cfg.target!=null){
     const z=comp(c.cfg.target);
@@ -3512,7 +3643,7 @@ const DEFS={
       const m=6+(cfg.dicke||1.6)*2;
       return{x:-m,y:-m,w:Math.max(20,cfg.w||200)+2*m,h:Math.max(20,cfg.h||120)+2*m};
     },
-    draw(cfg){
+    draw(cfg,c){
       const w=Math.max(20,Math.round(cfg.w||200)),h=Math.max(20,Math.round(cfg.h||120));
       const col=schriftFarbe(cfg.farbe),d=cfg.dicke||1.6;
       const strich=cfg.strich||'voll';
@@ -3534,11 +3665,18 @@ const DEFS={
          die Flaeche selbst bleibt frei, sonst faenge der Rahmen jeden Klick darin. */
       let o=umriss(st,blass);
       o+=umriss('fill:none;stroke:rgba(0,0,0,0);stroke-width:14','');
-      /* Die vier Ecken zum Ziehen — sichtbar, sobald die Maus auf der Form steht */
-      o+='<g class="fgrip">'+[['nw',0,0],['ne',w,0],['sw',0,h],['se',w,h]].map(g=>
-        `<rect class="fg" x="${g[1]-4}" y="${g[2]-4}" width="8" height="8"/>`+
-        `<rect class="fh" data-fgrip="${g[0]}" x="${g[1]-9}" y="${g[2]-9}" width="18" height="18"`+
-        ` style="cursor:${g[0]==='nw'||g[0]==='se'?'nwse':'nesw'}-resize"/>`).join('')+'</g>';
+      /* Acht Griffe: die Ecken halten das Seitenverhaeltnis, die Kantenmitten
+         aendern nur eine Seite. Sichtbar, sobald die Form ausgewaehlt ist oder die
+         Maus darauf steht — sonst suchte man sie bei einer Form ohne Fuellung. */
+      const griffe=[['nw',0,0,'nwse'],['ne',w,0,'nesw'],['sw',0,h,'nesw'],['se',w,h,'nwse'],
+        ['n',w/2,0,'ns'],['s',w/2,h,'ns'],['w',0,h/2,'ew'],['e',w,h/2,'ew']];
+      /* Ohne Bauteil ist das ein Bild und kein Plan — dann keine Griffe. */
+      if(!c)return o;
+      const gew=selArr.some(q=>q.kind==='comp'&&q.id===c.id);
+      o+=`<g class="fgrip${gew?' gewaehlt':''}">`+griffe.map(g=>
+        `<rect class="fg" x="${(g[1]-4).toFixed(1)}" y="${(g[2]-4).toFixed(1)}" width="8" height="8"/>`+
+        `<rect class="fh" data-fgrip="${g[0]}" x="${(g[1]-9).toFixed(1)}" y="${(g[2]-9).toFixed(1)}"`+
+        ` width="18" height="18" style="cursor:${g[3]}-resize"/>`).join('')+'</g>';
       return o;
     }
   }
@@ -4919,41 +5057,70 @@ function symRender(){
    Formen lassen sich mit der Maus verschieben, an Griffen in der Größe ändern und
    mit den Werkzeugen frei aufziehen. Das Zahlen-Panel bleibt für exakte Werte. */
 let symMode=false,symCells=[],symCell=-1,symTool='sel',symStep=1,symG=null,symPlanView=null,symBusy=false,symLastKey='';
-const symCellBody=c=>c.act?ACT_DRAW[c.act]:DEFS[c.type].draw(c.cfg,null);
+/* Zu welchem Plan gehoert ein Zeichen? Danach ist die Liste geordnet. */
+function symGruppe(t){
+  if(t.indexOf('act:')===0)return'Betätigungen';
+  if(t.indexOf('wsym:')===0)return'Weg-Schritt-Diagramm';
+  if(BEIDE.has(t))return'Beschriftung';
+  if(GRPARTS.has(t))return'GRAFCET';
+  if(ELPARTS.has(t))return'Elektropneumatik';
+  return'Pneumatik';
+}
+const symCellBody=c=>c.act?ACT_DRAW[c.act]
+  :(c.type.indexOf('wsym:')===0
+    ?((WSYM[c.type.slice(5)]||{d:()=>''}).d())
+    :DEFS[c.type].draw(c.cfg,null));
 function buildSymCells(){
   const seen=new Set();
   symCells=[];
   const add=(type,cfg,label,act,grp)=>{
-    const body=act?ACT_DRAW[act]:(DEFS[type]?DEFS[type].draw(cfg,null):null);
+    const body=act?ACT_DRAW[act]
+      :(type.indexOf('wsym:')===0?((WSYM[type.slice(5)]||{d:()=>null}).d())
+        :(DEFS[type]?DEFS[type].draw(cfg,null):null));
     if(body==null)return;
     const root=symParse(body);
     if(!root)return;
     const key=type+'#'+symSig(symEls(root));
     if(seen.has(key))return;
     seen.add(key);
-    symCells.push({key,type,cfg,label,act,grp});
+    symCells.push({key,type,cfg,label,act,grp:grp||symGruppe(type)});
   };
   for(const t in DEFS){
     if(t==='zylinder'){
       const ZN={einfach:'Zylinder, einfachwirkend',doppelt:'Zylinder, doppeltwirkend',
         gleichlauf:'Zylinder, Stange beidseitig',stangenlos:'Zylinder, kolbenstangenlos'};
-      for(const v in ZN)add(t,cfgFor(t,v),ZN[v],null,'Bauteile');
+      for(const v in ZN)add(t,cfgFor(t,v),ZN[v],null,null);
       /* mit Endlagendämpfung: nur so sind Dämpfungsblöcke und Verstellpfeil überhaupt sichtbar */
       for(const v in ZN)
-        add(t,Object.assign(cfgFor(t,v),{dL:true,dR:true,einstellbar:true}),ZN[v]+' (gedämpft)',null,'Bauteile');
+        add(t,Object.assign(cfgFor(t,v),{dL:true,dR:true,einstellbar:true}),ZN[v]+' (gedämpft)',null,null);
       continue;
     }
-    add(t,cfgFor(t,null),DEFS[t].label,null,'Bauteile');
+    add(t,cfgFor(t,null),DEFS[t].label,null,null);
   }
+  /* Die Zeichen des Weg-Schritt-Diagramms stehen nicht in DEFS — sie kommen aus WSYM */
+  for(const k in WSYM)add('wsym:'+k,null,WSYM[k].t,null,'Weg-Schritt-Diagramm');
   /* jede Variante, die in den geöffneten Plänen wirklich vorkommt */
   for(const tb of tabs)for(const c of((tb.state&&tb.state.comps)||[]))
     if(DEFS[c.type])add(c.type,c.cfg,DEFS[c.type].label,null,'Varianten aus den Plänen');
   for(const k in ACT_DRAW)add('act:'+k,null,ACTS[k]||k,k,'Betätigungen');
+  /* Nach Plaenen sortieren — sonst stuenden die Zeichen in der Reihenfolge von DEFS
+     bunt durcheinander. Innerhalb einer Gruppe bleibt die alte Folge. */
+  const RANG=['Pneumatik','Elektropneumatik','GRAFCET','Weg-Schritt-Diagramm',
+    'Beschriftung','Betätigungen','Varianten aus den Plänen'];
+  symCells.forEach((c,i)=>{c._i=i;});
+  symCells.sort((a,b)=>{
+    const ra=RANG.indexOf(a.grp),rb=RANG.indexOf(b.grp);
+    return(ra<0?99:ra)-(rb<0?99:rb)||a._i-b._i;
+  });
 }
 /* Maße des Symbols — Grundlage fürs Einpassen und für den Rahmen auf der Zeichenfläche */
 function symBox(c){
   if(!c)return{x:-50,y:-40,w:100,h:80};
   if(c.act)return{x:-4,y:-14,w:34,h:28};
+  if(c.type.indexOf('wsym:')===0){
+    const b=(WSYM[c.type.slice(5)]||{}).b||12;
+    return{x:-b-4,y:-b-4,w:2*b+8,h:2*b+8};
+  }
   const b=DEFS[c.type].box(c.cfg);
   return{x:b.x,y:b.y,w:Math.max(20,b.w),h:Math.max(20,b.h)};
 }
@@ -5245,7 +5412,8 @@ function renderSymCanvas(){
   const hit=body.replace(/\sstyle="[^"]*"/g,'').replace(/\smarker-end="[^"]*"/g,'');
   s+=`<g class="symhit" stroke-width="${Math.max(u*9,0.6)}">${hit}</g>`;
   /* Anschlüsse als Orientierung */
-  if(!c.act&&DEFS[c.type].ports)for(const q of DEFS[c.type].ports(c.cfg)){
+  /* Zeichen ohne Bauteil (Betaetigungen, Diagrammzeichen) haben keine Anschluesse */
+  if(!c.act&&DEFS[c.type]&&DEFS[c.type].ports)for(const q of DEFS[c.type].ports(c.cfg)){
     s+=`<g pointer-events="none"><circle cx="${q.x}" cy="${q.y}" r="${3.2*u+1}" fill="none" stroke="var(--accent)" stroke-width="${u*1.2}" opacity="0.8"/>`+
        `<text x="${q.x+5*u}" y="${q.y-4*u}" style="fill:var(--accent);font:${10*u}px system-ui,sans-serif;opacity:.8">${q.lbl||q.n}</text></g>`;
   }
@@ -7661,10 +7829,15 @@ function renderProps(){
         rollentaster:'Rollenhebeltaster: sitzt an der Kolbenstangen-Bahn; die Kolbennocke läuft über die Rolle.',
         kipptaster:'Kipprollentaster mit Leerrücklauf: gibt nur beim Überfahren in Pfeilrichtung einen kurzen Impuls und fällt danach wieder ab — damit lassen sich Signalüberschneidungen an Impulsventilen vermeiden. Der Impuls muss länger stehen als die Luft für einen Leitungszug braucht (0,45 s), sonst kommt er am Steueranschluss nicht an. Betätigt am Ventil nur „Kipprolle“.'};
       const vGeb=state.comps.filter(x=>x.type==='ventil'&&x.cfg&&(x.cfg.senL===c.id||x.cfg.senR===c.id));
+      if(extern&&c.type!=='kipptaster')
+        body+=optHtml('ghalt',[['rast','rastend — der Klick bleibt stehen'],
+          ['taster','tastend — nur solange gedrückt']],g.halt||'rast','Schaltverhalten');
       if(extern)
         body+='<p class="muted" style="font-size:11.5px">Betätigt wird er nicht vom Kolben, sondern von etwas anderem — einem Schutzgitter, einem Werkstück, von Hand. '+
-          'Der Strich steht deshalb dort, wo du ihn hinsetzt, und folgt keinem Zylinder. In der Simulation den Strich anklicken; mit Strg bleibt er gedrückt'+
-          (c.type==='kipptaster'?'. Die Kipprolle gibt bei jedem Klick ihren kurzen Impuls':'')+'.</p>';
+          'Der Strich steht deshalb dort, wo du ihn hinsetzt, und folgt keinem Zylinder. In der Simulation den Strich anklicken'+
+          (c.type==='kipptaster'?'; die Kipprolle gibt dabei ihren kurzen Impuls'
+            :((g.halt||'rast')==='rast'?' — er bleibt dann stehen, ein zweiter Klick nimmt ihn zurück'
+              :'; mit Strg bleibt er gedrückt'))+'.</p>';
       body+=`<p class="muted" style="font-size:11.5px">Der Strich zeigt nur den Einbauort. ${GHINT[c.type]} Angelegt wird er im Fenster des Wegeventils — `+
         (vGeb.length?`hier gehört er zu ${vGeb.map(x=>esc(x.label||('#'+x.id))).join(', ')}.`:'im Moment gehört er zu keinem Ventil.')+'</p>';
     }else if(c.type==='klemme'){
@@ -7681,9 +7854,18 @@ function renderProps(){
       }else if(c.type==='egrenz'){
         body+=optHtml('bau',[['rollenhebel','Rollenhebel'],['stoessel','Stößel'],['allgemein','ohne Antriebsangabe']],g.bau||'rollenhebel','Bauform');
         const zyl=state.comps.filter(x=>x.type==='zylinder');
-        body+=optHtml('target',[['','— wählen —']].concat(zyl.map(z=>[z.id,z.label||('Zylinder '+z.id)])),g.target==null?'':g.target,'Überwachter Zylinder');
-        body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
-        body+='<p class="muted" style="font-size:11.5px">Der Grenztaster wird vom Nocken der Kolbenstange betätigt und gibt sein Signal an den Stromlaufplan weiter. Gezeichnet wird er auf der Signaleingabe-Ebene, nicht an seinem Einbauort.</p>';
+        const ziele=[['','— wählen —']].concat(zyl.map(z=>[z.id,z.label||('Zylinder '+z.id)]));
+        ziele.push(['andere','anderes Betätigungsmittel (Schutzgitter, Werkstück …)']);
+        body+=optHtml('target',ziele,g.target==null?'':g.target,'Betätigt von');
+        if(g.target!=='andere')
+          body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
+        if(g.target==='andere')
+          body+=optHtml('ghalt',[['rast','rastend — der Klick bleibt stehen'],
+            ['taster','tastend — nur solange gedrückt']],g.halt||'rast','Schaltverhalten');
+        body+='<p class="muted" style="font-size:11.5px">'+(g.target==='andere'
+          ?'Betätigt wird er nicht vom Kolben, sondern von etwas anderem — einem Schutzgitter, einem Werkstück, von Hand. In der Simulation den Kontakt anklicken'+
+            ((g.halt||'rast')==='rast'?' — er bleibt dann stehen, ein zweiter Klick nimmt ihn zurück.':'; mit Strg bleibt er gedrückt.')
+          :'Der Grenztaster wird vom Nocken der Kolbenstange betätigt und gibt sein Signal an den Stromlaufplan weiter. Gezeichnet wird er auf der Signaleingabe-Ebene, nicht an seinem Einbauort.')+'</p>';
       }else{
         const rel=state.comps.filter(x=>x.type==='relais');
         body+=optHtml('target',[['','— wählen —']].concat(rel.map(r=>[r.id,r.label||('Relais '+r.id)])),g.target==null?'':g.target,'Gehört zum Relais');
@@ -7693,8 +7875,18 @@ function renderProps(){
     }else if(c.type==='esensor'){
       const g=c.cfg,zyl=state.comps.filter(x=>x.type==='zylinder');
       body+=optHtml('art',[['reed','Reedkontakt (magnetisch)'],['induktiv','induktiv'],['kapazitiv','kapazitiv'],['optisch','optisch']],g.art||'reed','Wirkprinzip');
-      body+=optHtml('target',[['','— wählen —']].concat(zyl.map(z=>[z.id,z.label||('Zylinder '+z.id)])),g.target==null?'':g.target,'Überwachter Zylinder');
-      body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
+      const zieleS=[['','— wählen —']].concat(zyl.map(z=>[z.id,z.label||('Zylinder '+z.id)]));
+      /* Der Reedkontakt sitzt auf dem Zylinderrohr — die uebrigen erkennen auch ein
+         Werkstueck oder ein Schutzgitter. */
+      if((g.art||'reed')!=='reed')zieleS.push(['andere','anderes Betätigungsmittel (Schutzgitter, Werkstück …)']);
+      body+=optHtml('target',zieleS,g.target==null?'':g.target,'Betätigt von');
+      if(g.target!=='andere')
+        body+=optHtml('mode',[['aus','ausgefahren (Endlage vorn)'],['ein','eingefahren (Endlage hinten)']],g.mode||'aus','Schaltet bei Endlage');
+    if(g.target==='andere')
+      body+=optHtml('ghalt',[['rast','rastend — der Klick bleibt stehen'],
+        ['taster','tastend — nur solange gedrückt']],g.halt||'rast','Schaltverhalten')+
+        '<p class="muted" style="font-size:11.5px">Er hängt an keinem Zylinder, sondern an einem Schutzgitter, einem Werkstück, der Hand. In der Simulation den Sensor anklicken'+
+        ((g.halt||'rast')==='rast'?' — er bleibt dann stehen, ein zweiter Klick nimmt ihn zurück.':'; mit Strg bleibt er gedrückt.')+'</p>';
       body+='<p class="muted" style="font-size:11.5px">Elektronische Näherungsschalter schalten berührungslos: 1 ist die Versorgung, 3 die Masse, 4 der Ausgang. Bei Ansprechen legt der Sensor 4 auf 1. Der Reedkontakt setzt einen Zylinder mit Magnetkolben voraus.</p>';
     }else if(c.type==='relais'){
       const g=c.cfg;
@@ -7746,6 +7938,9 @@ function renderProps(){
       if(nt!==c.cfg.text)c.cfg.text=nt;
       if(nb!==c.cfg.bed)c.cfg.bed=nb;
       body+=`<label>Aktion</label>`+pickZeile('gtext',c.cfg.text,60,false);
+      /* Dieselbe Leiste wie bei der Bedingung: der Ueberstrich („nicht") gehoert
+         auch ueber eine Bezeichnung im Aktionsfeld. */
+      body+=zeichenHtml('gtext');
       body+=optHtml('gart',GAKTART.map(a=>[a[0],a[2]]),c.cfg.art||'kont','Art der Aktion');
       const zeitAn=(c.cfg.art==='D'||c.cfg.art==='L');
       const bedAn=(c.cfg.art==='bed'||c.cfg.art==='ereignis');
@@ -7807,7 +8002,9 @@ function renderProps(){
       body+=numHtml('fhoehe',Math.round(c.cfg.h||120),'Höhe',20,4000,10);
       body+=`<label class="chk"><input type="checkbox" data-k="fdruck"${c.cfg.drucken!==false?' checked':''}> wird mitgedruckt</label>`;
       body+='<p class="muted" style="font-size:11.5px">Die Form liegt hinter allen anderen Zeichen und lässt '+
-        'Klicks in ihrer Fläche durch — angefasst wird sie an ihrem Rand, in der Größe verändert an den vier Ecken. '+
+        'Klicks in ihrer Fläche durch — angefasst wird sie an ihrem Rand. An den <b>Ecken</b> bleibt das '+
+        'Seitenverhältnis erhalten (ein Kreis bleibt rund, mit <kbd>Umschalt</kbd> frei), an den '+
+        '<b>Kantenmitten</b> ändert sich nur eine Seite. '+
         'Strichpunktiert umrandet man nach Norm einen Wirkungsbereich, etwa eine Wartungseinheit.</p>';
     }else if(c.type==='pfeil'){
       body+=farbGridHtml(c.cfg.farbe,'Farbe — '+farbName(c.cfg.farbe||''));
@@ -8089,6 +8286,7 @@ function applyProp(c,k,v){
   }else if(GEBERTYP.has(c.type)){
     /* 'andere' ist keine Bauteilnummer und bleibt Text */
     if(k==='target')c.cfg.target=v==='andere'?'andere':(v?+v:null);
+    else if(k==='ghalt')c.cfg.halt=v;
     else if(k==='mode')c.cfg.mode=v;
     else if(k==='rich')c.cfg.rich=v;
     else if(k==='imp')c.cfg.imp=Math.max(0.05,Math.min(5,parseFloat(v)||0.7));
@@ -8102,12 +8300,19 @@ function applyProp(c,k,v){
   }else if(c.type==='egrenz'){
     if(k==='art')c.cfg.art=v;
     else if(k==='bau')c.cfg.bau=v;
-    else if(k==='target')c.cfg.target=v?+v:null;
+    else if(k==='target')c.cfg.target=v==='andere'?'andere':(v?+v:null);
     else if(k==='mode')c.cfg.mode=v;
+    else if(k==='ghalt')c.cfg.halt=v;
   }else if(c.type==='esensor'){
-    if(k==='art')c.cfg.art=v;
-    else if(k==='target')c.cfg.target=v?+v:null;
+    if(k==='art'){
+      c.cfg.art=v;
+      /* Der Reedkontakt braucht den Magnetkolben — ein anderes Betaetigungsmittel
+         gibt es fuer ihn nicht. */
+      if(v==='reed'&&c.cfg.target==='andere')c.cfg.target=null;
+    }
+    else if(k==='target')c.cfg.target=v==='andere'?'andere':(v?+v:null);
     else if(k==='mode')c.cfg.mode=v;
+    else if(k==='ghalt')c.cfg.halt=v;
   }else if(c.type==='relais'){
     if(k==='zeit')c.cfg.zeit=v;
     else if(k==='t')c.cfg.t=Math.max(0.1,Math.min(60,parseFloat(v)||2));
@@ -9518,7 +9723,8 @@ function renderWSD(){
     const sp={x:st.k*WR,y:WSYMY};
     const bez=st.c!=null&&comp(st.c)?(comp(st.c).label||''):'';
     const sd=WSYM[st.sym]||WSYM.start;
-    s+=`<g class="wstart sym" data-wsym-i="${si}"><g transform="translate(${sp.x},${sp.y})">${sd.d()}</g>`+
+    s+=`<g class="wstart sym" data-wsym-i="${si}"><g transform="translate(${sp.x},${sp.y})">${
+      symApply('wsym:'+(st.sym||'start'),sd.d())}</g>`+
        `<text class="st" x="${sp.x+sd.b+5}" y="${sp.y-1}">${esc(sd.t)}</text>`+
        (bez?`<text class="sb" x="${sp.x+sd.b+5}" y="${sp.y+12}">${esc(bez)}</text>`:'')+
        `<circle class="wsymgriff" data-wsymzieh="${si}" cx="${sp.x}" cy="${sp.y}" r="13">`+
@@ -10795,8 +11001,15 @@ onCanvas('pointerdown',e=>{
       }
       /* Ein Geber ohne Zylinder wird hier von Hand betaetigt — er vertritt das
          Schutzgitter oder das Werkstueck, das ihn im Betrieb drueckt. */
-      if(c&&GEBERTYP.has(c.type)&&c.cfg&&c.cfg.target==='andere'){
+      if(c&&(GEBERTYP.has(c.type)||c.type==='egrenz'||c.type==='esensor')
+        &&c.cfg&&c.cfg.target==='andere'){
         if(c.type==='kipptaster')simKipp[c.id]=simTime+Math.max(0.05,c.cfg.imp!=null?c.cfg.imp:0.7);
+        else if((c.cfg.halt||'rast')==='rast'){
+          /* Rastend: der Klick bleibt stehen — ein Schutzgitter ist zu, bis es
+             jemand oeffnet. */
+          const cur=!!(simLatch[c.id]&&simLatch[c.id].S);
+          simLatch[c.id]=Object.assign({},simLatch[c.id],{S:!cur});
+        }
         else if(e.ctrlKey||e.metaKey)simCtrlHeld[c.id]=Object.assign({},simCtrlHeld[c.id],{S:true});
         else simHeld[c.id]=Object.assign({},simHeld[c.id],{S:true});
         betaetigt=true;
@@ -10821,7 +11034,7 @@ onCanvas('pointerdown',e=>{
     const gc=fgh.closest('[data-comp]');
     const fc=gc?comp(+gc.dataset.comp):null;
     if(fc&&fc.type==='form'){
-      fgrip={id:fc.id,ecke:fgh.dataset.fgrip,sx:mouse.x,sy:mouse.y,
+      fgrip={id:fc.id,ecke:fgh.dataset.fgrip,sx:mouse.x,sy:mouse.y,frei:!!e.shiftKey,
              x0:fc.x,y0:fc.y,w0:fc.cfg.w||200,h0:fc.cfg.h||120,snap0:JSON.stringify(state)};
       try{svg.setPointerCapture(e.pointerId);}catch(err){}
       return;
@@ -11218,9 +11431,23 @@ onCanvas('pointermove',e=>{
       if(fgrip.snap0){pushUndo(fgrip.snap0);fgrip.snap0=null;}
       /* Im gedrehten Bauteil wird in seinen eigenen Achsen gerechnet */
       const gd=rotP(snap(mouse.x)-snap(fgrip.sx),snap(mouse.y)-snap(fgrip.sy),(360-fc.rot)%360);
-      const west=fgrip.ecke[1]==='w',nord=fgrip.ecke[0]==='n';
-      const nw=Math.max(20,Math.round(west?fgrip.w0-gd[0]:fgrip.w0+gd[0]));
-      const nh=Math.max(20,Math.round(nord?fgrip.h0-gd[1]:fgrip.h0+gd[1]));
+      const k=fgrip.ecke;
+      /* Eine Kantenmitte fasst nur ihre Seite an; eine Ecke haelt das Verhaeltnis */
+      const nurBreite=(k==='e'||k==='w'),nurHoehe=(k==='n'||k==='s');
+      const west=k==='w'||k[1]==='w',nord=k==='n'||k[0]==='n';
+      let nw=Math.max(20,Math.round(west?fgrip.w0-gd[0]:fgrip.w0+gd[0]));
+      let nh=Math.max(20,Math.round(nord?fgrip.h0-gd[1]:fgrip.h0+gd[1]));
+      if(nurBreite)nh=fgrip.h0;
+      if(nurHoehe)nw=fgrip.w0;
+      if(!nurBreite&&!nurHoehe){
+        /* Die staerker gezogene Achse gibt das Mass vor, die andere folgt dem
+           Verhaeltnis — ein Kreis bleibt so ein Kreis. Mit Umschalt frei. */
+        const vh=fgrip.h0/fgrip.w0;
+        if(!fgrip.frei){
+          if(Math.abs(nw/fgrip.w0-1)>=Math.abs(nh/fgrip.h0-1))nh=Math.max(20,Math.round(nw*vh));
+          else nw=Math.max(20,Math.round(nh/vh));
+        }
+      }
       /* Zieht man an der linken oberen Ecke, wandert der Bauteilpunkt mit */
       const lx=west?fgrip.w0-nw:0,ly=nord?fgrip.h0-nh:0;
       const gv=rotP(lx,ly,fc.rot);
@@ -12097,9 +12324,9 @@ try{
 try{const m=JSON.parse(localStorage.getItem('pneu-aufgman')||'{}');if(m)for(const k in m)aufgMan[k]=1;}catch(e){}
 function aufgSave(){try{localStorage.setItem('pneu-aufg',JSON.stringify({man:aufgMan,done:aufgDone}));}catch(e){}}
 /* Beobachtung: Endlagenwechsel je Zylinder und Zahl der Hand-Betätigungen */
-var simLog={ev:[],akt:0,pos:{},p:{}};
+var simLog={ev:[],akt:0,pos:{},p:{},el:{}};
 function simLogReset(){
-  simLog={ev:[],akt:0,pos:{},p:{}};
+  simLog={ev:[],akt:0,pos:{},p:{},el:{}};
   for(const c of state.comps)if(c.type==='zylinder'){
     const st=simStroke[c.id]||0;
     simLog.pos[c.id]=st>=0.995?1:(st<=0.005?0:null);
@@ -12109,6 +12336,9 @@ function simLogTick(){
   /* Wo im Lauf schon einmal Druck stand — daran erkennt man, ob eine Verknüpfung
      tatsächlich gearbeitet hat oder nur im Plan liegt */
   for(const k in simVals)if(simVals[k]>0)simLog.p[k]=1;
+  /* dasselbe fuer den Stromlaufplan: welche Spule, welches Relais, welche Leuchte
+     im Lauf einmal Strom hatte */
+  for(const c of state.comps)if(ELLOAD.has(c.type)&&simElOn[c.id])simLog.el[c.id]=1;
   let q=0;
   for(const c of state.comps)if(c.type==='quelle')q=Math.max(q,c.cfg&&c.cfg.druck!=null?c.cfg.druck:6);
   for(const c of state.comps){
@@ -12228,7 +12458,47 @@ function aufgCtx(){
       if(ev[i].d===1&&ev[i+1].d===-1&&ev[i+1].id===ev[i].id&&ev[i].q<=0.01&&ev[i+1].q<=0.01)return true;
     return false;
   };
-  return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt};
+  /* ---------- Elektropneumatik ----------
+     Oben und unten meint die beiden Seiten eines Kontakts im Stromweg: der
+     Schliesser hat 3/4 (als Relaiskontakt 13/14), der Sensor gibt an 4 aus. */
+  const elLog=simLog.el||{};
+  const stromAn=c=>!!(c&&elLog[c.id]);
+  const knum=c=>kontNums((c.cfg&&c.cfg.art)||'schliesser',
+    c.type==='ekontakt'?((c.cfg&&c.cfg.bahn)||1):0);
+  const eOben=c=>c.type==='esensor'?'1':knum(c).o[0];
+  const eUnten=c=>c.type==='esensor'?'4':knum(c).u;
+  const eschalt=art=>cs.filter(c=>c.type==='eschalter'&&
+    ((c.cfg&&c.cfg.art)||'schliesser')===(art||'schliesser'));
+  const relais=z=>cs.filter(c=>c.type==='relais'&&
+    (z==null||((c.cfg&&c.cfg.zeit)||'keine')===z));
+  const kont=r=>cs.filter(c=>c.type==='ekontakt'&&c.cfg&&r&&c.cfg.target===r.id);
+  const spulen=()=>cs.filter(c=>c.type==='espule');
+  const spuleVen=sp=>cs.find(v=>v.type==='ventil'&&v.cfg&&sp&&
+    (v.cfg.senL===sp.id||v.cfg.senR===sp.id));
+  const magVen=()=>cs.filter(c=>c.type==='ventil'&&
+    ['L','R'].some(sd=>sideActs(c,sd).some(k=>MAGACTS.has(k))));
+  const egeb=()=>cs.filter(c=>(c.type==='egrenz'||c.type==='esensor')&&
+    c.cfg&&c.cfg.target!=null);
+  const eglied=()=>cs.filter(c=>c.type==='eschalter'||c.type==='ekontakt'||
+    c.type==='egrenz'||c.type==='esensor');
+  const last=()=>cs.filter(c=>ELLOAD.has(c.type));
+  /* Zwei Schaltglieder hintereinander im selben Stromweg */
+  const reihe=(a,b)=>!!a&&!!b&&a!==b&&
+    (verb(nk(a.id,eUnten(a)),nk(b.id,eOben(b)))||verb(nk(b.id,eUnten(b)),nk(a.id,eOben(a))));
+  /* Zwei Schaltglieder nebeneinander: oben wie unten am selben Punkt */
+  const parallel=(a,b)=>!!a&&!!b&&a!==b&&
+    verb(nk(a.id,eOben(a)),nk(b.id,eOben(b)))&&verb(nk(a.id,eUnten(a)),nk(b.id,eUnten(b)));
+  /* Ein Schaltglied speist einen Verbraucher (Spule, Relais, Leuchte) */
+  const speist=(k,l)=>!!k&&!!l&&verb(nk(k.id,eUnten(k)),nk(l.id,'A1'));
+  const amPlus=c=>cs.some(q=>q.type==='klemme'&&((q.cfg&&q.cfg.pol)||'24')==='24'&&
+    verb(nk(q.id,'1'),nk(c.id,eOben(c))));
+  const amMinus=l=>cs.some(q=>q.type==='klemme'&&q.cfg&&q.cfg.pol==='0'&&
+    verb(nk(q.id,'1'),nk(l.id,'A2')));
+  const klemmenDa=()=>cs.some(c=>c.type==='klemme'&&((c.cfg&&c.cfg.pol)||'24')==='24')&&
+    cs.some(c=>c.type==='klemme'&&c.cfg&&c.cfg.pol==='0');
+  return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt,
+    stromAn,eOben,eUnten,eschalt,relais,kont,spulen,spuleVen,magVen,egeb,eglied,last,
+    reihe,parallel,speist,amPlus,amMinus,klemmenDa};
 }
 const AUFG=[
 {g:'Stufe 1 — Geschwindigkeit und Kraft beherrschen',a:[
@@ -12367,7 +12637,210 @@ const AUFG=[
           &&S.typ('behaelter').some(b=>['1','2'].some(p=>S.weg(nk(r.id,'2'),nk(b.id,p)))))},
       {t:'Ein vollständiger Doppelhub bei 0 bar Quellendruck',f:S=>S.ohneQuelle()},
       {t:'Luftbedarf je Hub gerechnet und mit dem Behältervolumen verglichen',man:1}]}
-]}];
+]},
+{g:'Elektropneumatik — Stufe 1: der Stromlaufplan',a:[
+ {n:17,t:'Direkt gesteuert',
+  x:'Ein 5/2-Wegeventil mit Magnetspule und Federrückstellung, davor ein Schließer. Solange der Taster gedrückt ist, fährt der Zylinder aus; beim Loslassen holt die Feder das Ventil zurück. Klemme 24 V oben, Klemme 0 V unten, dazwischen genau ein Stromweg.',
+  w:'Wie ein Stromlaufplan gelesen wird: von der oberen Sammelschiene über die Schaltglieder zum Verbraucher und weiter zur unteren. Und dass die Magnetspule im Stromlaufplan steht, das Ventil aber im pneumatischen Plan — verbunden über die Zuordnung im Ventilfenster.',
+  pr:[{t:'Beide Klemmen liegen im Plan (24 V und 0 V)',f:S=>S.klemmenDa()},
+      {t:'Ein Wegeventil wird von einer Magnetspule betätigt',f:S=>S.magVen().length>=1},
+      {t:'Die Spule ist dem Ventil zugeordnet',f:S=>S.spulen().some(sp=>!!S.spuleVen(sp))},
+      {t:'Ein Schließer liegt zwischen Plus und der Spule',
+       f:S=>S.eschalt('schliesser').some(t=>S.amPlus(t)&&S.spulen().some(sp=>S.speist(t,sp)))},
+      {t:'Die Spule hängt mit A2 an 0 V',f:S=>S.spulen().some(sp=>S.amMinus(sp))},
+      {t:'Die Spule stand im Versuch unter Strom',f:S=>S.spulen().some(S.stromAn)},
+      {t:'Der Zylinder ist ausgefahren',f:S=>S.hub(1)>=1}]},
+ {n:18,t:'Über ein Relais',
+  x:'Dieselbe Bewegung, aber der Taster schaltet nicht mehr die Magnetspule, sondern eine Relaisspule. Ein Kontakt dieses Relais schaltet die Magnetspule im zweiten Stromweg.',
+  w:'Warum man kleine Signale nicht direkt auf die Leistung legt: der Taster führt nur den Steuerstrom, das Relais trennt Steuer- und Arbeitsstromkreis und liefert nebenbei weitere Kontakte.',
+  pr:[{t:'Ein Relais liegt im Plan',f:S=>S.relais().length>=1},
+      {t:'Der Taster speist die Relaisspule',
+       f:S=>S.eschalt('schliesser').some(t=>S.relais().some(r=>S.speist(t,r)))},
+      {t:'Mindestens ein Kontakt gehört zu diesem Relais',
+       f:S=>S.relais().some(r=>S.kont(r).length>=1)},
+      {t:'Dieser Kontakt speist die Magnetspule',
+       f:S=>S.relais().some(r=>S.kont(r).some(k=>S.spulen().some(sp=>S.speist(k,sp))))},
+      {t:'Relais und Magnetspule standen unter Strom',
+       f:S=>S.relais().some(S.stromAn)&&S.spulen().some(S.stromAn)},
+      {t:'Der Zylinder ist gefahren',f:S=>S.hub(1)>=1}]},
+ {n:19,t:'Selbsthaltung mit vorrangigem Aus',
+  x:'Start-Taster (Schließer) und Stopp-Taster (Öffner). Nach dem Start läuft die Anlage weiter, auch wenn der Starttaster losgelassen wird — ein Kontakt des Relais liegt parallel zum Starttaster. Der Öffner liegt in Reihe und hat Vorrang.',
+  w:'Die Selbsthaltung ist der Grundbaustein jeder Steuerung ohne Impulsventil. „Vorrangig Aus" heißt: der Öffner unterbricht den ganzen Zweig, auch wenn der Start noch gedrückt wird.',
+  pr:[{t:'Ein Schließer als Start und ein Öffner als Stopp',
+       f:S=>S.eschalt('schliesser').length>=1&&S.eschalt('oeffner').length>=1},
+      {t:'Ein Kontakt des Relais liegt parallel zum Starttaster',
+       f:S=>S.relais().some(r=>S.kont(r).some(k=>S.eschalt('schliesser').some(t=>S.parallel(k,t))))},
+      {t:'Der Öffner liegt in Reihe dazu',
+       f:S=>S.eschalt('oeffner').some(o=>S.eschalt('schliesser').some(t=>S.reihe(o,t))
+         ||S.relais().some(r=>S.kont(r).some(k=>S.reihe(o,k))))},
+      {t:'Das Relais stand im Versuch unter Strom',f:S=>S.relais().some(S.stromAn)},
+      {t:'Ausprobiert: Start loslassen — es läuft weiter; Stopp hält an',man:1}]},
+ {n:20,t:'Meldeleuchte für die Endlage',
+  x:'Eine Meldeleuchte soll anzeigen, dass der Zylinder ausgefahren ist. Nimm dafür einen Grenztaster oder einen Näherungsschalter an der vorderen Endlage und einen eigenen Stromweg.',
+  w:'Meldegeräte heißen -PF und liegen wie jeder andere Verbraucher zwischen Schaltglied und 0 V. Der Geber wird auf der Signaleingabe-Ebene gezeichnet, nicht an seinem Einbauort.',
+  pr:[{t:'Eine Meldeleuchte liegt im Plan',f:S=>S.typ('elampe').length>=1},
+      {t:'Ein Grenztaster oder Näherungsschalter meldet eine Endlage',f:S=>S.egeb().length>=1},
+      {t:'Er speist die Leuchte',
+       f:S=>S.egeb().some(g=>S.typ('elampe').some(l=>S.speist(g,l)))},
+      {t:'Die Leuchte hängt mit A2 an 0 V',f:S=>S.typ('elampe').some(l=>S.amMinus(l))},
+      {t:'Die Leuchte hat im Versuch gebrannt',f:S=>S.typ('elampe').some(S.stromAn)},
+      {t:'Der Zylinder war dabei ausgefahren',f:S=>S.hub(1)>=1}]}
+]},
+{g:'Elektropneumatik — Stufe 2: Verknüpfungen',a:[
+ {n:21,t:'UND: zwei Taster in Reihe',
+  x:'Der Zylinder darf nur fahren, wenn zwei Taster gleichzeitig gedrückt sind. Im Stromlaufplan heißt das: die beiden Schließer liegen hintereinander in einem Stromweg.',
+  w:'Die UND-Verknüpfung ist die Reihenschaltung. Im GRAFCET steht dafür der Punkt zwischen den Bedingungen.',
+  pr:[{t:'Zwei Schließer liegen im Plan',f:S=>S.eschalt('schliesser').length>=2},
+      {t:'Sie liegen in Reihe',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some((a,i)=>t.slice(i+1).some(b=>S.reihe(a,b)));}},
+      {t:'Dahinter hängt ein Verbraucher',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some(a=>S.last().some(l=>S.speist(a,l)));}},
+      {t:'Der Verbraucher stand unter Strom',f:S=>S.last().some(S.stromAn)},
+      {t:'Ausprobiert: mit nur einem Taster passiert nichts',man:1}]},
+ {n:22,t:'ODER: zwei Taster nebeneinander',
+  x:'Derselbe Zylinder soll von zwei Stellen aus gestartet werden können. Die beiden Schließer liegen jetzt parallel: oben am selben Punkt, unten am selben Punkt.',
+  w:'Die ODER-Verknüpfung ist die Parallelschaltung. Im Stromlaufplan sieht man sofort, warum man die Ausgänge zusammenführen darf — anders als bei zwei pneumatischen Ventilen, wo dafür ein Wechselventil nötig ist.',
+  pr:[{t:'Zwei Schließer liegen im Plan',f:S=>S.eschalt('schliesser').length>=2},
+      {t:'Sie liegen parallel',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some((a,i)=>t.slice(i+1).some(b=>S.parallel(a,b)));}},
+      {t:'Beide speisen denselben Verbraucher',
+       f:S=>{const t=S.eschalt('schliesser');
+         return S.last().some(l=>t.filter(a=>S.speist(a,l)).length>=2);}},
+      {t:'Der Verbraucher stand unter Strom',f:S=>S.last().some(S.stromAn)},
+      {t:'Ausprobiert: jeder Taster allein genügt',man:1}]},
+ {n:23,t:'Zweihandschaltung',
+  x:'Zwei Taster, die beide gedrückt sein müssen — und zwar echte Taster, kein Rastschalter. Erst dann darf die Presse zufahren.',
+  w:'Warum ein Rastschalter die Sicherheit aushebelt, und warum die Zweihandschaltung beide Hände bindet. In der Simulation lässt sich ein Taster mit Strg gedrückt halten — genau das soll die Schaltung verhindern.',
+  pr:[{t:'Zwei Schließer liegen in Reihe',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some((a,i)=>t.slice(i+1).some(b=>S.reihe(a,b)));}},
+      {t:'Keiner der beiden ist ein Rastschalter',
+       f:S=>S.eschalt('schliesser').length>=2&&
+         S.eschalt('schliesser').every(t=>((t.cfg&&t.cfg.halt)||'taster')!=='rast')},
+      {t:'Dahinter hängt ein Relais oder eine Magnetspule',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some(a=>S.relais().some(r=>S.speist(a,r))||S.spulen().some(sp=>S.speist(a,sp)));}},
+      {t:'Der Zylinder ist im Versuch gefahren',f:S=>S.hub(1)>=1},
+      {t:'Überlegt: was passiert, wenn ein Taster klemmt',man:1}]},
+ {n:24,t:'Wechslerkontakt',
+  x:'Ein Wechsler hat einen gemeinsamen Anschluss und zwei feste. Nutze ihn, um zwei Meldeleuchten umzuschalten: eine für „Grundstellung", eine für „ausgefahren".',
+  w:'Der Wechsler spart einen zweiten Kontakt und stellt sicher, dass immer genau eine der beiden Leuchten brennt.',
+  pr:[{t:'Ein Wechsler liegt im Plan',
+       f:S=>S.eglied().some(c=>((c.cfg&&c.cfg.art)||'')==='wechsler')},
+      {t:'Zwei Meldeleuchten liegen im Plan',f:S=>S.typ('elampe').length>=2},
+      {t:'An beiden festen Anschlüssen hängt eine Leuchte',
+       f:S=>S.eglied().some(c=>{
+         if(((c.cfg&&c.cfg.art)||'')!=='wechsler')return false;
+         const K=kontNums('wechsler',c.type==='ekontakt'?((c.cfg&&c.cfg.bahn)||1):0);
+         return K.o.every(p=>S.typ('elampe').some(l=>S.verb(nk(c.id,p),nk(l.id,'A1'))));})},
+      {t:'Eine Leuchte hat im Versuch gebrannt',f:S=>S.typ('elampe').some(S.stromAn)},
+      {t:'Beobachtet: es brennt immer genau eine',man:1}]}
+]},
+{g:'Elektropneumatik — Stufe 3: Speichern und Zeit',a:[
+ {n:25,t:'Impulsventil mit zwei Spulen',
+  x:'Ein 5/2-Impulsventil, an jeder Seite eine Magnetspule, dazu zwei Taster. Ein kurzer Druck genügt — das Ventil bleibt stehen, wo es hingeschaltet wurde.',
+  w:'Der Unterschied zwischen Federrückstellung und Speicherverhalten. Ein Impulsventil braucht kein Dauersignal; dafür muss man wissen, in welcher Stellung es beim Einschalten steht.',
+  pr:[{t:'Ein Impulsventil liegt im Plan (zwei Stellungen, keine Feder)',f:S=>S.impuls().length>=1},
+      {t:'Beide Seiten werden von Magnetspulen betätigt',
+       f:S=>S.impuls().some(v=>['L','R'].every(sd=>sideActs(v,sd).some(k=>MAGACTS.has(k))))},
+      {t:'Zwei Spulen sind dem Ventil zugeordnet',
+       f:S=>S.impuls().some(v=>v.cfg&&v.cfg.senL&&v.cfg.senR&&v.cfg.senL!==v.cfg.senR)},
+      {t:'Zwei Schaltglieder speisen je eine der beiden Spulen',
+       f:S=>{const sp=S.spulen().filter(x=>!!S.spuleVen(x));
+         return sp.length>=2&&sp.filter(x=>S.eglied().some(k=>S.speist(k,x))).length>=2;}},
+      {t:'Der Zylinder ist aus- und wieder eingefahren',f:S=>S.muster('A+A-')},
+      {t:'Beobachtet: nach dem Loslassen bleibt das Ventil stehen',man:1}]},
+ {n:26,t:'Automatischer Rücklauf',
+  x:'Der Zylinder fährt auf Tastendruck aus und kehrt von allein zurück, sobald er vorn angekommen ist. Dafür meldet ein Grenztaster die vordere Endlage und schaltet die Spule für den Rückhub.',
+  w:'Die Endlagenabfrage ist der Übergang von der Steuerung zur Ablaufsteuerung: die Anlage meldet selbst, wann der nächste Schritt kommen darf.',
+  pr:[{t:'Ein Geber meldet die vordere Endlage',
+       f:S=>S.egeb().some(g=>(g.cfg.mode||'aus')==='aus'&&g.cfg.target!=='andere')},
+      {t:'Er speist eine Magnetspule oder ein Relais',
+       f:S=>S.egeb().some(g=>S.spulen().some(sp=>S.speist(g,sp))||S.relais().some(r=>S.speist(g,r)))},
+      {t:'Ein Impulsventil oder zwei Spulen steuern beide Richtungen',
+       f:S=>S.impuls().length>=1||S.spulen().length>=2},
+      {t:'Der Zylinder ist aus- und wieder eingefahren',f:S=>S.muster('A+A-')},
+      {t:'Der Rückhub kam ohne weiteres Zutun',man:1}]},
+ {n:27,t:'Haltezeit mit anzugsverzögertem Zeitrelais',
+  x:'Vorn soll der Zylinder zwei Sekunden stehen bleiben (Presszeit), erst dann zurückfahren. Der Grenztaster startet ein anzugsverzögertes Zeitrelais, dessen Kontakt den Rückhub auslöst.',
+  w:'Anzugsverzögert heißt: der Anker zieht erst nach der eingestellten Zeit an, fällt aber sofort ab. Genau umgekehrt ist es beim abfallverzögerten.',
+  pr:[{t:'Ein anzugsverzögertes Zeitrelais liegt im Plan',f:S=>S.relais('anzug').length>=1},
+      {t:'Seine Zeit steht auf mindestens einer Sekunde',
+       f:S=>S.relais('anzug').some(r=>(r.cfg&&r.cfg.t!=null?r.cfg.t:2)>=1)},
+      {t:'Ein Geber der vorderen Endlage speist es',
+       f:S=>S.relais('anzug').some(r=>S.egeb().some(g=>S.speist(g,r)))},
+      {t:'Sein Kontakt speist die Spule für den Rückhub',
+       f:S=>S.relais('anzug').some(r=>S.kont(r).some(k=>S.spulen().some(sp=>S.speist(k,sp))))},
+      {t:'Der Zylinder stand vorn mindestens eine Sekunde',f:S=>S.halt()>=1},
+      {t:'Der Zylinder ist aus- und wieder eingefahren',f:S=>S.muster('A+A-')}]},
+ {n:28,t:'Nachlauf mit abfallverzögertem Zeitrelais',
+  x:'Eine Meldeleuchte soll noch drei Sekunden weiterbrennen, nachdem der Zylinder die Endlage verlassen hat. Dafür ein abfallverzögertes Zeitrelais.',
+  w:'Abfallverzögert: zieht sofort an, fällt verzögert ab. Typisch für Nachlauf, Spülzeiten und Warnsignale.',
+  pr:[{t:'Ein abfallverzögertes Zeitrelais liegt im Plan',f:S=>S.relais('abfall').length>=1},
+      {t:'Seine Zeit steht auf mindestens zwei Sekunden',
+       f:S=>S.relais('abfall').some(r=>(r.cfg&&r.cfg.t!=null?r.cfg.t:2)>=2)},
+      {t:'Ein Geber speist es',
+       f:S=>S.relais('abfall').some(r=>S.egeb().some(g=>S.speist(g,r))
+         ||S.eschalt('schliesser').some(t=>S.speist(t,r)))},
+      {t:'Sein Kontakt speist eine Meldeleuchte',
+       f:S=>S.relais('abfall').some(r=>S.kont(r).some(k=>S.typ('elampe').some(l=>S.speist(k,l))))},
+      {t:'Die Leuchte hat gebrannt',f:S=>S.typ('elampe').some(S.stromAn)},
+      {t:'Beobachtet: sie brennt nach dem Signal noch weiter',man:1}]}
+]},
+{g:'Elektropneumatik — Stufe 4: Ablauf und Sicherheit',a:[
+ {n:29,t:'Folgesteuerung A+ B+ A− B−',
+  x:'Zwei Zylinder, vier Endlagengeber, zwei Impulsventile. Jeder erreichte Endpunkt löst den nächsten Schritt aus. Zeichne den Ablauf zusätzlich als Weg-Schritt-Diagramm.',
+  w:'Wie aus einzelnen Stromwegen eine Kette wird — und warum man den Ablauf vorher aufzeichnet, statt ihn beim Verdrahten zu erfinden.',
+  pr:[{t:'Zwei doppeltwirkende Zylinder liegen im Plan',f:S=>S.zylDW().length>=2},
+      {t:'Vier Endlagengeber sind zugeordnet',
+       f:S=>S.egeb().filter(g=>g.cfg.target!=='andere').length>=4},
+      {t:'Zwei Impulsventile mit je zwei Spulen',
+       f:S=>S.impuls().filter(v=>v.cfg&&v.cfg.senL&&v.cfg.senR).length>=2},
+      {t:'Die Folge A+ B+ A− B− ist gelaufen',f:S=>S.muster('A+B+A-B-')},
+      {t:'Ein Weg-Schritt-Diagramm gehört zum Plan',
+       f:S=>!!(state.wsd&&state.wsd.zeilen&&state.wsd.zeilen.length>=2)}]},
+ {n:30,t:'Schutzgitter mit Notrückzug',
+  x:'Ein Geber überwacht das Schutzgitter (im Fenster: anderes Betätigungsmittel). Solange es geschlossen ist, läuft der Ablauf normal. Geht es auf, muss der Stempel sofort zurückfahren — über einen Öffner parallel zur normalen Ansteuerung.',
+  w:'Sicherheitsfunktionen werden als Öffner ausgeführt: fällt die Spannung aus oder bricht ein Draht, geht die Anlage in den sicheren Zustand. Das ist der Ruhestromgedanke.',
+  pr:[{t:'Ein Geber hängt am Schutzgitter, nicht am Kolben',
+       f:S=>S.egeb().some(g=>g.cfg.target==='andere')},
+      {t:'Er speist ein Relais',
+       f:S=>S.egeb().some(g=>g.cfg.target==='andere'&&S.relais().some(r=>S.speist(g,r)))},
+      {t:'Ein Öffner dieses Relais liegt im Plan',
+       f:S=>S.relais().some(r=>S.kont(r).some(k=>((k.cfg&&k.cfg.art)||'')==='oeffner'))},
+      {t:'Der Öffner speist die Spule für den Rückhub',
+       f:S=>S.relais().some(r=>S.kont(r).some(k=>((k.cfg&&k.cfg.art)||'')==='oeffner'&&
+         S.spulen().some(sp=>S.speist(k,sp))))},
+      {t:'Der Zylinder ist im Versuch gefahren',f:S=>S.hub(1)>=1},
+      {t:'Ausprobiert: Gitter während der Fahrt geöffnet — der Stempel kehrt sofort um',man:1}]},
+ {n:31,t:'Ein Relais, mehrere Kontaktbahnen',
+  x:'Ein Relais schaltet alle seine Kontakte gleichzeitig. Nutze zwei Kontaktbahnen desselben Relais für zwei verschiedene Aufgaben — etwa eine Magnetspule und eine Meldeleuchte.',
+  w:'Die erste Ziffer der Anschlussnummer ist die Kontaktbahn, die zweite die Kontaktart: 13/14 ist der Schließer der ersten Bahn, 21/22 der Öffner der zweiten. Kontakt und Spule tragen dieselbe Bezeichnung — der blaue Punkt am Bauteil weist nur darauf hin.',
+  pr:[{t:'Ein Relais hat mindestens zwei Kontakte',f:S=>S.relais().some(r=>S.kont(r).length>=2)},
+      {t:'Sie liegen auf verschiedenen Kontaktbahnen',
+       f:S=>S.relais().some(r=>{const b=S.kont(r).map(k=>(k.cfg&&k.cfg.bahn)||1);
+         return new Set(b).size>=2;})},
+      {t:'Beide Kontakte speisen je einen Verbraucher',
+       f:S=>S.relais().some(r=>S.kont(r).filter(k=>S.last().some(l=>S.speist(k,l))).length>=2)},
+      {t:'Das Relais stand unter Strom',f:S=>S.relais().some(S.stromAn)},
+      {t:'Zwei Verbraucher hatten gleichzeitig Strom',f:S=>S.last().filter(S.stromAn).length>=2}]},
+ {n:32,t:'Der fertige Stromlaufplan',
+  x:'Bringe deine Schaltung aufs Papier: Blattrahmen aufs Blatt legen, Stromlaufplan und pneumatischen Plan nebeneinander, Schriftfeld unten rechts, und einmal drucken oder als PDF speichern.',
+  w:'Ein Plan ist erst fertig, wenn ihn ein anderer lesen kann: gleiche Bezeichnungen in beiden Plänen, ein Schriftfeld mit Namen und Datum, und ein Blatt, auf dem alles Platz hat.',
+  pr:[{t:'Der Stromlaufplan ist offen',f:S=>epOn()},
+      {t:'Ein Blattrahmen liegt auf dem Plan',f:S=>!!state.frame},
+      {t:'Das Schriftfeld steht auf dem Blatt',f:S=>!!state.frame&&state.schriftfeld!==false},
+      {t:'Jedes elektrische Bauteil trägt eine Bezeichnung',
+       f:S=>{const e=S.cs.filter(c=>ELPARTS.has(c.type)&&c.type!=='klemme'&&c.type!=='leitung');
+         return e.length>=3&&e.every(c=>!!(c.label&&c.label.trim()));}},
+      {t:'Keine Bezeichnung ist doppelt vergeben',
+       f:S=>S.cs.some(c=>!!c.label)&&dupLabels().size===0},
+      {t:'Einmal gedruckt oder als PDF gespeichert',man:1}]}
+]}
+];
 /* ---------- Tutorial ----------
    16 Lektionen, die nach und nach Bauteile und Betätigungsarten freischalten.
    Solange es läuft, zeigt die Palette nur das Freigeschaltete und der Modus bleibt einfach. */
@@ -13435,7 +13908,11 @@ el('libFile').addEventListener('change',e=>{
 function palSvg(type,varr){
   if(type==='leitung')
     return'<svg viewBox="0 0 78 38"><g class="sym" style="stroke-width:2"><path d="M5,29 H73"/><path d="M39,29 V7 H62"/><circle cx="39" cy="29" r="3.5" style="fill:#1c1c1c;stroke:none"/></g></svg>';
-  const def=DEFS[type],cfg=cfgFor(type,varr),b=def.box(cfg),pad=6;
+  const def=DEFS[type],cfg=cfgFor(type,varr);
+  /* Die Kachel ist breit und flach: ein hohes Rechteck schrumpft darin auf einen
+     Fleck. Fuers Bild also flacher — der Kreis bleibt rund. */
+  if(type==='form'&&cfg.art!=='oval'){cfg.w=200;cfg.h=78;}
+  const b=def.box(cfg),pad=6;
   const body=symApply(type,def.draw(cfg)).split('url(#arr)').join('url(#parr)');
   return`<svg viewBox="${b.x-pad} ${b.y-pad} ${b.w+2*pad} ${b.h+2*pad}" preserveAspectRatio="xMidYMid meet"><defs><marker id="parr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1c1c1c" stroke="none"/></marker></defs><g class="sym">${body}</g></svg>`;
 }
@@ -13454,7 +13931,7 @@ function refreshPal(){
     if(b.dataset.wsym){
       const sd=WSYM[b.dataset.wsym];
       b.innerHTML=`<svg viewBox="-26 -16 52 36" preserveAspectRatio="xMidYMid meet">`+
-        `<g class="sym">${sd?sd.d():''}<line x1="0" y1="11.5" x2="0" y2="15"/>`+
+        `<g class="sym">${sd?symApply('wsym:'+b.dataset.wsym,sd.d()):''}<line x1="0" y1="11.5" x2="0" y2="15"/>`+
         `<polygon class="sf" points="-3.2,14 3.2,14 0,19.5" style="stroke:none"/></g></svg>`+
         `<span>${b.dataset.name}</span>`;
       return;

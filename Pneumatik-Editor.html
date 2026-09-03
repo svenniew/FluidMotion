@@ -5057,41 +5057,70 @@ function symRender(){
    Formen lassen sich mit der Maus verschieben, an Griffen in der Größe ändern und
    mit den Werkzeugen frei aufziehen. Das Zahlen-Panel bleibt für exakte Werte. */
 let symMode=false,symCells=[],symCell=-1,symTool='sel',symStep=1,symG=null,symPlanView=null,symBusy=false,symLastKey='';
-const symCellBody=c=>c.act?ACT_DRAW[c.act]:DEFS[c.type].draw(c.cfg,null);
+/* Zu welchem Plan gehoert ein Zeichen? Danach ist die Liste geordnet. */
+function symGruppe(t){
+  if(t.indexOf('act:')===0)return'Betätigungen';
+  if(t.indexOf('wsym:')===0)return'Weg-Schritt-Diagramm';
+  if(BEIDE.has(t))return'Beschriftung';
+  if(GRPARTS.has(t))return'GRAFCET';
+  if(ELPARTS.has(t))return'Elektropneumatik';
+  return'Pneumatik';
+}
+const symCellBody=c=>c.act?ACT_DRAW[c.act]
+  :(c.type.indexOf('wsym:')===0
+    ?((WSYM[c.type.slice(5)]||{d:()=>''}).d())
+    :DEFS[c.type].draw(c.cfg,null));
 function buildSymCells(){
   const seen=new Set();
   symCells=[];
   const add=(type,cfg,label,act,grp)=>{
-    const body=act?ACT_DRAW[act]:(DEFS[type]?DEFS[type].draw(cfg,null):null);
+    const body=act?ACT_DRAW[act]
+      :(type.indexOf('wsym:')===0?((WSYM[type.slice(5)]||{d:()=>null}).d())
+        :(DEFS[type]?DEFS[type].draw(cfg,null):null));
     if(body==null)return;
     const root=symParse(body);
     if(!root)return;
     const key=type+'#'+symSig(symEls(root));
     if(seen.has(key))return;
     seen.add(key);
-    symCells.push({key,type,cfg,label,act,grp});
+    symCells.push({key,type,cfg,label,act,grp:grp||symGruppe(type)});
   };
   for(const t in DEFS){
     if(t==='zylinder'){
       const ZN={einfach:'Zylinder, einfachwirkend',doppelt:'Zylinder, doppeltwirkend',
         gleichlauf:'Zylinder, Stange beidseitig',stangenlos:'Zylinder, kolbenstangenlos'};
-      for(const v in ZN)add(t,cfgFor(t,v),ZN[v],null,'Bauteile');
+      for(const v in ZN)add(t,cfgFor(t,v),ZN[v],null,null);
       /* mit Endlagendämpfung: nur so sind Dämpfungsblöcke und Verstellpfeil überhaupt sichtbar */
       for(const v in ZN)
-        add(t,Object.assign(cfgFor(t,v),{dL:true,dR:true,einstellbar:true}),ZN[v]+' (gedämpft)',null,'Bauteile');
+        add(t,Object.assign(cfgFor(t,v),{dL:true,dR:true,einstellbar:true}),ZN[v]+' (gedämpft)',null,null);
       continue;
     }
-    add(t,cfgFor(t,null),DEFS[t].label,null,'Bauteile');
+    add(t,cfgFor(t,null),DEFS[t].label,null,null);
   }
+  /* Die Zeichen des Weg-Schritt-Diagramms stehen nicht in DEFS — sie kommen aus WSYM */
+  for(const k in WSYM)add('wsym:'+k,null,WSYM[k].t,null,'Weg-Schritt-Diagramm');
   /* jede Variante, die in den geöffneten Plänen wirklich vorkommt */
   for(const tb of tabs)for(const c of((tb.state&&tb.state.comps)||[]))
     if(DEFS[c.type])add(c.type,c.cfg,DEFS[c.type].label,null,'Varianten aus den Plänen');
   for(const k in ACT_DRAW)add('act:'+k,null,ACTS[k]||k,k,'Betätigungen');
+  /* Nach Plaenen sortieren — sonst stuenden die Zeichen in der Reihenfolge von DEFS
+     bunt durcheinander. Innerhalb einer Gruppe bleibt die alte Folge. */
+  const RANG=['Pneumatik','Elektropneumatik','GRAFCET','Weg-Schritt-Diagramm',
+    'Beschriftung','Betätigungen','Varianten aus den Plänen'];
+  symCells.forEach((c,i)=>{c._i=i;});
+  symCells.sort((a,b)=>{
+    const ra=RANG.indexOf(a.grp),rb=RANG.indexOf(b.grp);
+    return(ra<0?99:ra)-(rb<0?99:rb)||a._i-b._i;
+  });
 }
 /* Maße des Symbols — Grundlage fürs Einpassen und für den Rahmen auf der Zeichenfläche */
 function symBox(c){
   if(!c)return{x:-50,y:-40,w:100,h:80};
   if(c.act)return{x:-4,y:-14,w:34,h:28};
+  if(c.type.indexOf('wsym:')===0){
+    const b=(WSYM[c.type.slice(5)]||{}).b||12;
+    return{x:-b-4,y:-b-4,w:2*b+8,h:2*b+8};
+  }
   const b=DEFS[c.type].box(c.cfg);
   return{x:b.x,y:b.y,w:Math.max(20,b.w),h:Math.max(20,b.h)};
 }
@@ -5383,7 +5412,8 @@ function renderSymCanvas(){
   const hit=body.replace(/\sstyle="[^"]*"/g,'').replace(/\smarker-end="[^"]*"/g,'');
   s+=`<g class="symhit" stroke-width="${Math.max(u*9,0.6)}">${hit}</g>`;
   /* Anschlüsse als Orientierung */
-  if(!c.act&&DEFS[c.type].ports)for(const q of DEFS[c.type].ports(c.cfg)){
+  /* Zeichen ohne Bauteil (Betaetigungen, Diagrammzeichen) haben keine Anschluesse */
+  if(!c.act&&DEFS[c.type]&&DEFS[c.type].ports)for(const q of DEFS[c.type].ports(c.cfg)){
     s+=`<g pointer-events="none"><circle cx="${q.x}" cy="${q.y}" r="${3.2*u+1}" fill="none" stroke="var(--accent)" stroke-width="${u*1.2}" opacity="0.8"/>`+
        `<text x="${q.x+5*u}" y="${q.y-4*u}" style="fill:var(--accent);font:${10*u}px system-ui,sans-serif;opacity:.8">${q.lbl||q.n}</text></g>`;
   }
@@ -9693,7 +9723,8 @@ function renderWSD(){
     const sp={x:st.k*WR,y:WSYMY};
     const bez=st.c!=null&&comp(st.c)?(comp(st.c).label||''):'';
     const sd=WSYM[st.sym]||WSYM.start;
-    s+=`<g class="wstart sym" data-wsym-i="${si}"><g transform="translate(${sp.x},${sp.y})">${sd.d()}</g>`+
+    s+=`<g class="wstart sym" data-wsym-i="${si}"><g transform="translate(${sp.x},${sp.y})">${
+      symApply('wsym:'+(st.sym||'start'),sd.d())}</g>`+
        `<text class="st" x="${sp.x+sd.b+5}" y="${sp.y-1}">${esc(sd.t)}</text>`+
        (bez?`<text class="sb" x="${sp.x+sd.b+5}" y="${sp.y+12}">${esc(bez)}</text>`:'')+
        `<circle class="wsymgriff" data-wsymzieh="${si}" cx="${sp.x}" cy="${sp.y}" r="13">`+
@@ -12293,9 +12324,9 @@ try{
 try{const m=JSON.parse(localStorage.getItem('pneu-aufgman')||'{}');if(m)for(const k in m)aufgMan[k]=1;}catch(e){}
 function aufgSave(){try{localStorage.setItem('pneu-aufg',JSON.stringify({man:aufgMan,done:aufgDone}));}catch(e){}}
 /* Beobachtung: Endlagenwechsel je Zylinder und Zahl der Hand-Betätigungen */
-var simLog={ev:[],akt:0,pos:{},p:{}};
+var simLog={ev:[],akt:0,pos:{},p:{},el:{}};
 function simLogReset(){
-  simLog={ev:[],akt:0,pos:{},p:{}};
+  simLog={ev:[],akt:0,pos:{},p:{},el:{}};
   for(const c of state.comps)if(c.type==='zylinder'){
     const st=simStroke[c.id]||0;
     simLog.pos[c.id]=st>=0.995?1:(st<=0.005?0:null);
@@ -12305,6 +12336,9 @@ function simLogTick(){
   /* Wo im Lauf schon einmal Druck stand — daran erkennt man, ob eine Verknüpfung
      tatsächlich gearbeitet hat oder nur im Plan liegt */
   for(const k in simVals)if(simVals[k]>0)simLog.p[k]=1;
+  /* dasselbe fuer den Stromlaufplan: welche Spule, welches Relais, welche Leuchte
+     im Lauf einmal Strom hatte */
+  for(const c of state.comps)if(ELLOAD.has(c.type)&&simElOn[c.id])simLog.el[c.id]=1;
   let q=0;
   for(const c of state.comps)if(c.type==='quelle')q=Math.max(q,c.cfg&&c.cfg.druck!=null?c.cfg.druck:6);
   for(const c of state.comps){
@@ -12424,7 +12458,47 @@ function aufgCtx(){
       if(ev[i].d===1&&ev[i+1].d===-1&&ev[i+1].id===ev[i].id&&ev[i].q<=0.01&&ev[i+1].q<=0.01)return true;
     return false;
   };
-  return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt};
+  /* ---------- Elektropneumatik ----------
+     Oben und unten meint die beiden Seiten eines Kontakts im Stromweg: der
+     Schliesser hat 3/4 (als Relaiskontakt 13/14), der Sensor gibt an 4 aus. */
+  const elLog=simLog.el||{};
+  const stromAn=c=>!!(c&&elLog[c.id]);
+  const knum=c=>kontNums((c.cfg&&c.cfg.art)||'schliesser',
+    c.type==='ekontakt'?((c.cfg&&c.cfg.bahn)||1):0);
+  const eOben=c=>c.type==='esensor'?'1':knum(c).o[0];
+  const eUnten=c=>c.type==='esensor'?'4':knum(c).u;
+  const eschalt=art=>cs.filter(c=>c.type==='eschalter'&&
+    ((c.cfg&&c.cfg.art)||'schliesser')===(art||'schliesser'));
+  const relais=z=>cs.filter(c=>c.type==='relais'&&
+    (z==null||((c.cfg&&c.cfg.zeit)||'keine')===z));
+  const kont=r=>cs.filter(c=>c.type==='ekontakt'&&c.cfg&&r&&c.cfg.target===r.id);
+  const spulen=()=>cs.filter(c=>c.type==='espule');
+  const spuleVen=sp=>cs.find(v=>v.type==='ventil'&&v.cfg&&sp&&
+    (v.cfg.senL===sp.id||v.cfg.senR===sp.id));
+  const magVen=()=>cs.filter(c=>c.type==='ventil'&&
+    ['L','R'].some(sd=>sideActs(c,sd).some(k=>MAGACTS.has(k))));
+  const egeb=()=>cs.filter(c=>(c.type==='egrenz'||c.type==='esensor')&&
+    c.cfg&&c.cfg.target!=null);
+  const eglied=()=>cs.filter(c=>c.type==='eschalter'||c.type==='ekontakt'||
+    c.type==='egrenz'||c.type==='esensor');
+  const last=()=>cs.filter(c=>ELLOAD.has(c.type));
+  /* Zwei Schaltglieder hintereinander im selben Stromweg */
+  const reihe=(a,b)=>!!a&&!!b&&a!==b&&
+    (verb(nk(a.id,eUnten(a)),nk(b.id,eOben(b)))||verb(nk(b.id,eUnten(b)),nk(a.id,eOben(a))));
+  /* Zwei Schaltglieder nebeneinander: oben wie unten am selben Punkt */
+  const parallel=(a,b)=>!!a&&!!b&&a!==b&&
+    verb(nk(a.id,eOben(a)),nk(b.id,eOben(b)))&&verb(nk(a.id,eUnten(a)),nk(b.id,eUnten(b)));
+  /* Ein Schaltglied speist einen Verbraucher (Spule, Relais, Leuchte) */
+  const speist=(k,l)=>!!k&&!!l&&verb(nk(k.id,eUnten(k)),nk(l.id,'A1'));
+  const amPlus=c=>cs.some(q=>q.type==='klemme'&&((q.cfg&&q.cfg.pol)||'24')==='24'&&
+    verb(nk(q.id,'1'),nk(c.id,eOben(c))));
+  const amMinus=l=>cs.some(q=>q.type==='klemme'&&q.cfg&&q.cfg.pol==='0'&&
+    verb(nk(q.id,'1'),nk(l.id,'A2')));
+  const klemmenDa=()=>cs.some(c=>c.type==='klemme'&&((c.cfg&&c.cfg.pol)||'24')==='24')&&
+    cs.some(c=>c.type==='klemme'&&c.cfg&&c.cfg.pol==='0');
+  return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt,
+    stromAn,eOben,eUnten,eschalt,relais,kont,spulen,spuleVen,magVen,egeb,eglied,last,
+    reihe,parallel,speist,amPlus,amMinus,klemmenDa};
 }
 const AUFG=[
 {g:'Stufe 1 — Geschwindigkeit und Kraft beherrschen',a:[
@@ -12563,7 +12637,210 @@ const AUFG=[
           &&S.typ('behaelter').some(b=>['1','2'].some(p=>S.weg(nk(r.id,'2'),nk(b.id,p)))))},
       {t:'Ein vollständiger Doppelhub bei 0 bar Quellendruck',f:S=>S.ohneQuelle()},
       {t:'Luftbedarf je Hub gerechnet und mit dem Behältervolumen verglichen',man:1}]}
-]}];
+]},
+{g:'Elektropneumatik — Stufe 1: der Stromlaufplan',a:[
+ {n:17,t:'Direkt gesteuert',
+  x:'Ein 5/2-Wegeventil mit Magnetspule und Federrückstellung, davor ein Schließer. Solange der Taster gedrückt ist, fährt der Zylinder aus; beim Loslassen holt die Feder das Ventil zurück. Klemme 24 V oben, Klemme 0 V unten, dazwischen genau ein Stromweg.',
+  w:'Wie ein Stromlaufplan gelesen wird: von der oberen Sammelschiene über die Schaltglieder zum Verbraucher und weiter zur unteren. Und dass die Magnetspule im Stromlaufplan steht, das Ventil aber im pneumatischen Plan — verbunden über die Zuordnung im Ventilfenster.',
+  pr:[{t:'Beide Klemmen liegen im Plan (24 V und 0 V)',f:S=>S.klemmenDa()},
+      {t:'Ein Wegeventil wird von einer Magnetspule betätigt',f:S=>S.magVen().length>=1},
+      {t:'Die Spule ist dem Ventil zugeordnet',f:S=>S.spulen().some(sp=>!!S.spuleVen(sp))},
+      {t:'Ein Schließer liegt zwischen Plus und der Spule',
+       f:S=>S.eschalt('schliesser').some(t=>S.amPlus(t)&&S.spulen().some(sp=>S.speist(t,sp)))},
+      {t:'Die Spule hängt mit A2 an 0 V',f:S=>S.spulen().some(sp=>S.amMinus(sp))},
+      {t:'Die Spule stand im Versuch unter Strom',f:S=>S.spulen().some(S.stromAn)},
+      {t:'Der Zylinder ist ausgefahren',f:S=>S.hub(1)>=1}]},
+ {n:18,t:'Über ein Relais',
+  x:'Dieselbe Bewegung, aber der Taster schaltet nicht mehr die Magnetspule, sondern eine Relaisspule. Ein Kontakt dieses Relais schaltet die Magnetspule im zweiten Stromweg.',
+  w:'Warum man kleine Signale nicht direkt auf die Leistung legt: der Taster führt nur den Steuerstrom, das Relais trennt Steuer- und Arbeitsstromkreis und liefert nebenbei weitere Kontakte.',
+  pr:[{t:'Ein Relais liegt im Plan',f:S=>S.relais().length>=1},
+      {t:'Der Taster speist die Relaisspule',
+       f:S=>S.eschalt('schliesser').some(t=>S.relais().some(r=>S.speist(t,r)))},
+      {t:'Mindestens ein Kontakt gehört zu diesem Relais',
+       f:S=>S.relais().some(r=>S.kont(r).length>=1)},
+      {t:'Dieser Kontakt speist die Magnetspule',
+       f:S=>S.relais().some(r=>S.kont(r).some(k=>S.spulen().some(sp=>S.speist(k,sp))))},
+      {t:'Relais und Magnetspule standen unter Strom',
+       f:S=>S.relais().some(S.stromAn)&&S.spulen().some(S.stromAn)},
+      {t:'Der Zylinder ist gefahren',f:S=>S.hub(1)>=1}]},
+ {n:19,t:'Selbsthaltung mit vorrangigem Aus',
+  x:'Start-Taster (Schließer) und Stopp-Taster (Öffner). Nach dem Start läuft die Anlage weiter, auch wenn der Starttaster losgelassen wird — ein Kontakt des Relais liegt parallel zum Starttaster. Der Öffner liegt in Reihe und hat Vorrang.',
+  w:'Die Selbsthaltung ist der Grundbaustein jeder Steuerung ohne Impulsventil. „Vorrangig Aus" heißt: der Öffner unterbricht den ganzen Zweig, auch wenn der Start noch gedrückt wird.',
+  pr:[{t:'Ein Schließer als Start und ein Öffner als Stopp',
+       f:S=>S.eschalt('schliesser').length>=1&&S.eschalt('oeffner').length>=1},
+      {t:'Ein Kontakt des Relais liegt parallel zum Starttaster',
+       f:S=>S.relais().some(r=>S.kont(r).some(k=>S.eschalt('schliesser').some(t=>S.parallel(k,t))))},
+      {t:'Der Öffner liegt in Reihe dazu',
+       f:S=>S.eschalt('oeffner').some(o=>S.eschalt('schliesser').some(t=>S.reihe(o,t))
+         ||S.relais().some(r=>S.kont(r).some(k=>S.reihe(o,k))))},
+      {t:'Das Relais stand im Versuch unter Strom',f:S=>S.relais().some(S.stromAn)},
+      {t:'Ausprobiert: Start loslassen — es läuft weiter; Stopp hält an',man:1}]},
+ {n:20,t:'Meldeleuchte für die Endlage',
+  x:'Eine Meldeleuchte soll anzeigen, dass der Zylinder ausgefahren ist. Nimm dafür einen Grenztaster oder einen Näherungsschalter an der vorderen Endlage und einen eigenen Stromweg.',
+  w:'Meldegeräte heißen -PF und liegen wie jeder andere Verbraucher zwischen Schaltglied und 0 V. Der Geber wird auf der Signaleingabe-Ebene gezeichnet, nicht an seinem Einbauort.',
+  pr:[{t:'Eine Meldeleuchte liegt im Plan',f:S=>S.typ('elampe').length>=1},
+      {t:'Ein Grenztaster oder Näherungsschalter meldet eine Endlage',f:S=>S.egeb().length>=1},
+      {t:'Er speist die Leuchte',
+       f:S=>S.egeb().some(g=>S.typ('elampe').some(l=>S.speist(g,l)))},
+      {t:'Die Leuchte hängt mit A2 an 0 V',f:S=>S.typ('elampe').some(l=>S.amMinus(l))},
+      {t:'Die Leuchte hat im Versuch gebrannt',f:S=>S.typ('elampe').some(S.stromAn)},
+      {t:'Der Zylinder war dabei ausgefahren',f:S=>S.hub(1)>=1}]}
+]},
+{g:'Elektropneumatik — Stufe 2: Verknüpfungen',a:[
+ {n:21,t:'UND: zwei Taster in Reihe',
+  x:'Der Zylinder darf nur fahren, wenn zwei Taster gleichzeitig gedrückt sind. Im Stromlaufplan heißt das: die beiden Schließer liegen hintereinander in einem Stromweg.',
+  w:'Die UND-Verknüpfung ist die Reihenschaltung. Im GRAFCET steht dafür der Punkt zwischen den Bedingungen.',
+  pr:[{t:'Zwei Schließer liegen im Plan',f:S=>S.eschalt('schliesser').length>=2},
+      {t:'Sie liegen in Reihe',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some((a,i)=>t.slice(i+1).some(b=>S.reihe(a,b)));}},
+      {t:'Dahinter hängt ein Verbraucher',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some(a=>S.last().some(l=>S.speist(a,l)));}},
+      {t:'Der Verbraucher stand unter Strom',f:S=>S.last().some(S.stromAn)},
+      {t:'Ausprobiert: mit nur einem Taster passiert nichts',man:1}]},
+ {n:22,t:'ODER: zwei Taster nebeneinander',
+  x:'Derselbe Zylinder soll von zwei Stellen aus gestartet werden können. Die beiden Schließer liegen jetzt parallel: oben am selben Punkt, unten am selben Punkt.',
+  w:'Die ODER-Verknüpfung ist die Parallelschaltung. Im Stromlaufplan sieht man sofort, warum man die Ausgänge zusammenführen darf — anders als bei zwei pneumatischen Ventilen, wo dafür ein Wechselventil nötig ist.',
+  pr:[{t:'Zwei Schließer liegen im Plan',f:S=>S.eschalt('schliesser').length>=2},
+      {t:'Sie liegen parallel',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some((a,i)=>t.slice(i+1).some(b=>S.parallel(a,b)));}},
+      {t:'Beide speisen denselben Verbraucher',
+       f:S=>{const t=S.eschalt('schliesser');
+         return S.last().some(l=>t.filter(a=>S.speist(a,l)).length>=2);}},
+      {t:'Der Verbraucher stand unter Strom',f:S=>S.last().some(S.stromAn)},
+      {t:'Ausprobiert: jeder Taster allein genügt',man:1}]},
+ {n:23,t:'Zweihandschaltung',
+  x:'Zwei Taster, die beide gedrückt sein müssen — und zwar echte Taster, kein Rastschalter. Erst dann darf die Presse zufahren.',
+  w:'Warum ein Rastschalter die Sicherheit aushebelt, und warum die Zweihandschaltung beide Hände bindet. In der Simulation lässt sich ein Taster mit Strg gedrückt halten — genau das soll die Schaltung verhindern.',
+  pr:[{t:'Zwei Schließer liegen in Reihe',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some((a,i)=>t.slice(i+1).some(b=>S.reihe(a,b)));}},
+      {t:'Keiner der beiden ist ein Rastschalter',
+       f:S=>S.eschalt('schliesser').length>=2&&
+         S.eschalt('schliesser').every(t=>((t.cfg&&t.cfg.halt)||'taster')!=='rast')},
+      {t:'Dahinter hängt ein Relais oder eine Magnetspule',
+       f:S=>{const t=S.eschalt('schliesser');
+         return t.some(a=>S.relais().some(r=>S.speist(a,r))||S.spulen().some(sp=>S.speist(a,sp)));}},
+      {t:'Der Zylinder ist im Versuch gefahren',f:S=>S.hub(1)>=1},
+      {t:'Überlegt: was passiert, wenn ein Taster klemmt',man:1}]},
+ {n:24,t:'Wechslerkontakt',
+  x:'Ein Wechsler hat einen gemeinsamen Anschluss und zwei feste. Nutze ihn, um zwei Meldeleuchten umzuschalten: eine für „Grundstellung", eine für „ausgefahren".',
+  w:'Der Wechsler spart einen zweiten Kontakt und stellt sicher, dass immer genau eine der beiden Leuchten brennt.',
+  pr:[{t:'Ein Wechsler liegt im Plan',
+       f:S=>S.eglied().some(c=>((c.cfg&&c.cfg.art)||'')==='wechsler')},
+      {t:'Zwei Meldeleuchten liegen im Plan',f:S=>S.typ('elampe').length>=2},
+      {t:'An beiden festen Anschlüssen hängt eine Leuchte',
+       f:S=>S.eglied().some(c=>{
+         if(((c.cfg&&c.cfg.art)||'')!=='wechsler')return false;
+         const K=kontNums('wechsler',c.type==='ekontakt'?((c.cfg&&c.cfg.bahn)||1):0);
+         return K.o.every(p=>S.typ('elampe').some(l=>S.verb(nk(c.id,p),nk(l.id,'A1'))));})},
+      {t:'Eine Leuchte hat im Versuch gebrannt',f:S=>S.typ('elampe').some(S.stromAn)},
+      {t:'Beobachtet: es brennt immer genau eine',man:1}]}
+]},
+{g:'Elektropneumatik — Stufe 3: Speichern und Zeit',a:[
+ {n:25,t:'Impulsventil mit zwei Spulen',
+  x:'Ein 5/2-Impulsventil, an jeder Seite eine Magnetspule, dazu zwei Taster. Ein kurzer Druck genügt — das Ventil bleibt stehen, wo es hingeschaltet wurde.',
+  w:'Der Unterschied zwischen Federrückstellung und Speicherverhalten. Ein Impulsventil braucht kein Dauersignal; dafür muss man wissen, in welcher Stellung es beim Einschalten steht.',
+  pr:[{t:'Ein Impulsventil liegt im Plan (zwei Stellungen, keine Feder)',f:S=>S.impuls().length>=1},
+      {t:'Beide Seiten werden von Magnetspulen betätigt',
+       f:S=>S.impuls().some(v=>['L','R'].every(sd=>sideActs(v,sd).some(k=>MAGACTS.has(k))))},
+      {t:'Zwei Spulen sind dem Ventil zugeordnet',
+       f:S=>S.impuls().some(v=>v.cfg&&v.cfg.senL&&v.cfg.senR&&v.cfg.senL!==v.cfg.senR)},
+      {t:'Zwei Schaltglieder speisen je eine der beiden Spulen',
+       f:S=>{const sp=S.spulen().filter(x=>!!S.spuleVen(x));
+         return sp.length>=2&&sp.filter(x=>S.eglied().some(k=>S.speist(k,x))).length>=2;}},
+      {t:'Der Zylinder ist aus- und wieder eingefahren',f:S=>S.muster('A+A-')},
+      {t:'Beobachtet: nach dem Loslassen bleibt das Ventil stehen',man:1}]},
+ {n:26,t:'Automatischer Rücklauf',
+  x:'Der Zylinder fährt auf Tastendruck aus und kehrt von allein zurück, sobald er vorn angekommen ist. Dafür meldet ein Grenztaster die vordere Endlage und schaltet die Spule für den Rückhub.',
+  w:'Die Endlagenabfrage ist der Übergang von der Steuerung zur Ablaufsteuerung: die Anlage meldet selbst, wann der nächste Schritt kommen darf.',
+  pr:[{t:'Ein Geber meldet die vordere Endlage',
+       f:S=>S.egeb().some(g=>(g.cfg.mode||'aus')==='aus'&&g.cfg.target!=='andere')},
+      {t:'Er speist eine Magnetspule oder ein Relais',
+       f:S=>S.egeb().some(g=>S.spulen().some(sp=>S.speist(g,sp))||S.relais().some(r=>S.speist(g,r)))},
+      {t:'Ein Impulsventil oder zwei Spulen steuern beide Richtungen',
+       f:S=>S.impuls().length>=1||S.spulen().length>=2},
+      {t:'Der Zylinder ist aus- und wieder eingefahren',f:S=>S.muster('A+A-')},
+      {t:'Der Rückhub kam ohne weiteres Zutun',man:1}]},
+ {n:27,t:'Haltezeit mit anzugsverzögertem Zeitrelais',
+  x:'Vorn soll der Zylinder zwei Sekunden stehen bleiben (Presszeit), erst dann zurückfahren. Der Grenztaster startet ein anzugsverzögertes Zeitrelais, dessen Kontakt den Rückhub auslöst.',
+  w:'Anzugsverzögert heißt: der Anker zieht erst nach der eingestellten Zeit an, fällt aber sofort ab. Genau umgekehrt ist es beim abfallverzögerten.',
+  pr:[{t:'Ein anzugsverzögertes Zeitrelais liegt im Plan',f:S=>S.relais('anzug').length>=1},
+      {t:'Seine Zeit steht auf mindestens einer Sekunde',
+       f:S=>S.relais('anzug').some(r=>(r.cfg&&r.cfg.t!=null?r.cfg.t:2)>=1)},
+      {t:'Ein Geber der vorderen Endlage speist es',
+       f:S=>S.relais('anzug').some(r=>S.egeb().some(g=>S.speist(g,r)))},
+      {t:'Sein Kontakt speist die Spule für den Rückhub',
+       f:S=>S.relais('anzug').some(r=>S.kont(r).some(k=>S.spulen().some(sp=>S.speist(k,sp))))},
+      {t:'Der Zylinder stand vorn mindestens eine Sekunde',f:S=>S.halt()>=1},
+      {t:'Der Zylinder ist aus- und wieder eingefahren',f:S=>S.muster('A+A-')}]},
+ {n:28,t:'Nachlauf mit abfallverzögertem Zeitrelais',
+  x:'Eine Meldeleuchte soll noch drei Sekunden weiterbrennen, nachdem der Zylinder die Endlage verlassen hat. Dafür ein abfallverzögertes Zeitrelais.',
+  w:'Abfallverzögert: zieht sofort an, fällt verzögert ab. Typisch für Nachlauf, Spülzeiten und Warnsignale.',
+  pr:[{t:'Ein abfallverzögertes Zeitrelais liegt im Plan',f:S=>S.relais('abfall').length>=1},
+      {t:'Seine Zeit steht auf mindestens zwei Sekunden',
+       f:S=>S.relais('abfall').some(r=>(r.cfg&&r.cfg.t!=null?r.cfg.t:2)>=2)},
+      {t:'Ein Geber speist es',
+       f:S=>S.relais('abfall').some(r=>S.egeb().some(g=>S.speist(g,r))
+         ||S.eschalt('schliesser').some(t=>S.speist(t,r)))},
+      {t:'Sein Kontakt speist eine Meldeleuchte',
+       f:S=>S.relais('abfall').some(r=>S.kont(r).some(k=>S.typ('elampe').some(l=>S.speist(k,l))))},
+      {t:'Die Leuchte hat gebrannt',f:S=>S.typ('elampe').some(S.stromAn)},
+      {t:'Beobachtet: sie brennt nach dem Signal noch weiter',man:1}]}
+]},
+{g:'Elektropneumatik — Stufe 4: Ablauf und Sicherheit',a:[
+ {n:29,t:'Folgesteuerung A+ B+ A− B−',
+  x:'Zwei Zylinder, vier Endlagengeber, zwei Impulsventile. Jeder erreichte Endpunkt löst den nächsten Schritt aus. Zeichne den Ablauf zusätzlich als Weg-Schritt-Diagramm.',
+  w:'Wie aus einzelnen Stromwegen eine Kette wird — und warum man den Ablauf vorher aufzeichnet, statt ihn beim Verdrahten zu erfinden.',
+  pr:[{t:'Zwei doppeltwirkende Zylinder liegen im Plan',f:S=>S.zylDW().length>=2},
+      {t:'Vier Endlagengeber sind zugeordnet',
+       f:S=>S.egeb().filter(g=>g.cfg.target!=='andere').length>=4},
+      {t:'Zwei Impulsventile mit je zwei Spulen',
+       f:S=>S.impuls().filter(v=>v.cfg&&v.cfg.senL&&v.cfg.senR).length>=2},
+      {t:'Die Folge A+ B+ A− B− ist gelaufen',f:S=>S.muster('A+B+A-B-')},
+      {t:'Ein Weg-Schritt-Diagramm gehört zum Plan',
+       f:S=>!!(state.wsd&&state.wsd.zeilen&&state.wsd.zeilen.length>=2)}]},
+ {n:30,t:'Schutzgitter mit Notrückzug',
+  x:'Ein Geber überwacht das Schutzgitter (im Fenster: anderes Betätigungsmittel). Solange es geschlossen ist, läuft der Ablauf normal. Geht es auf, muss der Stempel sofort zurückfahren — über einen Öffner parallel zur normalen Ansteuerung.',
+  w:'Sicherheitsfunktionen werden als Öffner ausgeführt: fällt die Spannung aus oder bricht ein Draht, geht die Anlage in den sicheren Zustand. Das ist der Ruhestromgedanke.',
+  pr:[{t:'Ein Geber hängt am Schutzgitter, nicht am Kolben',
+       f:S=>S.egeb().some(g=>g.cfg.target==='andere')},
+      {t:'Er speist ein Relais',
+       f:S=>S.egeb().some(g=>g.cfg.target==='andere'&&S.relais().some(r=>S.speist(g,r)))},
+      {t:'Ein Öffner dieses Relais liegt im Plan',
+       f:S=>S.relais().some(r=>S.kont(r).some(k=>((k.cfg&&k.cfg.art)||'')==='oeffner'))},
+      {t:'Der Öffner speist die Spule für den Rückhub',
+       f:S=>S.relais().some(r=>S.kont(r).some(k=>((k.cfg&&k.cfg.art)||'')==='oeffner'&&
+         S.spulen().some(sp=>S.speist(k,sp))))},
+      {t:'Der Zylinder ist im Versuch gefahren',f:S=>S.hub(1)>=1},
+      {t:'Ausprobiert: Gitter während der Fahrt geöffnet — der Stempel kehrt sofort um',man:1}]},
+ {n:31,t:'Ein Relais, mehrere Kontaktbahnen',
+  x:'Ein Relais schaltet alle seine Kontakte gleichzeitig. Nutze zwei Kontaktbahnen desselben Relais für zwei verschiedene Aufgaben — etwa eine Magnetspule und eine Meldeleuchte.',
+  w:'Die erste Ziffer der Anschlussnummer ist die Kontaktbahn, die zweite die Kontaktart: 13/14 ist der Schließer der ersten Bahn, 21/22 der Öffner der zweiten. Kontakt und Spule tragen dieselbe Bezeichnung — der blaue Punkt am Bauteil weist nur darauf hin.',
+  pr:[{t:'Ein Relais hat mindestens zwei Kontakte',f:S=>S.relais().some(r=>S.kont(r).length>=2)},
+      {t:'Sie liegen auf verschiedenen Kontaktbahnen',
+       f:S=>S.relais().some(r=>{const b=S.kont(r).map(k=>(k.cfg&&k.cfg.bahn)||1);
+         return new Set(b).size>=2;})},
+      {t:'Beide Kontakte speisen je einen Verbraucher',
+       f:S=>S.relais().some(r=>S.kont(r).filter(k=>S.last().some(l=>S.speist(k,l))).length>=2)},
+      {t:'Das Relais stand unter Strom',f:S=>S.relais().some(S.stromAn)},
+      {t:'Zwei Verbraucher hatten gleichzeitig Strom',f:S=>S.last().filter(S.stromAn).length>=2}]},
+ {n:32,t:'Der fertige Stromlaufplan',
+  x:'Bringe deine Schaltung aufs Papier: Blattrahmen aufs Blatt legen, Stromlaufplan und pneumatischen Plan nebeneinander, Schriftfeld unten rechts, und einmal drucken oder als PDF speichern.',
+  w:'Ein Plan ist erst fertig, wenn ihn ein anderer lesen kann: gleiche Bezeichnungen in beiden Plänen, ein Schriftfeld mit Namen und Datum, und ein Blatt, auf dem alles Platz hat.',
+  pr:[{t:'Der Stromlaufplan ist offen',f:S=>epOn()},
+      {t:'Ein Blattrahmen liegt auf dem Plan',f:S=>!!state.frame},
+      {t:'Das Schriftfeld steht auf dem Blatt',f:S=>!!state.frame&&state.schriftfeld!==false},
+      {t:'Jedes elektrische Bauteil trägt eine Bezeichnung',
+       f:S=>{const e=S.cs.filter(c=>ELPARTS.has(c.type)&&c.type!=='klemme'&&c.type!=='leitung');
+         return e.length>=3&&e.every(c=>!!(c.label&&c.label.trim()));}},
+      {t:'Keine Bezeichnung ist doppelt vergeben',
+       f:S=>S.cs.some(c=>!!c.label)&&dupLabels().size===0},
+      {t:'Einmal gedruckt oder als PDF gespeichert',man:1}]}
+]}
+];
 /* ---------- Tutorial ----------
    16 Lektionen, die nach und nach Bauteile und Betätigungsarten freischalten.
    Solange es läuft, zeigt die Palette nur das Freigeschaltete und der Modus bleibt einfach. */
@@ -13654,7 +13931,7 @@ function refreshPal(){
     if(b.dataset.wsym){
       const sd=WSYM[b.dataset.wsym];
       b.innerHTML=`<svg viewBox="-26 -16 52 36" preserveAspectRatio="xMidYMid meet">`+
-        `<g class="sym">${sd?sd.d():''}<line x1="0" y1="11.5" x2="0" y2="15"/>`+
+        `<g class="sym">${sd?symApply('wsym:'+b.dataset.wsym,sd.d()):''}<line x1="0" y1="11.5" x2="0" y2="15"/>`+
         `<polygon class="sf" points="-3.2,14 3.2,14 0,19.5" style="stroke:none"/></g></svg>`+
         `<span>${b.dataset.name}</span>`;
       return;
