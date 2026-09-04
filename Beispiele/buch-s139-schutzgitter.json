@@ -96,7 +96,7 @@
    "cfg": {
     "pos": 2,
     "pc": 3,
-    "rest": 0,
+    "rest": 1,
     "patterns": [
      "a",
      "b"
