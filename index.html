@@ -436,18 +436,7 @@ body.rbaroffen #paneW.amrand{margin-right:var(--rbarw,360px)}
 #paneW>#svgW{margin-left:var(--wdockL,0px);margin-right:var(--wdockR,0px);width:auto}
 #wsdBar{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:5px 10px;border-bottom:1px solid var(--border);background:var(--panel);font-size:var(--fs-neben)}
-/* Dasselbe Namensschild wie an den beiden anderen Plänen — nur sitzt es hier in
-   der Leiste statt über der Zeichnung, weil darüber schon die Leiste liegt. */
-#wsdBar .wtitel{font-size:var(--fs-mikro);letter-spacing:.09em;text-transform:uppercase;
-  color:color-mix(in srgb,var(--accent) 78%,var(--muted));
-  background:color-mix(in srgb,var(--paper) 80%,transparent);
-  border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border));border-radius:5px;padding:2px 7px}
-#wsdBar .wsp{flex:1}
 #wsdBar button{padding:2px 8px;font-size:var(--fs-neben)}
-#wsdBar .wgrp{display:flex;align-items:center;gap:5px}
-#wsdBar .wgrp b{min-width:14px;text-align:center}
-#wsdBar .wlab{color:var(--muted)}
-#wsdBar .wchk{display:flex;align-items:center;gap:5px;cursor:pointer}
 /* Das Diagramm selbst */
 /* Versorgungsleitung: Griffe erst beim Überfahren */
 .pgrip .pg{stroke:var(--accent);stroke-width:2.2;opacity:0}
@@ -556,15 +545,6 @@ body.wlegt #svgW .wanch:hover{opacity:1}
 #svgW .wslbl:hover .lh{fill:var(--accent);opacity:.18}
 #svgW .wslbl:hover text{fill:var(--accent)}
 /* Die vier um 45° versetzten Punkte — sie erscheinen nur, solange man eine Linie legt */
-/* Das Raster der Zwischenpunkte sieht aus wie das Punktraster der beiden anderen
-   Pläne: kleine Punkte in der Rasterfarbe, keine Knöpfe. Erst unter dem Zeiger wird
-   daraus ein Griff. Die Trefferfläche bleibt groß und unsichtbar. */
-#svgW .wgit .gh,#svgW .wdiag .gh{fill:transparent;cursor:pointer}
-#svgW .wgit .gp,#svgW .wdiag .gp{pointer-events:none;
-  transition:r .09s linear,fill .09s linear,opacity .09s linear}
-#svgW .wgit .gp{fill:var(--grid);opacity:.6}
-#svgW .wdiag .gp{fill:var(--accent);opacity:.9;r:2.4}
-#svgW .wgit:hover .gp,#svgW .wdiag:hover .gp{fill:var(--accent);opacity:1;r:3.6}
 /* Zwischenpunkte: kleiner und ruhiger als die vier am Start- und Zielpunkt */
 
 #svgW .wsig .sh,.wsd .wsig .sh{fill:none}
@@ -1069,7 +1049,6 @@ g.comp{cursor:move}
   display:flex;align-items:center;justify-content:center;color:var(--pa,var(--muted))}
 .layf .ic{width:15px;height:15px}
 .layf.ziel{background:color-mix(in srgb,var(--accent) 26%,var(--panel));border-color:var(--accent)}
-.laytip{font-size:var(--fs-mini);margin:9px 0 0}
 /* Das Notizblatt fuellt sein Dock aus; getippt wird in Grundschrift, damit es
    sich liest wie ein Zettel und nicht wie Quelltext. */
 #notizBox{display:flex;flex-direction:column;min-height:0}
@@ -1575,8 +1554,6 @@ const ICO={
   book:SVGI('<path d="M2 3h3.6a2 2 0 0 1 2 2v8.2a2 2 0 0 0-2-1.6H2z"/><path d="M14 3h-3.6a2 2 0 0 0-2 2v8.2a2 2 0 0 1 2-1.6H14z"/>'),
   liste:SVGI('<path d="M6.4 3.6h7.4M6.4 8h7.4M6.4 12.4h7.4"/><path d="M2.1 3.7l1 1 1.7-2M2.1 8.1l1 1 1.7-2M2.1 12.5l1 1 1.7-2"/>'),
   bolt:SVGI('<path d="M9.3 1.7 4.2 8.7h3.3l-.8 5.6 5.1-7H8.5z"/>'),
-  dockR:SVGI('<rect x="1.6" y="3" width="12.8" height="10" rx="1.6"/><path d="M10.2 3.2v9.6"/><path d="M4 8h3.4M5.9 6.3 7.6 8 5.9 9.7"/>'),
-  dockL:SVGI('<rect x="1.6" y="3" width="12.8" height="10" rx="1.6"/><path d="M5.8 3.2v9.6"/><path d="M12 8H8.6M10.1 6.3 8.4 8l1.7 1.7"/>'),
   sun:SVGI('<circle cx="8" cy="8" r="3.1"/><path d="M8 1.3v1.6M8 13.1v1.6M1.3 8h1.6M13.1 8h1.6M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M12.7 3.3l-1.1 1.1M4.4 11.6l-1.1 1.1"/>'),
   moon:SVGI('<path d="M13 9.6A5.6 5.6 0 0 1 6.4 3 5.6 5.6 0 1 0 13 9.6z"/>'),
   auto:SVGI('<circle cx="8" cy="8" r="5.6"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor" stroke="none"/>'),
@@ -1587,13 +1564,10 @@ const ICO={
   stepF:SVGI('<path d="M3.6 3.4 10.4 8l-6.8 4.6z" fill="currentColor" stroke="none"/><path d="M12.4 3.6v8.8" stroke-width="1.8"/>'),
   stepB:SVGI('<path d="M12.4 3.4 5.6 8l6.8 4.6z" fill="currentColor" stroke="none"/><path d="M3.6 3.6v8.8" stroke-width="1.8"/>'),
   sim:SVGI('<path d="M1.8 11.5h2.6l1.8-7 2.4 9.2 1.9-6.1 1.2 3.9h2.5"/>'),
-  undo:SVGI('<path d="M13.2 12.8a5.3 5.3 0 0 0-5.3-5.3H3.2"/><path d="M6.4 4.4 3 7.5l3.4 3.1"/>'),
-  redo:SVGI('<path d="M2.8 12.8a5.3 5.3 0 0 1 5.3-5.3h4.7"/><path d="M9.6 4.4 13 7.5l-3.4 3.1"/>'),
   chev:SVGI('<path d="M3.6 6 8 10.4 12.4 6"/>'),
   pin:SVGI('<path d="M6.2 2.4h3.6l-.7 4.1 2.6 2.3H4.3l2.6-2.3z"/><path d="M8 8.8v4.8"/>'),
   print:SVGI('<path d="M4.6 6.2V2.5h6.8v3.7"/><path d="M4.6 11.4H2.4V6.4h11.2v5h-2.2"/><path d="M4.6 9.4h6.8v4.1H4.6z"/>'),
   rotate:SVGI('<path d="M13.2 8a5.2 5.2 0 1 1-1.7-3.9"/><path d="M13.4 2.6v3.2h-3.2"/>'),
-  clear:SVGI('<path d="M2.6 4.6h10.8M6 4.6V3.2a.9.9 0 0 1 .9-.9h2.2a.9.9 0 0 1 .9.9v1.4"/><path d="M4 4.6l.7 8.2a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.2"/>'),
   save:SVGI('<path d="M3.4 2.6h7.2L13 5v8.4H3.4z"/><path d="M5.6 2.6v3.6h4.6V2.6M5.6 13.4v-3.6h4.8v3.6"/>'),
   plus:SVGI('<path d="M8 3.2v9.6M3.2 8h9.6"/>'),
   open:SVGI('<path d="M9.4 2.6h4v4"/><path d="M13.4 2.6 7.8 8.2"/><path d="M11.6 9.2v3.3a.9.9 0 0 1-.9.9H3.5a.9.9 0 0 1-.9-.9V5.3a.9.9 0 0 1 .9-.9h3.3"/>'),
@@ -1902,7 +1876,7 @@ function wsdName(c){
 function wsdZustand(c){
   if(!c)return 0;
   if(c.type==='zylinder')return(simStroke[c.id]||0)>=0.5?1:0;
-  if(c.type==='ventil'){const p=simPos[c.id];return(p!=null&&p!==c.cfg.rest)?1:0;}
+  if(c.type==='ventil'){const p=simPos[c.id];return(p!=null&&p!==restPos(c))?1:0;}
   if(ELLOAD.has(c.type))return simElOn[c.id]?1:0;
   if(GEBERTYP.has(c.type))return sensorActive(c)?1:0;
   if(ELKONT.has(c.type))return kontAn(c)?1:0;
@@ -1992,6 +1966,9 @@ function wsdFahrten(){
    Die Änderung läuft nach hinten weiter, solange dort derselbe Zustand stand. */
 /* Eine Stufe umlegen — von Hand zeichnet man das jetzt, aber der Weg bleibt: er
    rechnet die neue Stufenfolge aus und macht daraus wieder Punkte. */
+/* Eine ganze Stufe umschalten. Die Bedienung macht das inzwischen anders — sie
+   setzt einzelne Punkte (wsdPktSetz) —, die Probereihen schalten hierueber aber
+   weiterhin Stufenfolgen von aussen. */
 function wsdSchalte(r,i){
   const nn=(state.wsd&&state.wsd.schritte)||4;
   const a=(r.soll||[]).slice(),schalt=wsdArt(comp(r.c))==='schalt';
@@ -2063,7 +2040,6 @@ let wsigSel=null,wsigHov=null;
    verschieben und zoomen kann. Von Haus aus liegt die volle Breite im Bild —
    die Zeilen nutzen also den ganzen Platz, notfalls scrollt man nach unten. */
 let viewW={x:0,y:0,w:0,h:0},wsdSicht='breite',wPan=null,wsdMassW=0,wsdMassH=0;
-function wsdSichtSetz(k){wsdSicht=k;render();}
 /* Zieht gerade jemand an einem Ende einer Versorgungsleitung? */
 let pgrip=null,fgrip=null;
 /* Eine Signallinie entsteht in vier Klicks: Punkt 1, sein versetzter Punkt, Punkt 2,
@@ -2199,11 +2175,6 @@ function stapel(g){
   }).sort(ordSort);
 }
 const rStapel=()=>stapel('rechts');
-/* Zu welchem Stapel gehoert ein Dock? */
-function dockGruppe(id){
-  const d=dockOrt(id);
-  return d.wo==='rechts'?'rechts':(d.wo==='plan'?('plan:'+d.plan+':'+d.seite):null);
-}
 /* Ein Dock an die Stelle `pos` seines Stapels setzen und alle neu durchnummerieren.
    Das Zuhause muss vorher schon gesetzt sein. */
 function einsortieren(g,id,pos){
@@ -2300,7 +2271,6 @@ function palLinksWahl(){
   if(eigen&&da.indexOf(eigen)>=0)return planFokus;
   return da.length?DOCKPLAN[da[0]]:'p';
 }
-const rAktiv=()=>dockIn('rechts').length?'teile':null;
 function rShow(k){const id=PANELS[k];if(!id)return;dockAuf[id]=true;renderRBar();}
 function rHide(k){
   if(!k){for(const i in dockAuf)if(i!=='simBox')dockAuf[i]=false;}
@@ -2342,8 +2312,6 @@ function saveWS(){
     localStorage.setItem(KEY,JSON.stringify({ws:1,defv:2,active:activeTab,libW,simple:simpleMode,autoD:autoDaempfer,epSplit,wsdSplit,gcSplit,palW,tabs:tabs.map(t=>({name:t.name,state:t.state,ep:!!t.ep,wsd:!!t.wsd,gc:!!t.gc})),snippets:snips,plans:libPlans}));
   }catch(e){}
 }
-/* alter Name, damit die vorhandenen Aufrufe weiter greifen */
-function applyLibW(){applyBars();}
 const isSel=(kind,id)=>selArr.some(s=>s.kind===kind&&s.id===id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function labelPrefix(type,cfg){
@@ -2834,7 +2802,6 @@ const ELPARTS=new Set(['klemme','eschalter','egrenz','esensor','relais','ekontak
 const ELLOAD=new Set(['relais','espule','elampe']);
 const ELKONT=new Set(['eschalter','egrenz','esensor','ekontakt']);
 const KONTART={schliesser:'Schließer',oeffner:'Öffner',wechsler:'Wechsler'};
-const senWort=acts=>MAGACTS.has(geberAct(acts))?'Magnetspule':'Grenztaster';
 /* Anschlussnummern nach DIN EN 60617: Schließer 3/4, Öffner 1/2, Wechsler 2 und 4 oben, 1 unten.
    Bei Relaiskontakten steht die Kontaktbahn davor — 13/14, 23/24, 31/32 … */
 function kontNums(art,bahn){
@@ -4307,7 +4274,7 @@ function gFinger(sid){
     const c=state.comps.find(x=>x.label&&glatt(x.label)===glatt(nm));
     if(!c)continue;
     if(c.type==='zylinder')f+='|z'+Math.round((simStroke[c.id]||0)*100);
-    else if(c.type==='ventil')f+='|v'+(simPos[c.id]!=null?simPos[c.id]:c.cfg.rest);
+    else if(c.type==='ventil')f+='|v'+ventilStellung(c);
     else if(ELPARTS.has(c.type))f+='|e'+(simElOn[c.id]?1:0);
     else{
       let p=0;
@@ -6070,7 +6037,6 @@ function wirePts(A,B,adj,via){
   else mids=[{x:b2.x,y:a2.y}];
   return dedupePts([A,a2,...mids,b2,B]);
 }
-function wireD(A,B,adj,via){return'M'+wirePts(A,B,adj,via).map(p=>`${p.x},${p.y}`).join(' L');}
 function partialPts(pts,len){
   const out=[pts[0]];
   let rem=len;
@@ -6679,8 +6645,9 @@ function renderPane(pane){
     const def=DEFS[c.type],hb=def.box(c.cfg);
     let hx=hb.x,hw=hb.w;
     if(c.type==='ventil'&&simView){
-      const act=Math.min(simPos[c.id]!=null?simPos[c.id]:c.cfg.rest,c.cfg.pos-1);
-      const off=(c.cfg.rest-act)*40;
+      /* Gezeichnet ist die Ruhestellung an Stelle `cfg.rest`; steht das Ventil
+         woanders, rutscht das Symbol um so viele Felder zur Seite. */
+      const off=(c.cfg.rest-ventilStellung(c))*40;
       if(off>0)hw+=off;else{hx+=off;hw-=off;}
     }
     /* Der Pfeil bekommt keine flaechige Trefferzone — sonst faenge sein Kasten
@@ -6734,7 +6701,9 @@ function renderPane(pane){
         /* Der Verbindungspunkt zeigt denselben Zustand wie die Leitung, auf der er sitzt */
         let pf='var(--wire)';
         if(simView){
-          if(pane===1)pf=simElFluss.has(pk)?'var(--hot)':(simElLive.has(pk)?'var(--hot)':'var(--wireoff)');
+          /* Unter Spannung wie stromdurchflossen in derselben Farbe — den Unterschied
+             macht die Deckkraft eine Zeile weiter unten. */
+          if(pane===1)pf=(simElFluss.has(pk)||simElLive.has(pk))?'var(--hot)':'var(--wireoff)';
           else pf=(simVals[pk]||0)>0?'var(--hot)':'var(--wireoff)';
         }
         s+=`<circle cx="${p.x}" cy="${p.y}" r="3" style="fill:${pf};stroke:none" pointer-events="none"${simView&&pane===1&&!simElFluss.has(pk)&&simElLive.has(pk)?' opacity="0.45"':''}/>`;
@@ -7538,9 +7507,7 @@ function simInfoBody(c){
     else{row('Kolben-Ø / Stange-Ø',`${g.dk} / ${g.ds} mm`);row('Flächen',`${g.A.toFixed(1)} / ${g.Ar.toFixed(1)} cm²`);}
     row('Hubvolumen',`${g.V.toFixed(0)} cm³`);
   }else if(c.type==='ventil'){
-    const act=Math.min(simPos[c.id]!=null?simPos[c.id]:c.cfg.rest,c.cfg.pos-1);
-    const ps=valvePresets(c.cfg.pc);
-    const pr=ps.find(p=>p.id===c.cfg.patterns[act])||ps[0];
+    const act=ventilStellung(c),pr=ventilBild(c);
     row('Bauart',`${c.cfg.pc}/${c.cfg.pos}-Wegeventil`);
     row('Stellung',posNames(c.cfg.pos)[act]);
     row('Durchgang',pr.label);
@@ -8527,7 +8494,7 @@ function delSel(){
 }
 
 /* ---------- Simulation ---------- */
-let simOn=false,simTimer=null,simPaused=false,simSpeed=1,simInstant=false,simVals={},simPrevVals={},simPos={},simStroke={},simHeld={},simCtrlHeld={},simLatch={},simLeaks=new Set(),simPuffs=new Map(),simP=new Set(),simFill={},simHist=[],simTime=0,simDrosMul={},simDrosT={},simTankP={},simCylDir={},simDelayT={},simDelayOn={},simKipp={},simCylP={},simCylRef={},
+let simOn=false,simTimer=null,simPaused=false,simSpeed=1,simInstant=false,simVals={},simPrevVals={},simPos={},simStroke={},simHeld={},simCtrlHeld={},simLatch={},simLeaks=new Set(),simPuffs=new Map(),simP=new Set(),simFill={},simHist=[],simTime=0,simDrosMul={},simTankP={},simCylDir={},simDelayT={},simDelayOn={},simKipp={},simCylP={},simCylRef={},
   simElOn={},simElT={},simElLive=new Set(),simElGnd=new Set(),simElShort=new Set(),simElFluss=new Set(),simElFlack=false,elKn=new Set();
 /* Zeitventil: leitet 1→2 durch, sonst 2→3 entlüftet */
 function zvFlow(c){
@@ -8607,6 +8574,35 @@ function domPasst(a,b){
   return!x||!y||x===y;
 }
 
+/* Anschlüsse, die genau übereinander liegen, gelten als verbunden — ohne Leitung
+   sieht man das nicht, gerechnet wird es trotzdem. Diese Gruppen braucht fast jede
+   Netzrechnung; sie hier einmal zu bilden hält die Regel überall gleich.
+   nurEl = nur der Stromlaufplan (dort zählt die Seite mit). */
+function portGruppen(nurEl){
+  const bk={};
+  for(const c of state.comps){
+    if(nurEl&&compDom(c)!=='el')continue;
+    for(const p of DEFS[c.type].ports(c.cfg)){
+      const[px,py]=rotP(p.x,p.y,c.rot);
+      const kk=domKey(c)+Math.round(c.x+px)+','+Math.round(c.y+py);
+      (bk[kk]=bk[kk]||[]).push(nk(c.id,p.n));
+    }
+  }
+  return bk;
+}
+/* Der Durchlass einer Drossel als Anteil (0 … 1). 50 % ist die Voreinstellung. */
+const drosselF=c=>(c.cfg&&c.cfg.faktor!=null?c.cfg.faktor:50)/100;
+/* In welcher Stellung ein Wegeventil gerade steht: die der Simulation, sonst die
+   Ruhestellung — und die bestimmt die Feder (restPos), nicht das gezeichnete Feld. */
+function ventilStellung(c){
+  return Math.min(simPos[c.id]!=null?simPos[c.id]:restPos(c),c.cfg.pos-1);
+}
+/* Das Schaltbild dieser Stellung — und was es verbindet. */
+function ventilBild(c){
+  const ps=valvePresets(c.cfg.pc);
+  return ps.find(p=>p.id===c.cfg.patterns[ventilStellung(c)])||ps[0];
+}
+function ventilConns(c){return ventilBild(c).conns;}
 /* Druckwerte je Anschluss in bar (0,0–6,0). exclTank = id eines Behälters, dessen eigener Druck
    ausgeblendet wird — liefert den von außen an ihm anliegenden Druck zum Laden/Entladen. */
 function simSolve(exclTank){
@@ -8617,13 +8613,8 @@ function simSolve(exclTank){
   for(const c of state.comps)if(c.type==='quelle')val[nk(c.id,'1')]=c.cfg&&c.cfg.druck!=null?c.cfg.druck:6;
   const co=[];
   {
-    const buckets={};
-    for(const c of state.comps)for(const p of DEFS[c.type].ports(c.cfg)){
-      const[px,py]=rotP(p.x,p.y,c.rot);
-      const kk=domKey(c)+Math.round(c.x+px)+','+Math.round(c.y+py);
-      (buckets[kk]=buckets[kk]||[]).push(nk(c.id,p.n));
-    }
-    for(const kk in buckets)if(buckets[kk].length>1)co.push(buckets[kk]);
+    const bk=portGruppen();
+    for(const kk in bk)if(bk[kk].length>1)co.push(bk[kk]);
   }
   while(changed&&guard++<80){
     changed=false;
@@ -8650,10 +8641,7 @@ function simSolve(exclTank){
           if(pT>0){raise(nk(id,'1'),pT);raise(nk(id,'2'),pT);}
         }
       }else if(c.type==='ventil'){
-        const act=Math.min(simPos[id]!=null?simPos[id]:c.cfg.rest,c.cfg.pos-1);
-        const ps=valvePresets(c.cfg.pc);
-        const pr=ps.find(p=>p.id===c.cfg.patterns[act])||ps[0];
-        for(const[a,b]of pr.conns){
+        for(const[a,b]of ventilConns(c)){
           const A=nk(id,a),B=nk(id,b);
           const m=Math.max(get(A),get(B));
           raise(A,m);raise(B,m);
@@ -8665,10 +8653,10 @@ function simSolve(exclTank){
         if(pin>fp)raise(nk(id,'2'),pin-fp);
       }else if(c.type==='drossel'){
         raise(nk(id,'2'),get(nk(id,'1')));
-        const f=(c.cfg&&c.cfg.faktor!=null?c.cfg.faktor:50)/100;
+        const f=drosselF(c);
         raise(nk(id,'1'),Math.min(get(nk(id,'2')),get(nk(id,'2'))*f*(simDrosMul[id]||1)));
       }else if(c.type==='drosselventil'){
-        const f=(c.cfg&&c.cfg.faktor!=null?c.cfg.faktor:50)/100,m=simDrosMul[id]||1;
+        const f=drosselF(c),m=simDrosMul[id]||1;
         raise(nk(id,'2'),Math.min(get(nk(id,'1')),get(nk(id,'1'))*f*m));
         raise(nk(id,'1'),Math.min(get(nk(id,'2')),get(nk(id,'2'))*f*m));
       }else if(c.type==='wechsel'){
@@ -8698,19 +8686,21 @@ function simSolve(exclTank){
    Der Druck an einer Stelle mit freiem Abgang ist der Druckteiler zweier Blenden:
    p = p_zu · A_zu² / (A_zu² + A_ab²). */
 const ABLASS={auslass:0.83,daempfer:2.24,offen:3.30};
-/* Gegen die Flussrichtung: von der Leckstelle aus zurück zu allem, was sie speist.
-   Drosseln sind NICHT enthalten — die Engstelle begrenzt den Verlust, dahinter bleibt der Druck. */
-function buildLeakAdj(){
+/* Das Wegenetz der Luft, in zwei Lesarten:
+     'zurueck' — von einer undichten Stelle aus GEGEN die Flussrichtung zu allem, was
+       sie speist. Drosseln fehlen hier mit Absicht: die Engstelle begrenzt den Verlust,
+       dahinter bleibt der Druck stehen.
+     'hin' — MIT der Flussrichtung, um zu sehen, wohin eine Kammer entlüften kann.
+   Schiene, Behälter, Wegeventil, Druckschalter und Zeitventil gelten in beiden
+   Lesarten gleich und stehen deshalb nur einmal da; die vier Bauteile mit einer
+   Vorzugsrichtung stehen mit ihrem Grund nebeneinander. */
+function netzAdj(art){
+  const zurueck=art==='zurueck';
   const adj={};
   const add=(a,b)=>{(adj[a]=adj[a]||[]).push(b);};
   const both=(a,b)=>{add(a,b);add(b,a);};
   for(const w of state.wires)both(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
-  const bk={};
-  for(const c of state.comps)for(const p of DEFS[c.type].ports(c.cfg)){
-    const[px,py]=rotP(p.x,p.y,c.rot);
-    const kk=domKey(c)+Math.round(c.x+px)+','+Math.round(c.y+py);
-    (bk[kk]=bk[kk]||[]).push(nk(c.id,p.n));
-  }
+  const bk=portGruppen();
   for(const kk in bk){
     const g=bk[kk];
     for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++)both(g[i],g[j]);
@@ -8723,62 +8713,26 @@ function buildLeakAdj(){
     }
     else if(c.type==='behaelter')both(nk(id,'1'),nk(id,'2'));
     else if(c.type==='ventil'){
-      const act=Math.min(simPos[id]!=null?simPos[id]:c.cfg.rest,c.cfg.pos-1);
-      const ps=valvePresets(c.cfg.pc);
-      const pr=ps.find(p=>p.id===c.cfg.patterns[act])||ps[0];
-      for(const[a,b]of pr.conns)both(nk(id,a),nk(id,b));
+      for(const[a,b]of ventilConns(c))both(nk(id,a),nk(id,b));
     }
-    else if(c.type==='rueckschlag')add(nk(id,'2'),nk(id,'1'));
-    else if(c.type==='wechsel'||c.type==='zweidruck'){add(nk(id,'2'),nk(id,'1'));add(nk(id,'2'),nk(id,'1*'));}
-    else if(c.type==='schnell'){add(nk(id,'2'),nk(id,'1'));add(nk(id,'3'),nk(id,'2'));}
-    else if(c.type==='druckschalt'){
-      const thr=Math.max(dsSchwelle(c.cfg),0.01);
-      if((simVals[nk(id,'12')]||0)>=thr)both(nk(id,'1'),nk(id,'2'));
-      else both(nk(id,'2'),nk(id,'3'));
+    /* Die Drossel lässt Abluft durch, hält ein Leck dahinter aber auf Abstand */
+    else if(c.type==='drossel'||c.type==='drosselventil'){
+      if(!zurueck)both(nk(id,'1'),nk(id,'2'));
     }
-    else if(c.type==='zeitventil'){
-      if(zvFlow(c))both(nk(id,'1'),nk(id,'2'));
-      else both(nk(id,'2'),nk(id,'3'));
+    /* Das Rückschlagventil lässt nur von 1 nach 2 durch — rückwärts gelesen von 2 nach 1 */
+    else if(c.type==='rueckschlag'){
+      if(zurueck)add(nk(id,'2'),nk(id,'1'));else add(nk(id,'1'),nk(id,'2'));
     }
-  }
-  return adj;
-}
-function buildVentAdj(){
-  const adj={};
-  const add=(a,b)=>{(adj[a]=adj[a]||[]).push(b);};
-  const both=(a,b)=>{add(a,b);add(b,a);};
-  for(const w of state.wires)both(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
-  const buckets={};
-  for(const c of state.comps)for(const p of DEFS[c.type].ports(c.cfg)){
-    const[px,py]=rotP(p.x,p.y,c.rot);
-    const kk=domKey(c)+Math.round(c.x+px)+','+Math.round(c.y+py);
-    (buckets[kk]=buckets[kk]||[]).push(nk(c.id,p.n));
-  }
-  for(const kk in buckets){
-    const g=buckets[kk];
-    for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++)both(g[i],g[j]);
-  }
-  for(const c of state.comps){
-    const id=c.id;
-    if(c.type==='pschiene'){
-      const ns=DEFS.pschiene.ports(c.cfg).map(p=>nk(id,p.n));
-      for(let i=1;i<ns.length;i++)both(ns[i-1],ns[i]);
-    }
-    else if(c.type==='behaelter')both(nk(id,'1'),nk(id,'2'));
-    else if(c.type==='ventil'){
-      const act=Math.min(simPos[id]!=null?simPos[id]:c.cfg.rest,c.cfg.pos-1);
-      const ps=valvePresets(c.cfg.pc);
-      const pr=ps.find(p=>p.id===c.cfg.patterns[act])||ps[0];
-      for(const[a,b]of pr.conns)both(nk(id,a),nk(id,b));
-    }
-    else if(c.type==='drossel'||c.type==='drosselventil')both(nk(id,'1'),nk(id,'2'));
-    else if(c.type==='rueckschlag')add(nk(id,'1'),nk(id,'2'));
     else if(c.type==='wechsel'||c.type==='zweidruck'){
       /* für die Abluftverfolgung in beide Richtungen: die Kammer entlüftet über den
          Eingang zurück, der gerade am entlüftenden Ventil hängt */
-      both(nk(id,'1'),nk(id,'2'));both(nk(id,'1*'),nk(id,'2'));
+      if(zurueck){add(nk(id,'2'),nk(id,'1'));add(nk(id,'2'),nk(id,'1*'));}
+      else{both(nk(id,'1'),nk(id,'2'));both(nk(id,'1*'),nk(id,'2'));}
     }
-    else if(c.type==='schnell'){add(nk(id,'1'),nk(id,'2'));add(nk(id,'2'),nk(id,'3'));}
+    else if(c.type==='schnell'){
+      if(zurueck){add(nk(id,'2'),nk(id,'1'));add(nk(id,'3'),nk(id,'2'));}
+      else{add(nk(id,'1'),nk(id,'2'));add(nk(id,'2'),nk(id,'3'));}
+    }
     else if(c.type==='druckschalt'){
       const thr=Math.max(dsSchwelle(c.cfg),0.01);
       if((simVals[nk(id,'12')]||0)>=thr)both(nk(id,'1'),nk(id,'2'));
@@ -8791,6 +8745,8 @@ function buildVentAdj(){
   }
   return adj;
 }
+const buildLeakAdj=()=>netzAdj('zurueck');
+const buildVentAdj=()=>netzAdj('hin');
 /* Leitungszüge: über Knoten verbundene Leitungen bilden einen "Zug"; die Füllzeit von 0,45 s gilt je Zug,
    nicht je Teilstück — Abzweige/Knoten dürfen die Laufzeit nicht verlängern. Liefert je Leitung die
    Kettenlänge (Durchmesser in Leitungsstücken) ihres Zugs. */
@@ -8847,13 +8803,13 @@ function restPos(c){
   return c.cfg.rest;
 }
 function simSnapshot(){
-  return JSON.stringify({P:[...simP],fill:simFill,pos:simPos,stroke:simStroke,latch:simLatch,vals:simVals,prev:simPrevVals,t:simTime,dm:simDrosMul,dq:simDrosT,tp:simTankP,zt:simDelayT,zo:simDelayOn,kp:simKipp,cp:simCylP,cr:simCylRef,eo:simElOn,et:simElT,
+  return JSON.stringify({P:[...simP],fill:simFill,pos:simPos,stroke:simStroke,latch:simLatch,vals:simVals,prev:simPrevVals,t:simTime,dm:simDrosMul,tp:simTankP,zt:simDelayT,zo:simDelayOn,kp:simKipp,cp:simCylP,cr:simCylRef,eo:simElOn,et:simElT,
     ev:[...simElLive],eg:[...simElGnd],ef:[...simElFluss],ek:[...simElShort]});
 }
 function simRestore(str){
   const o=JSON.parse(str);
   simP=new Set(o.P);simFill=o.fill;simPos=o.pos;simStroke=o.stroke;simLatch=o.latch;simVals=o.vals;simPrevVals=o.prev;
-  simTime=o.t||0;simDrosMul=o.dm||{};simDrosT=o.dq||{};simTankP=o.tp||{};simDelayT=o.zt||{};simDelayOn=o.zo||{};simKipp=o.kp||{};simCylP=o.cp||{};simCylRef=o.cr||{};simElOn=o.eo||{};simElT=o.et||{};
+  simTime=o.t||0;simDrosMul=o.dm||{};simTankP=o.tp||{};simDelayT=o.zt||{};simDelayOn=o.zo||{};simKipp=o.kp||{};simCylP=o.cp||{};simCylRef=o.cr||{};simElOn=o.eo||{};simElT=o.et||{};
   simElLive=new Set(o.ev||[]);simElGnd=new Set(o.eg||[]);simElFluss=new Set(o.ef||[]);simElShort=new Set(o.ek||[]);
   simLeaks=new Set();simPuffs=new Map();
   updClock();
@@ -8876,15 +8832,7 @@ function elNetAdj(){
     add(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
   }
   /* deckungsgleiche Anschlüsse gelten auch hier als verbunden */
-  const bk={};
-  for(const c of state.comps){
-    if(compDom(c)!=='el')continue;
-    for(const p of DEFS[c.type].ports(c.cfg)){
-      const[px,py]=rotP(p.x,p.y,c.rot);
-      const kk=domKey(c)+Math.round(c.x+px)+','+Math.round(c.y+py);
-      (bk[kk]=bk[kk]||[]).push(nk(c.id,p.n));
-    }
-  }
+  const bk=portGruppen(true);
   for(const kk in bk){const g=bk[kk];for(let i=1;i<g.length;i++)add(g[0],g[i]);}
   return adj;
 }
@@ -9033,10 +8981,7 @@ function simStep(){
       if(simP.has(nk(id,'1')))tryAdd(nk(id,'2'));
       if(simP.has(nk(id,'2')))tryAdd(nk(id,'1'));
     }else if(c.type==='ventil'){
-      const act=Math.min(simPos[id]!=null?simPos[id]:c.cfg.rest,c.cfg.pos-1);
-      const ps2=valvePresets(c.cfg.pc);
-      const pr=ps2.find(p=>p.id===c.cfg.patterns[act])||ps2[0];
-      for(const[a,b]of pr.conns){
+      for(const[a,b]of ventilConns(c)){
         if(simP.has(nk(id,a)))tryAdd(nk(id,b));
         if(simP.has(nk(id,b)))tryAdd(nk(id,a));
       }
@@ -9061,14 +9006,9 @@ function simStep(){
     }
   }
   {
-    const buckets={};
-    for(const c of state.comps)for(const p of DEFS[c.type].ports(c.cfg)){
-      const[px,py]=rotP(p.x,p.y,c.rot);
-      const kk=domKey(c)+Math.round(c.x+px)+','+Math.round(c.y+py);
-      (buckets[kk]=buckets[kk]||[]).push(nk(c.id,p.n));
-    }
-    for(const kk in buckets){
-      const g=buckets[kk];
+    const bk=portGruppen();
+    for(const kk in bk){
+      const g=bk[kk];
       if(g.length>1&&g.some(n=>simP.has(n)))for(const n of g)tryAdd(n);
     }
   }
@@ -9104,12 +9044,7 @@ function simStep(){
     const link=(a,b)=>{(lineAdj[a]=lineAdj[a]||[]).push(b);(lineAdj[b]=lineAdj[b]||[]).push(a);};
     for(const w of state.wires)link(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
     {
-      const bk={};
-      for(const c of state.comps)for(const p of DEFS[c.type].ports(c.cfg)){
-        const[px,py]=rotP(p.x,p.y,c.rot);
-        const kk=domKey(c)+Math.round(c.x+px)+','+Math.round(c.y+py);
-        (bk[kk]=bk[kk]||[]).push(nk(c.id,p.n));
-      }
+      const bk=portGruppen();
       for(const kk in bk){
         const g=bk[kk];
         for(let i=1;i<g.length;i++)link(g[0],g[i]);
@@ -9389,12 +9324,12 @@ function simStep(){
      steigt ihr Druck stetig auf den Eingangsdruck — Zeitkonstante = Zonenvolumen / (Drossel-Leitwert). */
   for(const c of state.comps)if(c.type==='drossel'||c.type==='drosselventil'){
     const id=c.id;
-    const f=(c.cfg&&c.cfg.faktor!=null?c.cfg.faktor:50)/100;
+    const f=drosselF(c);
     /* Eingang: beim Drosselrückschlag immer 2, beim Drosselventil die Seite mit dem höheren Druck */
     const pA=simVals[nk(id,'1')]||0,pB=simVals[nk(id,'2')]||0;
     const inP=c.type==='drossel'?'2':(pA>=pB?'1':'2'),outP=inP==='1'?'2':'1';
     const pIn=simVals[nk(id,inP)]||0;
-    if(pIn<=0||f>=1){simDrosMul[id]=1;simDrosT[id]=0;continue;}
+    if(pIn<=0||f>=1){simDrosMul[id]=1;continue;}
     const maxM=1/f;
     const m=simDrosMul[id]||1;
     if(m>=maxM-0.0001){simDrosMul[id]=maxM;continue;}
@@ -9442,26 +9377,18 @@ function simStep(){
     const both=(a,b,f)=>{add(a,b,f);add(b,a,f);};
     for(const w of state.wires)both(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p),1);
     {
-      const bk={};
-      for(const c of state.comps)for(const p of DEFS[c.type].ports(c.cfg)){
-        const[px,py]=rotP(p.x,p.y,c.rot);
-        const kk=domKey(c)+Math.round(c.x+px)+','+Math.round(c.y+py);
-        (bk[kk]=bk[kk]||[]).push(nk(c.id,p.n));
-      }
+      const bk=portGruppen();
       for(const kk in bk){const g=bk[kk];for(let i=1;i<g.length;i++)both(g[0],g[i],1);}
     }
     for(const c of state.comps){
       const id=c.id;
       if(c.type==='ventil'){
-        const act=Math.min(simPos[id]!=null?simPos[id]:c.cfg.rest,c.cfg.pos-1);
-        const ps=valvePresets(c.cfg.pc);
-        const pr=ps.find(p=>p.id===c.cfg.patterns[act])||ps[0];
-        for(const[a,b]of pr.conns)both(nk(id,a),nk(id,b),1);
+        for(const[a,b]of ventilConns(c))both(nk(id,a),nk(id,b),1);
       }else if(c.type==='drossel'){
-        const f=(c.cfg&&c.cfg.faktor!=null?c.cfg.faktor:50)/100;
+        const f=drosselF(c);
         add(nk(id,'1'),nk(id,'2'),1);add(nk(id,'2'),nk(id,'1'),f);
       }else if(c.type==='drosselventil'){
-        const f=(c.cfg&&c.cfg.faktor!=null?c.cfg.faktor:50)/100;
+        const f=drosselF(c);
         add(nk(id,'1'),nk(id,'2'),f);add(nk(id,'2'),nk(id,'1'),f);
       }else if(c.type==='rueckschlag')add(nk(id,'1'),nk(id,'2'),1);
       else if(c.type==='wechsel'||c.type==='zweidruck'){add(nk(id,'1'),nk(id,'2'),1);add(nk(id,'1*'),nk(id,'2'),1);}
@@ -9575,7 +9502,7 @@ function startSim(){
   document.querySelectorAll('.pal').forEach(x=>x.classList.remove('on'));
   simVals={};simPrevVals={};simPos={};simStroke={};simHeld={};simCtrlHeld={};simLatch={};simLeaks=new Set();simPuffs=new Map();
   simP=new Set();simFill={};simHist=[];simPaused=false;
-  simTime=0;simDrosMul={};simDrosT={};simTankP={};simCylDir={};simDelayT={};simDelayOn={};simKipp={};simCylP={};simCylRef={};
+  simTime=0;simDrosMul={};simTankP={};simCylDir={};simDelayT={};simDelayOn={};simKipp={};simCylP={};simCylRef={};
   if(wsdOn()&&state.wsd)state.wsd.ist=null;
   simElOn={};simElT={};simElLive=new Set();simElGnd=new Set();simElShort=new Set();simElFluss=new Set();simElFlack=false;
   simInfoId=null;simInfoPin=false;
@@ -9601,7 +9528,7 @@ function stopSim(){
   clearInterval(simTimer);simTimer=null;
   simVals={};simPrevVals={};simHeld={};simCtrlHeld={};simLatch={};simLeaks=new Set();simPuffs=new Map();
   simP=new Set();simFill={};simHist=[];simPaused=false;
-  simTime=0;simDrosMul={};simDrosT={};simTankP={};simCylDir={};simDelayT={};simDelayOn={};simKipp={};simCylP={};simCylRef={};
+  simTime=0;simDrosMul={};simTankP={};simCylDir={};simDelayT={};simDelayOn={};simKipp={};simCylP={};simCylRef={};
   /* Die Aufzeichnung bleibt beim Stoppen stehen — man will sie ja ansehen.
      Verworfen wird sie nur beim NEUEN Start (siehe startSim). */
   simElOn={};simElT={};simElLive=new Set();simElGnd=new Set();simElShort=new Set();simElFluss=new Set();simElFlack=false;
@@ -9963,7 +9890,6 @@ function renderWSD(){
 /* Ein Stützpunkt einer Signallinie ist ein Punkt des Rasters — gespeichert als
    Vielfaches der Rasterweite. Mehr braucht es nicht: man klickt hin, wo man will. */
 const wsdRasterXY=g=>({x:g[0]*WR,y:g[1]*WR});
-const wsdRasterVon=p=>[Math.round(p.x/WR),Math.round(p.y/WR)];
 /* Die muskelkraftbetätigten Eingabeelemente des Funktionsdiagramms. Gezeichnet um
    (0,0) herum, Kreis r = 10 — dieselbe Zeichnung dient als Kachel in der Palette und
    als Symbol über dem Raster. Den Pfeil nach unten zieht man selbst, der gehört zur
@@ -12417,12 +12343,7 @@ function aufgCtx(){
   const uni=(a,b)=>{addN(a);addN(b);const ra=find(a),rb=find(b);if(ra!==rb)par[ra]=rb;};
   for(const w of state.wires)uni(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
   {
-    const bk={};
-    for(const c of cs)for(const p of DEFS[c.type].ports(c.cfg)){
-      const[x,y]=rotP(p.x,p.y,c.rot);
-      const k=domKey(c)+Math.round(c.x+x)+','+Math.round(c.y+y);
-      (bk[k]=bk[k]||[]).push(nk(c.id,p.n));
-    }
+    const bk=portGruppen();
     for(const k in bk){const g=bk[k];for(let i=1;i<g.length;i++)uni(g[0],g[i]);}
   }
   const verb=(a,b)=>{addN(a);addN(b);return find(a)===find(b);};
@@ -12439,12 +12360,7 @@ function aufgCtx(){
       wegA={};
       const add=(x,y)=>{(wegA[x]=wegA[x]||[]).push(y);(wegA[y]=wegA[y]||[]).push(x);};
       for(const w of state.wires)add(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
-      const bk={};
-      for(const c of cs)for(const p of DEFS[c.type].ports(c.cfg)){
-        const[x,y]=rotP(p.x,p.y,c.rot);
-        const k=domKey(c)+Math.round(c.x+x)+','+Math.round(c.y+y);
-        (bk[k]=bk[k]||[]).push(nk(c.id,p.n));
-      }
+      const bk=portGruppen();
       for(const k in bk){const g=bk[k];for(let i=1;i<g.length;i++)add(g[0],g[i]);}
       for(const c of cs){
         const pr=durchVon(c);
@@ -14116,7 +14032,6 @@ el('selSpeed').addEventListener('input',applySpeed);
 /* ---------- Docks bedienen ----------
    Die Kopfleiste zieht das Dock, das Kreuz schickt es zurueck in die linke Leiste,
    der Knopf daneben oeffnet die Liste der vier Zuhause. */
-function dockSetz(id,d){docks[id]=d;saveDock();renderRBar();applyView();}
 function dockZonenBau(){
   const z=[],W=window.innerWidth,H=window.innerHeight;
   const rb=el('rbar'),st=rStapel(),offen=rb&&rb.classList.contains('open')&&st.length>0;
