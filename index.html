@@ -2537,6 +2537,45 @@ function bauInfo(c,dups){
 }
 /* bx = abweichender Rahmen (z. B. nur für die Bezeichnung), sonst der Trefferrahmen */
 /* Aufbaufehler, die still bleiben würden: eine Betätigung, die nie ausgelöst werden kann */
+/* Leitungsnetze der Stromseite: was ohne Kontakt dazwischen zusammenhaengt.
+   Liefert je Anschluss die Nummer seines Netzes und je Netz seine Anschluesse. */
+let elNetzC=null;
+function elNetze(){
+  if(elNetzC)return elNetzC;
+  const adj=elNetAdj(),grp={},netze=[];
+  for(const s0 in adj){
+    if(grp[s0]!=null)continue;
+    const nr=netze.length,st=[s0],knoten=[];
+    grp[s0]=nr;
+    while(st.length){
+      const x=st.pop();knoten.push(x);
+      for(const y of adj[x]||[])if(grp[y]==null){grp[y]=nr;st.push(y);}
+    }
+    netze.push(knoten);
+  }
+  return elNetzC={grp,netze};
+}
+/* Zwei Verbraucher hintereinander: die Leitung zwischen ihnen fuehrt zu keiner
+   Klemme, und kein Kontakt sitzt darauf. Dann teilen sie sich die Spannung —
+   keiner zieht an, und im Bild sieht es nach einem ganz normalen Strompfad aus. */
+function elReihe(c){
+  if(!ELLOAD.has(c.type))return null;
+  const N=elNetze();
+  for(const pn of['A1','A2']){
+    const nr=N.grp[nk(c.id,pn)];
+    if(nr==null)continue;
+    let klemme=false,kontakt=false,anderer=null;
+    for(const n of N.netze[nr]){
+      const oc=comp(+n.slice(0,n.indexOf(':')));
+      if(!oc)continue;
+      if(oc.type==='klemme')klemme=true;
+      else if(ELKONT.has(oc.type))kontakt=true;
+      else if(ELLOAD.has(oc.type)&&oc.id!==c.id)anderer=oc;
+    }
+    if(anderer&&!klemme&&!kontakt)return anderer;
+  }
+  return null;
+}
 function bauWarn(c){
   /* GRAFCET: zwischen zwei Schritten steht immer eine Transition, sonst schaltet
      nichts weiter. `gSchritteAn` haelt an jeder Transition an — findet es von
@@ -2594,6 +2633,14 @@ function bauWarn(c){
     if(zwil.length)return'Die Kontaktbahn '+b+' von '+(r.label||'diesem Relais')+
       ' ist '+(zwil.length+1)+'-mal gezeichnet — am Relais gibt es sie nur einmal. '+
       'Für den zweiten Kontakt eine andere Bahn wählen.';
+  }
+  /* Erst der Grund, warum gar nichts passiert, dann die Zuordnung */
+  if(ELLOAD.has(c.type)){
+    const o=elReihe(c);
+    if(o)return(c.label||DEFS[c.type].label)+' und '+(o.label||DEFS[o.type].label)+
+      ' liegen in Reihe: die Leitung zwischen ihnen führt zu keiner Klemme. So teilen sie '+
+      'sich die 24 V, und keiner zieht an. Jeder Verbraucher braucht seinen eigenen Weg '+
+      'zur 0-V-Klemme — parallel schalten oder in einen eigenen Strompfad über einen Kontakt.';
   }
   if(c.type==='espule'&&!state.comps.some(v=>v.type==='ventil'&&v.cfg&&(v.cfg.senL===c.id||v.cfg.senR===c.id)))
     return'Diese Magnetspule ist keinem Wegeventil zugeordnet — sie bewegt nichts.';
@@ -6532,7 +6579,7 @@ function render(){
   pruneWires();
   /* Das Netz der Wirkverbindungen gilt nur fuer den Stand, mit dem es gebaut wurde —
      bei jedem Neuzeichnen also verwerfen. */
-  gNetzC=null;
+  gNetzC=null;elNetzC=null;
   pfeilAnker();
   elRefresh();
   if(pending&&!absPort(pending))pending=null;
