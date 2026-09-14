@@ -2537,44 +2537,63 @@ function bauInfo(c,dups){
 }
 /* bx = abweichender Rahmen (z. B. nur für die Bezeichnung), sonst der Trefferrahmen */
 /* Aufbaufehler, die still bleiben würden: eine Betätigung, die nie ausgelöst werden kann */
-/* Leitungsnetze der Stromseite: was ohne Kontakt dazwischen zusammenhaengt.
-   Liefert je Anschluss die Nummer seines Netzes und je Netz seine Anschluesse. */
+/* Das Stromnetz, wie es guenstigstenfalls aussehen kann: Leitungen, deckungsgleiche
+   Anschluesse und ALLE Kontakte als geschlossen — nur Verbraucher trennen. Damit laesst
+   sich fragen, ob ein Anschluss seine Klemme ueberhaupt erreichen kann. Je Neuzeichnen
+   einmal gebildet, wie das GRAFCET-Netz. */
 let elNetzC=null;
-function elNetze(){
+function elNetzOffen(){
   if(elNetzC)return elNetzC;
-  const adj=elNetAdj(),grp={},netze=[];
-  for(const s0 in adj){
-    if(grp[s0]!=null)continue;
-    const nr=netze.length,st=[s0],knoten=[];
-    grp[s0]=nr;
-    while(st.length){
-      const x=st.pop();knoten.push(x);
-      for(const y of adj[x]||[])if(grp[y]==null){grp[y]=nr;st.push(y);}
-    }
-    netze.push(knoten);
+  const adj=elNetAdj();
+  const add=(a,b)=>{(adj[a]=adj[a]||[]).push(b);(adj[b]=adj[b]||[]).push(a);};
+  for(const c of state.comps){
+    if(!ELKONT.has(c.type))continue;
+    if(c.type==='esensor'){add(nk(c.id,'1'),nk(c.id,'4'));continue;}
+    const K=kontNums((c.cfg&&c.cfg.art)||'schliesser',c.type==='ekontakt'?((c.cfg&&c.cfg.bahn)||1):0);
+    for(const o of K.o)add(nk(c.id,o),nk(c.id,K.u));
   }
-  return elNetzC={grp,netze};
+  return elNetzC=adj;
 }
-/* Zwei Verbraucher hintereinander: die Leitung zwischen ihnen fuehrt zu keiner
-   Klemme, und kein Kontakt sitzt darauf. Dann teilen sie sich die Spannung —
-   keiner zieht an, und im Bild sieht es nach einem ganz normalen Strompfad aus. */
+/* Von einem Anschluss aus: welche Klemmen sind erreichbar, ohne durch einen anderen
+   Verbraucher zu gehen — und welche Verbraucher stehen im Weg? */
+function elErreicht(start){
+  const adj=elNetzOffen(),seen=new Set([start]),st=[start];
+  const pole=new Set(),durch=new Set();
+  let leitungen=0;
+  while(st.length){
+    const x=st.pop();
+    for(const y of adj[x]||[]){
+      if(seen.has(y))continue;
+      leitungen++;
+      const oc=comp(+y.slice(0,y.indexOf(':')));
+      /* Der Anschluss eines anderen Verbrauchers gehoert zum selben Netz wie alles,
+         was daran haengt — nur DURCH den Verbraucher geht es nicht weiter, und das
+         verhindert schon das Netz selbst: es kennt keine Kante von A1 nach A2. */
+      if(oc&&ELLOAD.has(oc.type)&&oc.id!==+start.slice(0,start.indexOf(':')))durch.add(oc.id);
+      seen.add(y);
+      if(oc&&oc.type==='klemme')pole.add(oc.cfg&&oc.cfg.pol==='0'?'0':'24');
+      st.push(y);
+    }
+  }
+  return{pole,durch,leitungen};
+}
+/* Ein Verbraucher braucht von einem Anschluss den Weg zu 24 V, vom anderen den zu 0 V.
+   Fehlt einer davon und fuehrt er nur durch einen anderen Verbraucher, liegen die beiden
+   in Reihe — im Bild ein ganz normaler Strompfad, in Wirklichkeit teilen sie sich die
+   Spannung. Unverdrahtete Anschluesse bleiben still: da wird noch gebaut. */
 function elReihe(c){
   if(!ELLOAD.has(c.type))return null;
-  const N=elNetze();
-  for(const pn of['A1','A2']){
-    const nr=N.grp[nk(c.id,pn)];
-    if(nr==null)continue;
-    let klemme=false,kontakt=false,anderer=null;
-    for(const n of N.netze[nr]){
-      const oc=comp(+n.slice(0,n.indexOf(':')));
-      if(!oc)continue;
-      if(oc.type==='klemme')klemme=true;
-      else if(ELKONT.has(oc.type))kontakt=true;
-      else if(ELLOAD.has(oc.type)&&oc.id!==c.id)anderer=oc;
-    }
-    if(anderer&&!klemme&&!kontakt)return anderer;
-  }
-  return null;
+  const a=elErreicht(nk(c.id,'A1')),b=elErreicht(nk(c.id,'A2'));
+  if(!a.leitungen||!b.leitungen)return null;
+  const ok=(a.pole.has('24')&&b.pole.has('0'))||(a.pole.has('0')&&b.pole.has('24'));
+  if(ok)return null;
+  /* welche Klemme fehlt, und wer steht davor? */
+  const hat24=a.pole.has('24')||b.pole.has('24'),hat0=a.pole.has('0')||b.pole.has('0');
+  const fehlt=!hat0?'0-V':(!hat24?'24-V':null);
+  if(!fehlt)return null;
+  const durch=[...new Set([...a.durch,...b.durch])].filter(id=>id!==c.id).map(id=>comp(id)).filter(Boolean);
+  if(!durch.length)return null;
+  return{fehlt,durch};
 }
 function bauWarn(c){
   /* GRAFCET: zwischen zwei Schritten steht immer eine Transition, sonst schaltet
@@ -2636,11 +2655,14 @@ function bauWarn(c){
   }
   /* Erst der Grund, warum gar nichts passiert, dann die Zuordnung */
   if(ELLOAD.has(c.type)){
-    const o=elReihe(c);
-    if(o)return(c.label||DEFS[c.type].label)+' und '+(o.label||DEFS[o.type].label)+
-      ' liegen in Reihe: die Leitung zwischen ihnen führt zu keiner Klemme. So teilen sie '+
-      'sich die 24 V, und keiner zieht an. Jeder Verbraucher braucht seinen eigenen Weg '+
-      'zur 0-V-Klemme — parallel schalten oder in einen eigenen Strompfad über einen Kontakt.';
+    const r=elReihe(c);
+    if(r){
+      const wer=r.durch.map(o=>o.label||DEFS[o.type].label).join(', ');
+      return(c.label||DEFS[c.type].label)+' hat keinen eigenen Weg zur '+r.fehlt+'-Klemme — '+
+        'Strom käme nur durch '+wer+' hindurch. So liegen die beiden in Reihe und teilen sich '+
+        'die 24 V; keiner zieht sicher an. Den zweiten Anschluss direkt an die '+r.fehlt+'-Klemme '+
+        'legen (parallel schalten oder eigener Strompfad über einen Kontakt).';
+    }
   }
   if(c.type==='espule'&&!state.comps.some(v=>v.type==='ventil'&&v.cfg&&(v.cfg.senL===c.id||v.cfg.senR===c.id)))
     return'Diese Magnetspule ist keinem Wegeventil zugeordnet — sie bewegt nichts.';
