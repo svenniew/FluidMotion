@@ -2926,13 +2926,16 @@ function kontDraw(art,bahn,an,ver){
     w=an?22:-22;
     s+='<text x="-20" y="-34" text-anchor="end">'+K.o[0]+'</text><text x="20" y="-34">'+K.o[1]+'</text>';
   }else if(art==='oeffner'){
-    s+='<line x1="0" y1="-30" x2="0" y2="-11"/>';
-    blatt+='<line x1="-5" y1="-11" x2="5" y2="-11"/>';
-    w=an?22:0;
+    /* Der Querstrich gehoert zum festen Anschluss und ragt nach links ueber die
+       Spitze des Kontaktstuecks; betaetigt schwenkt das Stueck darunter weg. */
+    s+='<line x1="0" y1="-30" x2="0" y2="-11"/><line x1="-12" y1="-11" x2="0" y2="-11"/>';
+    w=an?-52:-30;
     s+='<text x="5" y="-32">'+K.o[0]+'</text>';
   }else{
+    /* In Ruhe lehnt das Kontaktstueck nach links (Fachkundebuch, DIN EN 60617),
+       betaetigt steht es senkrecht am festen Anschluss. */
     s+='<line x1="0" y1="-30" x2="0" y2="-13"/>';
-    w=an?0:22;
+    w=an?0:-30;
     s+='<text x="5" y="-32">'+K.o[0]+'</text>';
   }
   /* Fallschirm: zeigt an, in welche Richtung der Kontakt verzögert schaltet */
