@@ -82,7 +82,7 @@
   background:var(--sw);padding:0}
 .farbgrid button:hover{border-color:var(--accent)}
 .farbgrid button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 0 1px var(--panel) inset}
-/* Symbol-Editor (Entwickler) */
+/* Symbol-Editor */
 #symed{position:fixed;right:14px;top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
   background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.3);font-size:var(--fs-neben)}
 #symed.open{display:flex}
@@ -97,6 +97,26 @@
   border-radius:5px;background:var(--border);font-size:var(--fs-mikro);font-weight:600}
 #symed .btag{font-size:9.5px;padding:1px 5px;border-radius:9px;background:var(--accent);color:#fff}
 #symed .saddbar{border-top:1px dashed var(--border);margin-top:10px;padding-top:8px}
+#symed .sguide{background:color-mix(in srgb,var(--accent) 7%,transparent);border:1px solid var(--border);
+  border-radius:8px;padding:8px 9px;margin-bottom:8px;font-size:11.5px;line-height:1.35}
+#symed .sstep{display:flex;gap:7px;align-items:flex-start;margin-bottom:5px}
+#symed .snr{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+  border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;margin-top:1px}
+#symed .sstat{margin:4px 0 2px;color:var(--muted);font-size:11px}
+#symed .slisthead{font-size:11px;color:var(--muted);margin:6px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+#symed .erow.zu{cursor:pointer;padding:3px 6px}
+#symed .eh .sbtn{white-space:nowrap}
+#symed .eh{flex-wrap:wrap}
+#symed .erow.zu .eh{margin-bottom:0}
+#symed .erow.zu:hover{border-color:var(--accent)}
+#symed .btag.aus{background:var(--muted)}
+#symed details.sadv{margin-top:4px}
+#symed details.sadv summary{font-size:10.5px;color:var(--muted);cursor:pointer}
+#symed .sfoot{margin-top:10px;text-align:right}
+#symed .slink{background:none;border:none;color:var(--muted);font-size:10.5px;text-decoration:underline;cursor:pointer;padding:0}
+#symed .slink:hover{color:var(--accent)}
+#symTools button[disabled]{opacity:.4;cursor:default}
+#symTools button[disabled]:hover{border-color:var(--border);color:var(--text)}
 #symed .saddbar>b{font-size:11.5px}
 #symed .sbtn[disabled]{opacity:.45;cursor:default}
 #symed .sbtn[disabled]:hover{border-color:var(--border);color:var(--text)}
@@ -144,7 +164,7 @@ g.symhit *{stroke:#000;stroke-opacity:0;fill:transparent;pointer-events:all;curs
 /* Beschriftungen sind ebenfalls anfassbar; die Trefferkopie bekommt dieselbe Schrift
    wie die Zeichnung, damit die Fläche deckungsgleich liegt */
 g.symhit text{font:9px system-ui,sans-serif;fill:transparent;stroke:none;pointer-events:all;cursor:pointer}
-#symTools{position:absolute;left:12px;top:12px;z-index:6;display:none;gap:6px;align-items:center;flex-wrap:wrap;
+#symTools{position:absolute;left:12px;top:12px;right:404px;z-index:6;display:none;gap:6px;align-items:center;flex-wrap:wrap;
   background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:6px 9px;box-shadow:0 6px 20px rgba(0,0,0,.22);font-size:var(--fs-neben)}
 #symTools b{font-size:var(--fs-mini);color:var(--muted);font-weight:600}
 #symTools button{font-size:var(--fs-neben);padding:3px 9px;border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--text);cursor:pointer}
@@ -304,7 +324,7 @@ body:not(.ep) #palP>.dockhead>span:first-child{opacity:.75}
 *::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--muted) 75%,transparent);background-clip:content-box}
 *::-webkit-scrollbar-corner{background:transparent}
 #mid{flex:1;display:flex;flex-direction:column;min-width:0}
-#tabbar{display:flex;align-items:center;gap:4px;padding:5px 8px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+#tabbar{display:flex;align-items:center;gap:3px;padding:5px 8px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
 .tab{display:flex;align-items:center;gap:2px;padding:3px 4px 3px 10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:var(--fs-neben);user-select:none}
 .tab.act{outline:2px solid var(--accent);outline-offset:-1px}
 .tab .tclose{border:none;background:none;color:var(--muted);cursor:pointer;padding:0 3px;font-size:13px}
@@ -316,10 +336,7 @@ body:not(.ep) #palP>.dockhead>span:first-child{opacity:.75}
 #tabbar>button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #btnMode{min-width:126px}
 #btnTheme{min-width:94px}
-#btnLib{min-width:112px}
-/* Die feste Breite stammt aus der Zeit, als der Knopf seinen Text wechselte.
-   Neben den anderen Planknoepfen sah sie wie eine Luecke aus. */
-#btnHelp{min-width:126px}
+#btnLib{min-width:100px}
 #btnEP.picking{outline:2px solid #b45309;outline-offset:-1px}
 #btnWSD.picking{outline:2px solid #2f7a24;outline-offset:-1px}
 #btnGC.picking{outline:2px solid #6b21a8;outline-offset:-1px}
@@ -1264,7 +1281,7 @@ g.comp{cursor:move}
     <div id="autoDBox" style="margin-top:22px;border-top:1px solid var(--border);padding-top:14px">
       <label class="chk" style="margin:0"><input type="checkbox" id="chkAutoD"> Schalldämpfer automatisch setzen</label>
       <p class="muted" style="font-size:12.5px;margin:6px 0 0 21px">Neue Bauteile werden gleich mit Schalldämpfern an ihren Entlüftungsanschlüssen platziert. Beim Einschalten werden außerdem alle offenen Entlüftungsanschlüsse im aktuellen Plan nachgerüstet — vorhandene kleine Auslassöffnungen werden dabei durch Schalldämpfer ersetzt.</p>
-    </div></details><details class="hsec"><summary>Tastenkürzel</summary>
+    </div></details><details class="hsec"><summary>Symbole anpassen</summary><ul><li><b>Wozu:</b> Wenn ein Zeichen anders aussehen soll als hier gezeichnet — etwa genau wie im Tabellenbuch —, lässt es sich unter „Symbole" oben nachzeichnen. Die Änderung gilt dann in allen Plänen und bleibt gespeichert.</li><li><b>So geht es:</b> Links das Bauteil wählen. Auf der Zeichenfläche eine Linie anklicken, ziehen zum Verschieben, an den orangen Punkten die Größe ändern; die Pfeiltasten schieben fein (mit Umschalt um 10). Jede Änderung ist sofort gespeichert.</li><li><b>Verschoben?</b> „Rückgängig" oben (Strg+Z) nimmt Schritt für Schritt zurück; „Original wiederherstellen" setzt das ganze Symbol zurück. Nichts davon kann etwas kaputt machen.</li><li><b>Neue Formen:</b> Linie, Rechteck, Kreis, Bogen oder Dreieck oben wählen und aufziehen. Eine Originalform lässt sich ausblenden, ohne sie zu verlieren.</li><li><b>Weitergeben:</b> „Änderungen als Text" unten im Fenster — zum Sichern oder damit sie fest eingebaut werden können.</li></ul></details><details class="hsec"><summary>Tastenkürzel</summary>
 <table class="ktab">
 <tr><td><kbd>R</kbd></td><td>Bauteil drehen — auch schon den Schatten beim Platzieren</td></tr>
 <tr><td><kbd>X</kbd> · <kbd>Entf</kbd></td><td>Auswahl löschen</td></tr>
@@ -1296,7 +1313,10 @@ g.comp{cursor:move}
       <button data-tool="bogen" title="Bogen aufziehen (Mitte zuerst) — Winkel danach einstellbar">Bogen</button>
       <button data-tool="dreieck" title="Dreieck aufziehen">Dreieck</button>
       <span class="sep"></span>
-      <label>Raster
+      <button id="symUndo" title="Letzte Änderung zurücknehmen (Strg+Z)" disabled>↶ Rückgängig</button>
+      <button id="symRedo" title="Zurückgenommene Änderung wiederholen (Strg+Y)" disabled>↷ Wiederholen</button>
+      <span class="sep"></span>
+      <label title="Beim Ziehen rasten die Punkte auf diesen Abstand ein">Fangraster
         <select id="symStepSel">
           <option value="0">aus</option>
           <option value="0.5">0,5</option>
@@ -4655,7 +4675,7 @@ function pfeilTreffer(c,pt){
   }
   return bd<=11?{i:bi,x:bx,y:by}:null;
 }
-/* ---------- Symbol-Editor (Entwickler, versteckt hinter Strg+Alt+E) ----------
+/* ---------- Symbol-Editor („Symbole" oben; Strg+Alt+E schaltet nur noch den Entwicklermodus) ----------
    Legt sich als Overlay über die Zeichenroutinen: einzelne Grundformen eines Symbols
    lassen sich verschieben, in der Länge ändern, vervielfachen oder ausblenden.
    Gespeichert wird nur die Abweichung (localStorage 'pneu-symovr'), exportierbar als JSON.
@@ -4826,9 +4846,45 @@ function symApply(type,body){
   return out;
 }
 function symDraw(type,cfg,c){return symApply(type,DEFS[type].draw(cfg,c));}
+/* Rückgängig je Symbol. Nach jeder Änderung wird der vorige Stand gemerkt; eine
+   Mausgeste ist ein Schritt, weil währenddessen (symBusy) nichts gemerkt wird. */
+let symHist=[],symFut=[],symLast=null;
+const symStand=()=>JSON.stringify((symEdit&&symOvr[symEdit.key])||null);
+function symMerke(){
+  if(!symEdit)return;
+  const jetzt=symStand();
+  if(symLast===null){symLast=jetzt;updSymUndo();return;}
+  if(jetzt!==symLast){
+    symHist.push(symLast);
+    if(symHist.length>100)symHist.shift();
+    symFut=[];symLast=jetzt;
+  }
+  updSymUndo();
+}
+function symSetze(stand){
+  const o=JSON.parse(stand);
+  if(o)symOvr[symEdit.key]=o;else delete symOvr[symEdit.key];
+  symLast=stand;symSel=-1;
+  symIndex();symSave();render();refreshPal();symRender();renderSymList();updSymUndo();
+}
+function symUndo(){if(!symEdit||!symHist.length)return;symFut.push(symStand());symSetze(symHist.pop());}
+function symRedo(){if(!symEdit||!symFut.length)return;symHist.push(symStand());symSetze(symFut.pop());}
+function updSymUndo(){
+  const u=el('symUndo'),r=el('symRedo');
+  if(u)u.disabled=!symHist.length;
+  if(r)r.disabled=!symFut.length;
+}
+/* Eine Form um dx|dy verschieben — Pfeiltasten */
+function symNudge(i,dx,dy){
+  const r=symOvrRow(i,true),mv=r.mv||(r.mv={x:0,y:0});
+  mv.x=symR2((mv.x||0)+dx);mv.y=symR2((mv.y||0)+dy);
+  if(!mv.x&&!mv.y)delete r.mv;
+  symClean(i);symRefresh();
+}
 function symRefresh(quiet){
   symIndex();
   if(symBusy)return;          /* während einer Mausgeste zeichnet und sichert der Aufrufer selbst */
+  symMerke();
   symSave();render();refreshPal();
   if(!quiet)symRender();
 }
@@ -4903,6 +4959,7 @@ function symClose(){
   el('symed').classList.remove('open');
   render();refreshPal();
 }
+let symHelpOpen=false;
 function symRender(){
   const box=el('symed');
   if(!symEdit){box.classList.remove('open');box.innerHTML='';symViewKey='';return;}
@@ -4914,15 +4971,15 @@ function symRender(){
   symViewKey=vk;
   const ov=symOvr[symEdit.key]||{};
   const nOvr=Object.keys(symOvr).length;
-  let h=`<header><span>Symbol bearbeiten &middot; ${esc(symEdit.label||symEdit.type)}</span><span style="display:flex;gap:4px">`+
-    `<button class="sbtn" data-sact="json" title="Alle Symbol-Änderungen als Text ansehen, kopieren oder einspielen">Text${nOvr?' ('+nOvr+')':''}</button>`+
-    `<button class="sbtn" data-sact="close" title="Fenster schließen — die Änderungen bleiben gespeichert">fertig</button></span></header><div class="sbody">`;
+  let h=`<header><span>Symbol anpassen &middot; ${esc(symEdit.label||symEdit.type)}</span>`+
+    `<button class="sbtn" data-sact="close" title="Fenster schließen — alles bleibt gespeichert">fertig</button></header><div class="sbody">`;
   if(symJsonOpen){
-    h+='<p class="shint">Alle gespeicherten Symbol-Änderungen als Text. <b>kopieren</b> zum Sichern oder Weitergeben (damit die Änderungen fest eingebaut werden können), '+
-      'eingefügten Text mit <b>übernehmen</b> wieder einspielen.</p>';
+    h+='<p class="shint">Alle deine Symbol-Änderungen als Text — zum Sichern oder zum Weitergeben '+
+      '(zum Beispiel, damit sie fest in den Editor eingebaut werden). '+
+      '<b>kopieren</b> legt den Text in die Zwischenablage; hier eingefügter Text wird mit <b>übernehmen</b> eingespielt.</p>';
     h+=`<textarea id="symJsonTa" rows="14">${esc(JSON.stringify(symOvr,null,1))}</textarea>`;
     h+='<div class="srow"><button class="sbtn" data-sact="copy">kopieren</button><button class="sbtn" data-sact="apply">übernehmen</button>'+
-       '<button class="sbtn" data-sact="clear">alles löschen</button><button class="sbtn" data-sact="json">zurück</button></div>';
+       '<button class="sbtn" data-sact="clear">alle Symbole zurücksetzen</button><button class="sbtn" data-sact="json">zurück</button></div>';
     box.innerHTML=h+'</div>';
     const jb=box.querySelector('.sbody');
     if(jb&&keep)jb.scrollTop=keep;
@@ -4930,45 +4987,48 @@ function symRender(){
   }
   const geaendert=Object.keys(ov).length;
   const num=(i,f,lb,val,extra)=>`<label>${lb}<input type="number" ${extra||'step="0.5"'} data-i="${i}" data-f="${f}" value="${val}"></label>`;
-  h+=`<div class="sinfo">`+
-     `<p><b>Am schnellsten geht es mit der Maus:</b> Formen auf der Zeichenfläche anfassen und ziehen, `+
-     `an den orangenen Punkten in der Größe ändern, mit den Werkzeugen oben links neue Formen aufziehen. `+
-     `Die Liste hier ist für die genauen Zahlen.</p>`+
-     `<p><b>Welche Form ist welche?</b> Mit der Maus über eine Zeile fahren lässt die Form aufleuchten; `+
-     `umgekehrt springt ein Klick auf eine Linie zu ihrer Zeile.</p>`+
-     `<p><b>Die Zahlen</b> sind Zeichnungspunkte; das Raster auf dem Blatt ist ${GRID}. `+
-     `<b>X</b> zählt nach rechts, <b>Y</b> nach <b>unten</b>, Nullpunkt ist die Mitte des Bauteils (unverdreht).</p>`+
-     `<p><b>Fehlt etwas?</b> Ganz unten lassen sich neue Linien, Rechtecke, Kreise, Bögen, Dreiecke und Linienzüge einfügen — jede eingefügte Form ist unabhängig bemaßbar. Jede Linie kann über <b>ohne Pfeil</b> eine Spitze an ihrem zweiten Ende bekommen.</p>`+
-     `<p><b>Gilt für</b> alle Bauteile mit genau diesem Symbolaufbau (${symEdit.els.length} Formen) — `+
-     `also nicht für andere Varianten desselben Bauteils. `+
-     `${geaendert?'<b>'+geaendert+' Form'+(geaendert>1?'en':'')+' geändert.</b>':'Bisher nichts geändert.'}</p>`+
-     `<div class="srow"><button class="sbtn" data-sact="reset"${geaendert?'':' disabled'}>alle Änderungen an diesem Symbol verwerfen</button></div>`+
+  /* Drei Schritte — mehr braucht es zum Loslegen nicht */
+  h+=`<div class="sguide">`+
+     `<div class="sstep"><span class="snr">1</span><span>Auf der Zeichenfläche eine Linie oder Form <b>anklicken</b></span></div>`+
+     `<div class="sstep"><span class="snr">2</span><span><b>Ziehen</b> verschiebt sie, die orangen Punkte ändern die Größe, Pfeiltasten schieben sie fein</span></div>`+
+     `<div class="sstep"><span class="snr">3</span><span>Fertig — jede Änderung ist <b>sofort gespeichert</b> und gilt in allen Plänen. Verschoben? <b>Rückgängig</b> oben.</span></div>`+
+     `<div class="sstat">${geaendert?'<b>'+geaendert+' Form'+(geaendert>1?'en':'')+' geändert</b> · gespeichert':'Noch nichts geändert — das Symbol sieht aus wie im Original.'}</div>`+
+     `<div class="srow"><button class="sbtn" data-sact="reset"${geaendert?'':' disabled'} title="Alle Änderungen an diesem Symbol verwerfen">Original wiederherstellen</button>`+
+     `<button class="sbtn" data-sact="help">${symHelpOpen?'weniger Hilfe':'mehr Hilfe'}</button></div>`+
+     `</div>`;
+  if(symHelpOpen)h+=`<div class="sinfo">`+
+     `<p><b>Neue Formen:</b> oben links <i>Linie, Rechteck, Kreis, Bogen, Dreieck</i> wählen und auf der Zeichenfläche aufziehen — oder unten „Neue Form" für eine Form an fester Stelle. `+
+     `Eingefügte Formen sind eigenständig und einzeln löschbar (Entf).</p>`+
+     `<p><b>Welche Form ist welche?</b> Mit der Maus über eine Zeile fahren lässt die Form aufleuchten; ein Klick auf der Zeichenfläche springt zu ihrer Zeile.</p>`+
+     `<p><b>Die Zahlen</b> sind Zeichnungspunkte (das Raster auf dem Blatt ist ${GRID}). X zählt nach rechts, Y nach <b>unten</b>; der Nullpunkt ist die Mitte des Bauteils.</p>`+
+     `<p><b>Ausblenden</b> nimmt eine Originalform aus dem Symbol, ohne sie zu löschen — sie lässt sich jederzeit wieder einblenden. `+
+     `<b>Wirkung:</b> alle Bauteile mit genau diesem Symbolaufbau (${symEdit.els.length} Formen), nicht andere Varianten desselben Bauteils.</p>`+
+     `<p><b>Weitergeben:</b> ganz unten „Änderungen als Text" — damit lassen sie sich sichern oder fest einbauen.</p>`+
      `</div>`;
   const base=symEdit.els.length;
   const rows=[];
   for(let i=0;i<base;i++)rows.push(i);
   for(const i of symAddKeys(ov,base))rows.push(i);
+  h+=`<div class="slisthead">Formen dieses Symbols (${rows.length})${symSel<0?' — eine anklicken':''}</div>`;
   for(const i of rows){
     const o=ov[i]||{};
     const neu=!!o.tag,tag=neu?o.tag:symEdit.els[i].tag;
     const chg=neu||!!(o.set||o.del||o.n>1||o.mv||o.arw);
-    h+=`<div class="erow${i===symSel?' sel':''}${o.del?' off':''}${chg?' chg':''}" data-i="${i}">`+
+    const offen=i===symSel;
+    h+=`<div class="erow${offen?' sel':' zu'}${o.del?' off':''}${chg?' chg':''}" data-i="${i}" title="${offen?'':'anklicken zum Bearbeiten'}">`+
        `<div class="eh"><span class="enr">${neu?'+':(i+1)}</span><b>${SYMNAME[tag]||tag}</b>`+
        (neu?'<span class="btag">neu</span>':(chg?'<span class="btag">geändert</span>':''))+
+       (o.del?'<span class="btag aus">ausgeblendet</span>':'')+
        `<span style="flex:1"></span>`+
-       (neu?`<button class="sbtn" data-sact="fill" data-i="${i}" title="Fläche ausfüllen oder nur die Kontur zeichnen">${o.fill?'gefüllt':'nur Kontur'}</button>`:'')+
-       (tag==='line'&&!o.del?`<button class="sbtn" data-sact="arw" data-i="${i}" title="Pfeilspitze an das zweite Ende der Linie setzen (X2|Y2)">${o.arw?'mit Pfeil':'ohne Pfeil'}</button>`:'')+
-       (!neu&&chg?`<button class="sbtn" data-sact="rowreset" data-i="${i}" title="nur diese Form wieder wie ursprünglich zeichnen">↺</button>`:'')+
-       (neu?`<button class="sbtn" data-sact="rowdel" data-i="${i}" title="diese Form wieder entfernen">löschen</button>`
-           :`<button class="sbtn" data-sact="del" data-i="${i}" title="${o.del?'Form wieder mitzeichnen':'Form aus dem Symbol nehmen'}">${o.del?'wieder einblenden':'ausblenden'}</button>`)+
+       (offen?(
+         (neu?`<button class="sbtn" data-sact="fill" data-i="${i}" title="Fläche ausfüllen oder nur die Kontur zeichnen">${o.fill?'gefüllt':'nur Kontur'}</button>`:'')+
+         (tag==='line'&&!o.del?`<button class="sbtn" data-sact="arw" data-i="${i}" title="Pfeilspitze an das zweite Ende der Linie setzen (X2|Y2)">${o.arw?'mit Pfeil':'ohne Pfeil'}</button>`:'')+
+         (!neu&&chg?`<button class="sbtn" data-sact="rowreset" data-i="${i}" title="nur diese Form wieder wie im Original zeichnen">zurücksetzen</button>`:'')+
+         (neu?`<button class="sbtn" data-sact="rowdel" data-i="${i}" title="diese Form wieder entfernen">löschen</button>`
+             :`<button class="sbtn" data-sact="del" data-i="${i}" title="${o.del?'Form wieder mitzeichnen':'Form aus dem Symbol nehmen (sie bleibt erhalten)'}">${o.del?'wieder einblenden':'ausblenden'}</button>`)
+       ):'')+
        '</div>';
-    if(!o.del){
-      h+='<div class="flds">'+
-        num(i,'mvx','verschieben X',(o.mv&&o.mv.x)||0)+
-        num(i,'mvy','verschieben Y',(o.mv&&o.mv.y)||0)+
-        num(i,'n','Anzahl',o.n||1,'min="1" max="40" step="1"')+
-        (o.n>1?num(i,'dx','Abstand X',o.dx||0)+num(i,'dy','Abstand Y',o.dy||0):'')+
-        '</div>';
+    if(offen&&!o.del){
       if(o.kind==='bogen'){
         const g=o.geo;
         h+='<div class="flds">'+num(i,'g:cx','Mitte X',g.cx)+num(i,'g:cy','Mitte Y',g.cy)+
@@ -4986,12 +5046,22 @@ function symRender(){
         const tf=SYMTXT[tag];
         if(tf)h+=`<div class="wide"><label>${tf[1]}<input type="text" data-i="${i}" data-f="${tf[0]}" value="${esc(symAttrVal(i,tf[0]))}"></label></div>`;
       }
+      h+='<div class="flds">'+
+        num(i,'mvx','verschoben um X',(o.mv&&o.mv.x)||0)+
+        num(i,'mvy','verschoben um Y',(o.mv&&o.mv.y)||0)+
+        '</div>';
+      /* Mehrfach anordnen braucht selten jemand — nur aufgeklappt zeigen */
+      h+=`<details class="sadv"${o.n>1?' open':''}><summary>mehrfach anordnen</summary><div class="flds">`+
+        num(i,'n','Anzahl',o.n||1,'min="1" max="40" step="1"')+
+        (o.n>1?num(i,'dx','Abstand X',o.dx||0)+num(i,'dy','Abstand Y',o.dy||0):'')+
+        '</div></details>';
     }
     h+='</div>';
   }
-  h+='<div class="saddbar"><b>Neue Form einfügen</b><div class="srow">'+
+  h+='<div class="saddbar"><b>Neue Form an fester Stelle</b><div class="srow">'+
      Object.keys(SYMADD).map(k=>`<button class="sbtn" data-sact="add" data-add="${k}">+ ${SYMADD[k].label}</button>`).join('')+
-     '</div><p class="shint" style="margin:6px 0 0">Eingefügte Formen liegen über dem Symbol und sind völlig eigenständig: eigene Maße, eigene Länge, eigenes Verschieben — und jederzeit einzeln löschbar.</p></div>';
+     '</div><p class="shint" style="margin:6px 0 0">Sie erscheint in der Mitte und lässt sich dann ziehen. Freihand aufziehen geht mit den Werkzeugen oben links.</p></div>';
+  h+=`<div class="sfoot"><button class="slink" data-sact="json">Änderungen als Text ansehen${nOvr?' ('+nOvr+' Symbole geändert)':''}</button></div>`;
   box.innerHTML=h+'</div>';
   const nb=box.querySelector('.sbody');
   if(nb&&keep)nb.scrollTop=keep;
@@ -5051,6 +5121,7 @@ function symRender(){
     const a=b.dataset.sact;
     if(a==='close'){symClose();return;}
     if(a==='json'){symJsonOpen=!symJsonOpen;symRender();return;}
+    if(a==='help'){symHelpOpen=!symHelpOpen;symRender();return;}
     if(a==='reset'){delete symOvr[symEdit.key];symRefresh();return;}
     if(a==='add'){
       const def=SYMADD[b.dataset.add];
@@ -5197,10 +5268,14 @@ const symPxH=()=>Math.max(150,svg.getBoundingClientRect().height||600);
 function symFit(){
   const b=symBox(symCells[symCell]);
   const pad=Math.max(14,Math.max(b.w,b.h)*0.22);
-  const ar=symPxW()/symPxH();
+  /* Rechts liegt das Bearbeitungsfenster über der Fläche — eingepasst wird in den
+     Teil links davon, sonst verschwindet die halbe Zeichnung dahinter. */
+  const se=el('symed'),pw=se&&se.classList.contains('open')?(se.offsetWidth||372)+28:0;
+  const W=symPxW(),H=symPxH(),We=Math.max(200,W-pw);
+  const ar=We/H;
   let w=b.w+2*pad,h=b.h+2*pad;
   if(w/h<ar)w=h*ar;else h=w/ar;
-  Object.assign(view,{x:b.x+b.w/2-w/2,y:b.y+b.h/2-h/2,w,h});
+  Object.assign(view,{x:b.x+b.w/2-w/2,y:b.y+b.h/2-h/2,w:w*W/We,h});
   applyView();render();
 }
 function symZoom(f){
@@ -5240,6 +5315,7 @@ function renderSymList(){
 }
 function symSelectCell(i){
   symCell=i;symSel=-1;symHov=-1;symJsonOpen=false;
+  symHist=[];symFut=[];symLast=null;
   const c=symCells[i];
   const root=c?symParse(symCellBody(c)):null;
   if(!root){symEdit=null;el('symed').classList.remove('open');renderSymList();render();return;}
@@ -5247,6 +5323,7 @@ function symSelectCell(i){
   symEdit={type:c.type,label:c.label,cid:null,key:c.key,
     els:els.map(e=>{const a={};for(const at of e.attributes)a[at.name]=at.value;return{tag:e.tagName,attrs:a};})};
   el('symed').classList.add('open');
+  symLast=symStand();updSymUndo();
   symRender();renderSymList();symFit();
 }
 function openSymMode(){
@@ -5443,7 +5520,7 @@ function symPointerUp(){
   if(!g)return;
   if(g.mode==='create'&&g.i<0)return;      /* nur geklickt, nichts aufgezogen */
   if(g.mode==='create'){symTool='sel';updSymTools();}
-  symSave();symIndex();symRender();render();refreshPal();renderSymList();
+  symIndex();symMerke();symSave();symRender();render();refreshPal();renderSymList();
 }
 /* ---------- Zeichenfläche: EIN Symbol groß, mit Raster, Achsen und Anfasspunkten ---------- */
 function renderSymCanvas(){
@@ -11864,7 +11941,15 @@ window.addEventListener('keydown',e=>{
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
   if(symMode){
     if(e.key==='Escape'){closeSymMode();e.preventDefault();return;}
-    if(e.key==='Delete'||e.key==='x'||e.key==='X'){symKeyDelete();e.preventDefault();}
+    if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){if(e.shiftKey)symRedo();else symUndo();e.preventDefault();return;}
+    if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Y')){symRedo();e.preventDefault();return;}
+    if(e.key==='Delete'||e.key==='x'||e.key==='X'){symKeyDelete();e.preventDefault();return;}
+    /* Pfeiltasten schieben die angeklickte Form um einen Rasterschritt, mit Umschalt um 10 */
+    if(symEdit&&symSel>=0&&/^Arrow/.test(e.key)){
+      const d=e.shiftKey?10:(symStep||1);
+      symNudge(symSel,e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0,e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0);
+      e.preventDefault();
+    }
     return;
   }
   if(e.key==='Escape'){
@@ -11946,7 +12031,7 @@ function renderTabs(){
   ((simpleMode||tutOn)?''
     :`<button id="btnLayout" class="${el('layMenu')&&el('layMenu').classList.contains('open')?'an':''}" `+
       `title="Aufteilung der Pläne wählen und die Pläne den Feldern zuordnen">${ICO.layout}<span>Layout</span></button>`)+
-  (devMode?`<button id="btnSym" class="${symMode?'picking':''}" title="Symbol-Editor (Entwickler): öffnet einen eigenen Tab mit allen Symbolen zum Nachzeichnen. Strg+Alt+E blendet den Knopf wieder aus.">${ICO.pencil}<span>Symbole</span></button>`:'')+
+  `<button id="btnSym" class="${symMode?'picking':''}" title="Symbole anpassen: Wenn ein Zeichen anders aussehen soll (z. B. wie im Tabellenbuch), lässt es sich hier nachzeichnen — für alle Pläne.">${ICO.pencil}<span>Symbole</span></button>`+
   (devMode?`<button id="btnAdvTxt" title="Die e/v-Zuordnung als Text — weitergeben, damit sie fest eingebaut wird">${ICO.book}<span>Modus-Liste</span></button>`:'')+
   (devMode?`<button id="btnPalTxt" title="Die Reihenfolge der Palette als Text — Kacheln und Überschriften lassen sich mit der Maus umsortieren, dann diese Zeile weitergeben">${ICO.grip}<span>Palette-Liste</span></button>`:'')+
   ((simpleMode||tutOn)?''
@@ -14021,6 +14106,8 @@ el('symTools').addEventListener('click',e=>{
   if(b.id==='symZoomOut'){symZoom(1.4);return;}
   if(b.id==='symZoomFit'){symFit();return;}
   if(b.id==='symZoom11'){symZoom1();return;}
+  if(b.id==='symUndo'){symUndo();return;}
+  if(b.id==='symRedo'){symRedo();return;}
   if(b.dataset.tool){symTool=b.dataset.tool;updSymTools();}
 });
 el('symList').addEventListener('click',e=>{
