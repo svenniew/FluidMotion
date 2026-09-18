@@ -626,7 +626,8 @@ body.wsdpick #paneL,body.wsdpick #paneE{cursor:copy}
 /* Jeder Plan traegt oben links seinen Namen — und gleich daneben die Knoepfe, die
    nur ihn angehen: seinen Baukasten holen, ihn gross machen, ihn einklappen.
    Alles in der Farbe des Plans, damit klar ist, wem die Leiste gehoert. */
-.panetag{position:absolute;left:8px;top:6px;z-index:4;display:flex;align-items:center;gap:4px;
+.panetag{position:absolute;left:calc(8px + var(--pdockL,0px));top:6px;z-index:4;
+  max-width:calc(100% - 16px - var(--pdockL,0px) - var(--pdockR,0px));display:flex;align-items:center;gap:4px;
   font-size:var(--fs-mikro);letter-spacing:.09em;text-transform:uppercase;color:var(--accent);
   background:color-mix(in srgb,var(--paper) 82%,transparent);
   border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border));border-radius:6px;
@@ -10878,6 +10879,8 @@ function dockPlatz(){
   const frei=el('dockFrei');
   /* Wieviel Platz nehmen die Docks am Diagramm weg? */
   const wRand={l:0,r:0};
+  /* dasselbe je Plan — die Kopfzeile jedes Plans weicht seinen Randstapeln aus */
+  const pRand={p:{l:0,r:0},e:{l:0,r:0},w:{l:0,r:0},g:{l:0,r:0}};
   for(const id of DOCKID){
     const bx=el(id);
     if(!bx)continue;
@@ -10948,7 +10951,15 @@ function dockPlatz(){
       box.style.right=(6+Math.max(0,v.voll-v.right))+'px';
     }
     if(p==='w')wRand[se]+=w+12;
+    /* Die Kopfzeile des Plans liegt links oben — sie muss dem Stapel ausweichen */
+    pRand[p][se]+=w+12;
     stapelBau(box,ids,g);
+  }
+  for(const p of['p','e','w','g']){
+    const pe=el(PANEID[p]);
+    if(!pe)continue;
+    pe.style.setProperty('--pdockL',pRand[p].l+'px');
+    pe.style.setProperty('--pdockR',pRand[p].r+'px');
   }
   /* Das Diagramm macht den Docks an seinem Rand wirklich Platz */
   const pw=el('paneW');
