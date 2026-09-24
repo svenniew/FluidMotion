@@ -463,7 +463,9 @@ body.rbaroffen #paneW.amrand{margin-right:var(--rbarw,360px)}
 .fgrip .fg{fill:var(--panel);stroke:var(--accent);stroke-width:1.4;opacity:0}
 .fgrip .fh{fill:transparent;stroke:none}
 [data-comp]:hover .fgrip .fg,.fgrip.gewaehlt .fg{opacity:1}
-.pgrip .ph{fill:transparent;cursor:ew-resize}
+/* Die Griff-Flaeche faengt nur die Maus — gezeichnet wird sie nie: sonst stehen
+   an beiden Enden der Versorgungsleitung Kaestchen, die es in keinem Plan gibt. */
+.pgrip .ph{fill:transparent;stroke:none;cursor:ew-resize}
 [data-comp]:hover .pgrip .pg{opacity:1}
 /* Das Punktraster des Diagramms — dieselbe Anmutung wie in den anderen Plänen */
 #svgW .rp,.wsd .rp{fill:var(--grid);stroke:none}
@@ -1256,6 +1258,8 @@ g.comp{cursor:move}
       <li><b>Zusammengehörendes finden:</b> Zeigt die Maus auf ein Bauteil, das mit einem anderen verknüpft ist — Ventil und Magnetspule, Relaiskontakt und Spule, Geber und Zylinder —, werden beide grün umrandet. Liegt der Partner außerhalb des sichtbaren Ausschnitts, erscheint am Rand seines Plans ein grüner Wegweiser mit seiner Bezeichnung, der in seine Richtung zeigt.</li>
       <li>Schalldämpfer rasten direkt auf Anschlüssen ein. <b>Grenztaster</b> stellt man nicht hin — das Gerät ist das Wegeventil in der Signalebene. Wähle dort als Betätigung „Stößel", „Rollenhebel", „Kipprolle" oder „Näherungsschalter" und darunter den Zylinder und die Endlage. Am Zylinder erscheint dann nur der <b>Einbauort als Strich</b> mit derselben Bezeichnung. Die <b>Nocke</b> am Ventil steht nur dort, wo sie wirklich drückt: ein unbetätigter Grenztaster wird ohne sie gezeichnet, ein betätigter mit ihr — und sein Ventil steht dann in der betätigten Stellung. Nimmst du die Betätigung zurück, verschwindet beides wieder. Elektrisch ist es dasselbe Bild — der Kontakt steht im Stromlaufplan, am Zylinder steht der Strich. Die elektromagnetische Betätigung kommt erst mit der Elektropneumatik dazu.</li>
       <li>Der <b>Kipprollentaster</b> hat Leerrücklauf: er gibt nur beim Überfahren in Pfeilrichtung einen kurzen Impuls (Richtung im Fenster umschaltbar) und fällt sofort wieder ab — damit lassen sich Signalüberschneidungen an Impulsventilen auflösen.</li>
+      <li><b>Betätigungen:</b> Jede Ventilseite hat <b>eine</b> Betätigung. Darunter klappt „Zweite Betätigung" ein zweites Feld auf — dort stehen nur die Arten, die daneben wirklich vorkommen: von Hand (Handhilfsbetätigung) oder mit Druckluft. Zweimal dieselbe Art, etwa Hebel und Druckknopf nebeneinander, gibt es an keinem Ventil.</li>
+      <li>Ein <b>Drosselrückschlagventil</b>, das an einer Leitung zum Zylinder abgesetzt wird, dreht sich selbst so herum, dass es die <b>Abluft</b> drosselt: frei zum Zylinder hin, gedrosselt heraus. Mit <kbd>R</kbd> lässt es sich danach anders herum drehen.</li>
       <li>Bezeichnungen (1S1, 1A1 …) werden automatisch vergeben, sind im Fenster änderbar und lassen sich mit der Maus verschieben.</li>
       <li>Beim Löschen eines Bauteils bleiben seine Leitungen als Knoten stehen — ein neues Bauteil passt direkt wieder darauf.</li>
     </ul></details><details class="hsec"><summary>Leitungen</summary><ul>
@@ -2825,6 +2829,16 @@ const LINKACTS=new Set(Object.keys(ACT_GEBER));
 const geberAct=acts=>(acts||[]).find(k=>LINKACTS.has(k))||null;
 const RASTN='<polygon points="3.4,-5 10.6,-5 7,1.4" style="fill:var(--paper);stroke:none"/><polyline points="4,-4 7,1 10,-4"/>';
 const RASTABLE=new Set(['muskel','knopf','hebel','pedal']);
+/* Zu welcher Art eine Betätigung gehört. Je Ventilseite kommt jede Art nur EINMAL vor:
+   zwei Hebel oder Hebel und Druckknopf nebeneinander gibt es an keinem Ventil. */
+const ACTFAM={muskel:'hand',knopf:'hand',hebel:'hand',pedal:'hand',
+  stoessel:'mech',rollenhebel:'mech',kipprolle:'mech',naeherung:'mech',
+  feder:'feder',druck:'luft',vorstufe:'luft',magnet:'magnet',magnetvor:'magnet'};
+/* Als ZWEITE Betätigung einer Seite kommen nur eine von Hand und eine mit Druckluft
+   in Frage — die Handhilfsbetätigung neben der Spule, der Druck neben dem Hebel. */
+const ACT2FAM=new Set(['hand','luft']);
+const act2Erlaubt=(erste,k)=>k==='none'||!k
+  ||(ACT2FAM.has(ACTFAM[k])&&ACTFAM[k]!==ACTFAM[erste||'none']);
 /* Der Strich am Einbauort — dieselbe Geometrie wie die elektrische Marke.
    Steht vor DEFS, weil die Geber ihn als lblBox unmittelbar verwenden. */
 const MARKBOX={x:-8,y:-14,w:16,h:24};
@@ -5871,6 +5885,45 @@ function applyJoin(c,j){
   }
   absorbKnoten(c);
 }
+/* Am Zylinder wird die ABLUFT gedrosselt: frei hinein (1→2), gedrosselt heraus.
+   Deshalb dreht sich ein frisch abgesetztes Drosselrückschlagventil selbst so herum,
+   dass Anschluss 2 zum Zylinder zeigt. Gedreht wird um 180°, und die beiden Leitungen
+   tauschen dabei ihren Anschluss — so bleibt alles an seinem Platz und nur die
+   Durchlassrichtung kehrt sich um. Führt keine Seite zu einem Zylinder (oder beide),
+   bleibt es liegen, wie es abgesetzt wurde. */
+function drosselAnZylinder(c){
+  if(!c||c.type!=='drossel')return;
+  if(!zylSeite(c.id,'1')||zylSeite(c.id,'2'))return;
+  c.rot=((c.rot||0)+180)%360;
+  for(const w of state.wires){
+    if(w.a.c===c.id)w.a.p=w.a.p==='1'?'2':'1';
+    if(w.b.c===c.id)w.b.p=w.b.p==='1'?'2':'1';
+  }
+}
+/* Kommt man von diesem Anschluss aus an einem Zylinder an, ohne ein anderes Bauteil
+   zu durchqueren? Leitungen und Knoten zählen als Weg, deckungsgleiche Anschlüsse auch. */
+function zylSeite(cid,pn){
+  const nb={};
+  const add=(a,b)=>{(nb[a]=nb[a]||[]).push(b);(nb[b]=nb[b]||[]).push(a);};
+  for(const w of state.wires)add(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
+  const bk=portGruppen();
+  for(const k in bk){const g=bk[k];for(let i=1;i<g.length;i++)add(g[0],g[i]);}
+  const gesehen=new Set([nk(cid,pn)]);
+  let rand=[nk(cid,pn)];
+  while(rand.length){
+    const weiter=[];
+    for(const k of rand)for(const n2 of nb[k]||[]){
+      if(gesehen.has(n2))continue;
+      gesehen.add(n2);
+      const c2=comp(+String(n2).split(':')[0]);
+      if(!c2||c2.id===cid)continue;
+      if(c2.type==='zylinder')return true;
+      if(c2.type==='knoten')weiter.push(n2);
+    }
+    rand=weiter;
+  }
+  return false;
+}
 /* Ein Knotenpunkt, der nach dem Einbauen im Bauteil selbst liegt (z. B. die alte
    T-Kreuzung), würde dessen Anschlüsse kurzschließen. Die Stummel dorthin fallen weg,
    der Knoten damit auch. */
@@ -7830,15 +7883,26 @@ function actSvg(k,mir){
     `<g fill="none" color="#1c1c1c" stroke="#1c1c1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"${mir?' transform="scale(-1,1)"':''}>${symApply('act:'+k,ACT_DRAW[k])}</g></svg>`;
 }
 function actTiles(side,arr,slot){
-  const cur=(arr||[])[slot]||'none';
+  const a=arr||[],cur=a[slot]||'none';
   const mir=side==='L';
-  return`<label>Betätigung ${side==='L'?'links':'rechts'} — ${slot+1}${slot===1?'. (zusätzlich)':'.'}</label><div class="tiles">`+
-    Object.keys(ACTS).filter(k=>k==='none'||k===cur||((!tutOn||tutFrei().akte.has(k))&&!(simpleMode&&ADVACTS.has(k)))).map(k=>k==='none'
+  /* Die zweite Betätigung zeigt nur, was neben der ersten wirklich vorkommt:
+     von Hand oder mit Druckluft, und nie noch einmal dieselbe Art. Was schon
+     eingestellt ist, bleibt sichtbar — sonst verschwände es lautlos. */
+  const frei=k=>k==='none'||k===cur||((!tutOn||tutFrei().akte.has(k))
+    &&!(simpleMode&&ADVACTS.has(k))&&(slot!==1||act2Erlaubt(a[0],k)));
+  return(slot===1?'':`<label>Betätigung ${side==='L'?'links':'rechts'}</label>`)+`<div class="tiles">`+
+    Object.keys(ACTS).filter(frei).map(k=>k==='none'
       ?`<button type="button" class="tile atile none${cur==='none'?' on':''}" data-act="${side}" data-slot="${slot}" data-v="none" title="keine Betätigung">—</button>`
       :`<button type="button" class="tile atile${cur===k?' on':''}" data-act="${side}" data-slot="${slot}" data-v="${k}" title="${ACTS[k]}">${actSvg(k,mir)}</button>`).join('')+
     `</div><div class="tilecap">${cur==='none'?'— keine —':ACTS[cur]}</div>`;
 }
 let floatOff={dx:0,dy:0},lastSelKey='',advOpen=false;
+/* Je Ventilseite: steht die zweite Betätigung aufgeklappt da? */
+let act2Open={L:false,R:false};
+/* Wo das Fenster ohne Versatz staende und wo es wirklich steht. Beides braucht das
+   Ziehen: am Blattrand wird der Versatz auf die gezeigte Stelle zurueckgesetzt,
+   sonst waechst er unsichtbar weiter und das Fenster haengt beim Zurueckziehen fest. */
+let floatBase={x:0,y:0},floatPos={x:0,y:0},floatZieht=false;
 /* ---------- Info-Fenster während der Simulation ---------- */
 let simInfoId=null,simInfoPin=false;
 /* Angeheftete Fenster: eigene Kopien, die stehen bleiben, während man weiterschaut.
@@ -8113,15 +8177,20 @@ function positionFloat(){
   /* Das Fenster gehört zur Seite des Bauteils — sonst stünde es über dem falschen Plan */
   const m=svgOf(pane).getScreenCTM(),wrap=wrapSicht();
   if(!m)return;
-  let left=m.a*ax+m.c*ay+m.e-wrap.left+floatOff.dx;
-  let top=m.b*ax+m.d*ay+m.f-wrap.top+floatOff.dy;
-  /* Passt es rechts nicht mehr hin, stellt es sich links daneben statt davor */
-  if(lx!=null&&!floatOff.dx&&left>wrap.width-p.offsetWidth-4){
+  /* Die Stelle, an der das Fenster ohne Versatz stuende — daran misst sich der Versatz */
+  const bx=m.a*ax+m.c*ay+m.e-wrap.left,by=m.b*ax+m.d*ay+m.f-wrap.top;
+  let left=bx+floatOff.dx;
+  let top=by+floatOff.dy;
+  /* Passt es rechts nicht mehr hin, stellt es sich links daneben statt davor.
+     Waehrend es jemand zieht, bleibt diese Automatik aus — sie wuerde mitten im Zug
+     springen, sobald der Versatz durch null geht. */
+  if(lx!=null&&!floatOff.dx&&!floatZieht&&left>wrap.width-p.offsetWidth-4){
     const links=m.a*lx+m.c*ay+m.e-wrap.left-p.offsetWidth-16;
     if(links>4)left=links;
   }
   left=Math.max(4,Math.min(left,wrap.width-p.offsetWidth-4));
   top=Math.max(4,Math.min(top,wrap.height-p.offsetHeight-4));
+  floatBase={x:bx,y:by};floatPos={x:left,y:top};
   p.style.left=left+'px';p.style.top=top+'px';
 }
 function renderProps(){
@@ -8136,7 +8205,7 @@ function renderProps(){
     if(s1.kind==='wire'||(comp(s1.id)||{}).type==='knoten'){p.style.display='none';lastSelKey='';return;}
   }
   const key=selArr.map(s=>s.kind+':'+s.id).join(',');
-  if(key!==lastSelKey){floatOff={dx:0,dy:0};lastSelKey=key;advOpen=false;}
+  if(key!==lastSelKey){floatOff={dx:0,dy:0};lastSelKey=key;advOpen=false;act2Open={L:false,R:false};}
   const single=selArr.length===1?selArr[0]:null;
   let title='',body='',c=null;
   if(!single){
@@ -8196,13 +8265,22 @@ function renderProps(){
         const on=Array.isArray(rA)?!!rA[slot]:(slot===0&&!!rA);
         return`<label class="chk${en?'':' dis'}"><input type="checkbox" data-k="rast${side}${slot}"${on&&en?' checked':''}${en?'':' disabled'}> rastend</label>`;
       };
+      /* Die zweite Betätigung steht zugeklappt da: gebraucht wird sie selten, und
+         ausgeklappt füllt sie jede Ventilseite mit einer zweiten Kachelwand. Ist eine
+         eingestellt, klappt sie von selbst auf und steht im Titel. */
+      const act2=(side,arr)=>{
+        const a=arr||[],zweit=a[1]&&a[1]!=='none'?a[1]:null;
+        return`<details class="adv act2" data-act2="${side}"${(zweit||act2Open[side])?' open':''}>`+
+          `<summary>Zweite Betätigung${zweit?' · '+ACTS[zweit]:''}</summary>`+
+          actTiles(side,a,1)+rastChk(side,1)+`</details>`;
+      };
       let colL=patHtml(0);
       colL+=actTiles('L',g.actL,0)+rastChk('L',0);
-      colL+=actTiles('L',g.actL,1)+rastChk('L',1);
+      colL+=act2('L',g.actL);
       colL+=gebFelder('L');
       let colR=patHtml(g.pos-1);
       colR+=actTiles('R',g.actR,0)+rastChk('R',0);
-      colR+=actTiles('R',g.actR,1)+rastChk('R',1);
+      colR+=act2('R',g.actR);
       colR+=gebFelder('R');
       body+=g.pos===3
         ?`<div class="cols"><div>${colL}</div><div>${patHtml(1)}</div><div>${colR}</div></div>`
@@ -8555,8 +8633,10 @@ function renderProps(){
     gNameFarbeSetz(b.dataset.gnname,b.dataset.gnfarbe);
     render();renderProps();
   }));
-  const dv=p.querySelector('details.adv');
+  const dv=p.querySelector('details.adv:not(.act2)');
   if(dv)dv.addEventListener('toggle',()=>{advOpen=dv.open;});
+  p.querySelectorAll('details[data-act2]').forEach(d2=>
+    d2.addEventListener('toggle',()=>{act2Open[d2.dataset.act2]=d2.open;}));
   p.querySelectorAll('[data-lock]').forEach(btn=>{
     btn.addEventListener('click',()=>{
       if(!c)return;
@@ -8605,10 +8685,13 @@ function renderProps(){
       while(arr.length<2)arr.push('none');
       const slot=+btn.dataset.slot;
       arr[slot]=btn.dataset.v;
+      /* Je Seite nur eine Betätigung jeder Art: passt die zweite nicht mehr zur
+         ersten, fällt sie weg — aufgeklappt, damit man sieht, dass dort etwas fehlt. */
+      if(slot===0&&!act2Erlaubt(arr[0],arr[1])){arr[1]='none';act2Open[btn.dataset.act]=true;}
       c.cfg[aKey]=arr;
       const rkk=aKey==='actL'?'rastL':'rastR';
       const ra=Array.isArray(c.cfg[rkk])?c.cfg[rkk].slice():[!!c.cfg[rkk],false];
-      if(!RASTABLE.has(arr[slot]))ra[slot]=false;
+      for(let i=0;i<2;i++)if(!RASTABLE.has(arr[i]))ra[i]=false;
       c.cfg[rkk]=ra;
       /* Bauform der Betätigung gewechselt: Bezeichnung und Anbauteil ziehen mit.
          Ohne das bliebe am Ventil der Grenztaster der ALTEN Bauform hängen — die
@@ -11603,7 +11686,7 @@ onCanvas('pointerdown',e=>{
     }
     {
       const j=(!VENTP.has(placing)&&!GEBERTYP.has(placing))?placeJoin(placing,cfg0,c.x,c.y,c.rot):null;
-      if(j){c.x=j.cx;c.y=j.cy;state.comps.push(c);applyJoin(c,j);tidyKnoten();}
+      if(j){c.x=j.cx;c.y=j.cy;state.comps.push(c);applyJoin(c,j);tidyKnoten();drosselAnZylinder(c);}
       else state.comps.push(c);
     }
     selArr=[{kind:'comp',id:c.id}];
@@ -12155,6 +12238,7 @@ window.addEventListener('pointerup',()=>{
   if(symMode){symPointerUp();pan=null;return;}
   const dEnd=drag,wEnd=wdrag,pfEnd=pfdrag;
   drag=null;pan=null;hdrag=null;wdrag=null;ldrag=null;fdrag=null;pgrip=null;fgrip=null;simHeld={};
+  floatZieht=false;
   if(!dEnd)gRast=null;
   pfdrag=null;pfeilZiel=null;
   if(pfEnd){render();renderProps();}
@@ -12182,7 +12266,8 @@ window.addEventListener('pointerup',()=>{
     }
     const joinTo=knotenSnapW,jn=dragJoin;
     knotenSnapW=null;dragJoin=null;
-    if(jn&&dEnd.items.length===1){applyJoin(comp(dEnd.items[0].id),jn);tidyKnoten();}
+    if(jn&&dEnd.items.length===1){applyJoin(comp(dEnd.items[0].id),jn);tidyKnoten();
+      drosselAnZylinder(comp(dEnd.items[0].id));}
     for(const it of dEnd.items){
       const c=comp(it.id);
       if(c&&c.type==='knoten'&&joinTo!=null&&dEnd.items.length===1)joinKnotenToWire(c);
@@ -12218,6 +12303,9 @@ window.addEventListener('pointerup',()=>{
 el('float').addEventListener('pointerdown',e=>{
   const h=e.target.closest('header');
   if(!h||e.target.closest('button'))return;
+  /* Von der Stelle aus weiterziehen, an der das Fenster wirklich steht */
+  floatOff={dx:floatPos.x-floatBase.x,dy:floatPos.y-floatBase.y};
+  floatZieht=true;
   hdrag={mx:e.clientX,my:e.clientY,ox:floatOff.dx,oy:floatOff.dy};
   e.preventDefault();
 });
@@ -12226,6 +12314,11 @@ window.addEventListener('pointermove',e=>{
     floatOff.dx=hdrag.ox+e.clientX-hdrag.mx;
     floatOff.dy=hdrag.oy+e.clientY-hdrag.my;
     positionFloat();
+    /* Was der Rand abgeschnitten hat, faellt aus dem Versatz heraus: das Fenster
+       folgt der Maus wieder, sobald sie zurueckkommt. */
+    hdrag.ox+=(floatPos.x-floatBase.x)-floatOff.dx;
+    hdrag.oy+=(floatPos.y-floatBase.y)-floatOff.dy;
+    floatOff={dx:floatPos.x-floatBase.x,dy:floatPos.y-floatBase.y};
   }
 });
 onCanvas('dblclick',e=>{
@@ -14735,6 +14828,10 @@ window.addEventListener('pointermove',e=>{
   }
   const d=docks[dockDrag.id];
   d.x=e.clientX-dockDrag.dx;d.y=e.clientY-dockDrag.dy;
+  /* Am Bildschirmrand gleich auf den Platz zurueckschreiben, der auch gezeigt wird:
+     sonst waechst der Wert ins Leere weiter und das Fenster folgt der Maus beim
+     Zurueckziehen erst nach einem ganzen Stueck wieder. */
+  {const b=dockFreiMasse(d);d.x=b.x;d.y=b.y;}
   dockPlatz();
   dockVorschau(dockZoneUnter(e.clientX,e.clientY));
 });
