@@ -83,7 +83,7 @@
 .farbgrid button:hover{border-color:var(--accent)}
 .farbgrid button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 0 1px var(--panel) inset}
 /* Symbol-Editor */
-#symed{position:fixed;right:14px;top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
+#symed{position:fixed;right:calc(14px + var(--rbarraum,0px));top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
   background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.3);font-size:var(--fs-neben)}
 #symed.open{display:flex}
 #symed header{cursor:move;padding:7px 9px;border-bottom:1px solid var(--border);display:flex;gap:6px;align-items:center;justify-content:space-between;font-weight:600;user-select:none}
@@ -140,6 +140,9 @@
 #symed .srow{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
 #btnSym.picking{outline:2px solid var(--accent);outline-offset:-1px}
 #symList{display:none;flex:1;min-height:0;flex-direction:column}
+/* Im Symbol-Editor zeigt die Flaeche Symbole, keinen Plan — sein Namensschild
+   und die Leiste am Druckrahmen gehoeren dann nicht dorthin. */
+body.symmode .panetag{display:none}
 body.symmode #palette>*{display:none}
 body.symmode #palette>#symList{display:flex}
 #symList .slhead{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;border-bottom:1px solid var(--border)}
@@ -632,8 +635,11 @@ body.wsdpick #paneL,body.wsdpick #paneE{cursor:copy}
   background:color-mix(in srgb,var(--paper) 82%,transparent);
   border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border));border-radius:6px;
   padding:2px 4px 2px 8px}
+.panetag{overflow:hidden}
 .panetag .pnam{font-weight:600;pointer-events:none;opacity:.95;white-space:nowrap;
-  display:flex;align-items:center;gap:5px}
+  display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Die Knoepfe sind das Wichtige — sie schrumpfen nie mit */
+.panetag button{flex:none}
 .panetag button{border:none;background:none;color:var(--accent);padding:2px 3px;border-radius:4px;
   display:flex;align-items:center;cursor:pointer}
 .panetag button:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
@@ -2308,6 +2314,9 @@ const rOffen=()=>Object.keys(PANELS).filter(k=>dockAuf[PANELS[k]]);
 function renderRBar(){
   const auf=dockIn('rechts').length>0;
   el('rbar').classList.toggle('open',auf);
+  /* Wieviel Platz nimmt die Leiste? Danach richten sich die freien Fenster. */
+  document.documentElement.style.setProperty('--rbarraum',
+    (auf?Math.round(el('rbar').getBoundingClientRect().width):0)+'px');
   document.body.classList.toggle('rbaroffen',auf);
   dockPlatz();
   dockKopfSymbole();
@@ -5278,9 +5287,16 @@ const symPxH=()=>Math.max(150,svg.getBoundingClientRect().height||600);
 function symFit(){
   const b=symBox(symCells[symCell]);
   const pad=Math.max(14,Math.max(b.w,b.h)*0.22);
-  /* Rechts liegt das Bearbeitungsfenster über der Fläche — eingepasst wird in den
-     Teil links davon, sonst verschwindet die halbe Zeichnung dahinter. */
-  const se=el('symed'),pw=se&&se.classList.contains('open')?(se.offsetWidth||372)+28:0;
+  /* Das Bearbeitungsfenster liegt über der Fläche — eingepasst wird in den Teil
+     links davon, sonst verschwindet die halbe Zeichnung dahinter. Es laesst sich
+     verschieben und weicht der rechten Leiste aus: also zaehlt, wo seine linke
+     Kante wirklich steht, nicht seine Breite. */
+  const se=el('symed');
+  let pw=0;
+  if(se&&se.classList.contains('open')){
+    const sr=se.getBoundingClientRect(),vr=svg.getBoundingClientRect();
+    pw=(sr.width>4&&sr.left<vr.right)?Math.max(0,vr.right-sr.left+14):0;
+  }
   const W=symPxW(),H=symPxH(),We=Math.max(200,W-pw);
   const ar=We/H;
   let w=b.w+2*pad,h=b.h+2*pad;
@@ -7559,11 +7575,11 @@ function toggleFrame(){
 }
 function positionFrmBar(){
   const b=el('frmBar');
-  if(!state.frame||simView){b.style.display='none';return;}
+  if(!state.frame||simView||symMode){b.style.display='none';return;}
   const pane=epOn()?activePane:0;
   const f=frameOf(pane),m=svgOf(pane).getScreenCTM();
   if(!m){b.style.display='none';return;}
-  const wrap=el('canvasWrap').getBoundingClientRect();
+  const wrap=wrapSicht();
   b.style.display='flex';
   const bw=el('frmWsd');
   if(bw){
@@ -8055,6 +8071,18 @@ function renderSimInfo(){
   p.style.display='block';
   positionFloat();
 }
+/* Wie breit ist die Zeichenflaeche wirklich? Die rechte Leiste liegt darueber —
+   ein Fenster, das sich an der vollen Breite ausrichtet, verschwindet darunter. */
+function wrapSicht(){
+  const wrap=el('canvasWrap').getBoundingClientRect();
+  const rb=el('rbar');
+  let w=wrap.width;
+  if(rb&&rb.classList.contains('open')){
+    const rr=rb.getBoundingClientRect();
+    if(rr.left>wrap.left)w=Math.min(w,rr.left-wrap.left);
+  }
+  return{left:wrap.left,top:wrap.top,width:Math.max(120,w),height:wrap.height,voll:wrap.width};
+}
 function positionFloat(){
   const p=el('float');
   if(p.style.display==='none')return;
@@ -8083,7 +8111,7 @@ function positionFloat(){
     ax=(A.x+B.x)/2+16;ay=(A.y+B.y)/2;
   }
   /* Das Fenster gehört zur Seite des Bauteils — sonst stünde es über dem falschen Plan */
-  const m=svgOf(pane).getScreenCTM(),wrap=el('canvasWrap').getBoundingClientRect();
+  const m=svgOf(pane).getScreenCTM(),wrap=wrapSicht();
   if(!m)return;
   let left=m.a*ax+m.c*ay+m.e-wrap.left+floatOff.dx;
   let top=m.b*ax+m.d*ay+m.f-wrap.top+floatOff.dy;
@@ -10958,8 +10986,11 @@ function dockPlatz(){
   for(const p of['p','e','w','g']){
     const pe=el(PANEID[p]);
     if(!pe)continue;
+    /* Die rechte Leiste liegt ueber der Flaeche, ohne sie zu verkleinern —
+       fuer die Kopfzeile ist sie damit genauso ein Rand wie ein Dock. */
+    const v=dockPlanRect(pe);
     pe.style.setProperty('--pdockL',pRand[p].l+'px');
-    pe.style.setProperty('--pdockR',pRand[p].r+'px');
+    pe.style.setProperty('--pdockR',(pRand[p].r+Math.max(0,Math.round(v.voll-v.right)))+'px');
   }
   /* Das Diagramm macht den Docks an seinem Rand wirklich Platz */
   const pw=el('paneW');
