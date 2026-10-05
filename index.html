@@ -13002,9 +13002,19 @@ function aufgCtx(){
   const belegt=(c,pn)=>state.wires.some(w=>(w.a.c===c.id&&w.a.p===pn)||(w.b.c===c.id&&w.b.p===pn));
   const anZyl=(c,pn)=>zyl().some(z=>DEFS.zylinder.ports(z.cfg).some(p=>verb(nk(c.id,pn),nk(z.id,p.n))));
   const hand=()=>cs.filter(c=>c.type==='ventil'&&['L','R'].some(sd=>sideActs(c,sd).some(k=>MANUAL.has(k))));
+  /* Ein Impulsventil ist bistabil: zwei Stellungen, an beiden Seiten eine
+     Betaetigung, an keiner eine Feder — dann bleibt es stehen, wo es hingeschaltet
+     wurde. Womit betaetigt wird, gehoert nicht zur Sache: pneumatisch vorgesteuert,
+     von Hand oder von einer Magnetspule. Hier stand frueher hasPilot(), das nur die
+     pneumatische Vorsteuerung kennt — damit war ausgerechnet das elektrische
+     Impulsventil nie zu erfuellen, obwohl die Aufgaben 25 und 29 es ausdruecklich
+     mit zwei Magnetspulen verlangen. */
+  const betaetigt=a=>(a||[]).some(k=>k&&k!=='none'&&k!=='feder');
   const impuls=()=>cs.filter(c=>c.type==='ventil'&&c.cfg.pos===2
-    &&hasPilot(sideActs(c,'L'))&&hasPilot(sideActs(c,'R'))
+    &&betaetigt(sideActs(c,'L'))&&betaetigt(sideActs(c,'R'))
     &&!sideActs(c,'L').includes('feder')&&!sideActs(c,'R').includes('feder'));
+  /* Wo eine Aufgabe ausdruecklich die pneumatische Vorsteuerung verlangt */
+  const impulsVorg=()=>impuls().filter(v=>hasPilot(sideActs(v,'L'))&&hasPilot(sideActs(v,'R')));
   const dros=()=>{
     const out=[];
     for(const d of cs){
@@ -13102,7 +13112,7 @@ function aufgCtx(){
     verb(nk(q.id,'1'),nk(l.id,'A2')));
   const klemmenDa=()=>cs.some(c=>c.type==='klemme'&&((c.cfg&&c.cfg.pol)||'24')==='24')&&
     cs.some(c=>c.type==='klemme'&&c.cfg&&c.cfg.pol==='0');
-  return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt,
+  return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,impulsVorg,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt,
     stromAn,eOben,eUnten,eschalt,relais,kont,spulen,spuleVen,magVen,egeb,eglied,last,
     reihe,parallel,haengtAn,speist,amPlus,amMinus,klemmenDa};
 }
@@ -13155,7 +13165,7 @@ const AUFG=[
  {n:6,t:'Impulsventil statt Federrückstellung',
   x:'Ersetze das federrückgestellte 5/2-Ventil durch ein Impulsventil mit zwei Tastern. Lass die Simulation laufen und lass beide Taster los.',
   w:'Der Unterschied zwischen Tast- und Speicherverhalten — das Impulsventil behält seine Stellung.',
-  pr:[{t:'Ein 5/2-Impulsventil (beidseitig vorgesteuert, ohne Feder)',f:S=>S.impuls().some(v=>v.cfg.pc===5)},
+  pr:[{t:'Ein 5/2-Impulsventil (beidseitig vorgesteuert, ohne Feder)',f:S=>S.impulsVorg().some(v=>v.cfg.pc===5)},
       {t:'Zwei handbetätigte Ventile liegen im Plan',f:S=>S.hand().length>=2},
       {t:'Der Zylinder ist aus- und wieder eingefahren',f:S=>S.muster('A+A-')},
       {t:'Nach dem Loslassen bleibt die Stellung erhalten — beobachtet',man:1}]},
