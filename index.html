@@ -83,7 +83,7 @@
 .farbgrid button:hover{border-color:var(--accent)}
 .farbgrid button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 0 1px var(--panel) inset}
 /* Symbol-Editor */
-#symed{position:fixed;right:14px;top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
+#symed{position:fixed;right:calc(14px + var(--rbarraum,0px));top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
   background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.3);font-size:var(--fs-neben)}
 #symed.open{display:flex}
 #symed header{cursor:move;padding:7px 9px;border-bottom:1px solid var(--border);display:flex;gap:6px;align-items:center;justify-content:space-between;font-weight:600;user-select:none}
@@ -140,6 +140,9 @@
 #symed .srow{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
 #btnSym.picking{outline:2px solid var(--accent);outline-offset:-1px}
 #symList{display:none;flex:1;min-height:0;flex-direction:column}
+/* Im Symbol-Editor zeigt die Flaeche Symbole, keinen Plan — sein Namensschild
+   und die Leiste am Druckrahmen gehoeren dann nicht dorthin. */
+body.symmode .panetag{display:none}
 body.symmode #palette>*{display:none}
 body.symmode #palette>#symList{display:flex}
 #symList .slhead{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;border-bottom:1px solid var(--border)}
@@ -460,7 +463,9 @@ body.rbaroffen #paneW.amrand{margin-right:var(--rbarw,360px)}
 .fgrip .fg{fill:var(--panel);stroke:var(--accent);stroke-width:1.4;opacity:0}
 .fgrip .fh{fill:transparent;stroke:none}
 [data-comp]:hover .fgrip .fg,.fgrip.gewaehlt .fg{opacity:1}
-.pgrip .ph{fill:transparent;cursor:ew-resize}
+/* Die Griff-Flaeche faengt nur die Maus — gezeichnet wird sie nie: sonst stehen
+   an beiden Enden der Versorgungsleitung Kaestchen, die es in keinem Plan gibt. */
+.pgrip .ph{fill:transparent;stroke:none;cursor:ew-resize}
 [data-comp]:hover .pgrip .pg{opacity:1}
 /* Das Punktraster des Diagramms — dieselbe Anmutung wie in den anderen Plänen */
 #svgW .rp,.wsd .rp{fill:var(--grid);stroke:none}
@@ -626,13 +631,17 @@ body.wsdpick #paneL,body.wsdpick #paneE{cursor:copy}
 /* Jeder Plan traegt oben links seinen Namen — und gleich daneben die Knoepfe, die
    nur ihn angehen: seinen Baukasten holen, ihn gross machen, ihn einklappen.
    Alles in der Farbe des Plans, damit klar ist, wem die Leiste gehoert. */
-.panetag{position:absolute;left:8px;top:6px;z-index:4;display:flex;align-items:center;gap:4px;
+.panetag{position:absolute;left:calc(8px + var(--pdockL,0px));top:6px;z-index:4;
+  max-width:calc(100% - 16px - var(--pdockL,0px) - var(--pdockR,0px));display:flex;align-items:center;gap:4px;
   font-size:var(--fs-mikro);letter-spacing:.09em;text-transform:uppercase;color:var(--accent);
   background:color-mix(in srgb,var(--paper) 82%,transparent);
   border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border));border-radius:6px;
   padding:2px 4px 2px 8px}
+.panetag{overflow:hidden}
 .panetag .pnam{font-weight:600;pointer-events:none;opacity:.95;white-space:nowrap;
-  display:flex;align-items:center;gap:5px}
+  display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Die Knoepfe sind das Wichtige — sie schrumpfen nie mit */
+.panetag button{flex:none}
 .panetag button{border:none;background:none;color:var(--accent);padding:2px 3px;border-radius:4px;
   display:flex;align-items:center;cursor:pointer}
 .panetag button:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
@@ -822,6 +831,8 @@ textarea{resize:vertical}
 #helpBox li{margin:4px 0}
 #helpBox kbd{background:var(--bg);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:1px 6px;font:12.5px ui-monospace,monospace}
 .clabel{font:12px system-ui,sans-serif;fill:var(--lbl);user-select:none;cursor:move}
+/* Anschlussbezeichnung am Verbraucher (A1/A2) — klein und ruhig wie im Stromlaufplan */
+.klbez{font:9.5px system-ui,sans-serif;fill:var(--inkmuted);stroke:none;user-select:none}
 input[type=checkbox]{appearance:none;width:15px;height:15px;flex-shrink:0;border:1px solid var(--border);border-radius:4px;background:var(--panel);cursor:pointer;position:relative;margin:0;vertical-align:-3px}
 input[type=checkbox]:hover:not(:disabled){border-color:var(--accent)}
 input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
@@ -906,9 +917,14 @@ details.adv summary:hover{color:var(--text)}
 .ic{width:14px;height:14px;flex-shrink:0;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Die Simulation ist ein Dock wie die anderen — mit ihrer eigenen Farbe: rot.
    Sie gehoert zu keinem Plan, sondern setzt sie alle in Bewegung. */
+#svgE.kopfest .comp{pointer-events:none}
+.panetag .ptxt{font-size:var(--fs-mini);padding:1px 7px;border:1px solid var(--border);border-radius:6px;
+  background:transparent;color:var(--text);cursor:pointer;margin-left:4px}
+.panetag .ptxt:hover{border-color:var(--accent);color:var(--accent)}
+.panetag .ptxt.an{background:var(--accent);border-color:var(--accent);color:#fff}
 #simBox{--palakz:#e5534b}
 #simBox>header .ic{width:14px;height:14px}
-#simBox>header>span:nth-child(2){flex:1}
+#simBox>header>span:nth-child(2){flex:1;text-align:right;text-transform:none;letter-spacing:0;font-weight:400;font-size:11.5px;color:var(--muted)}
 #simBox label{margin-top:11px;margin-bottom:3px}
 #simBox .row{margin-top:7px;gap:7px}
 #simBox .row button{padding:6px 0}
@@ -1102,7 +1118,7 @@ g.comp{cursor:move}
   <div id="palParts">
   <div id="simBox" class="dock dockpanel">
     <header data-dockdrag="simBox"><span><span id="icSim"></span>Simulation</span>
-</header>
+      <span id="simClock" title="Simulierte Zeit — läuft mit der Simulations-Geschwindigkeit"></span></header>
     <button id="btnPlay" title="Druck auf die Quellen geben und Anlage schalten lassen"><span>Simulation starten</span></button>
     <div class="row">
       <button id="btnStepB" title="Schritt zurück" disabled></button>
@@ -1115,7 +1131,6 @@ g.comp{cursor:move}
       <button type="button" class="cbtn" tabindex="-1" title="Vorgaben"></button>
       <div class="copts"></div>
     </div>
-    <div id="simClock" class="muted" style="margin-top:7px;font-size:12.5px;min-height:16px" title="Simulierte Zeit — läuft mit der Simulations-Geschwindigkeit"></div>
   </div>
   <div id="palP" class="dock">
   <div class="dockhead" data-dockdrag="palP"><span class="dknam" data-dkico="zyl">Pneumatik</span><span class="dockbtn"><button data-dockweg="palP" class="pxclose" title="Baukasten schließen — der Knopf am Plan holt ihn zurück">×</button></span></div>
@@ -1245,6 +1260,8 @@ g.comp{cursor:move}
       <li><b>Zusammengehörendes finden:</b> Zeigt die Maus auf ein Bauteil, das mit einem anderen verknüpft ist — Ventil und Magnetspule, Relaiskontakt und Spule, Geber und Zylinder —, werden beide grün umrandet. Liegt der Partner außerhalb des sichtbaren Ausschnitts, erscheint am Rand seines Plans ein grüner Wegweiser mit seiner Bezeichnung, der in seine Richtung zeigt.</li>
       <li>Schalldämpfer rasten direkt auf Anschlüssen ein. <b>Grenztaster</b> stellt man nicht hin — das Gerät ist das Wegeventil in der Signalebene. Wähle dort als Betätigung „Stößel", „Rollenhebel", „Kipprolle" oder „Näherungsschalter" und darunter den Zylinder und die Endlage. Am Zylinder erscheint dann nur der <b>Einbauort als Strich</b> mit derselben Bezeichnung. Die <b>Nocke</b> am Ventil steht nur dort, wo sie wirklich drückt: ein unbetätigter Grenztaster wird ohne sie gezeichnet, ein betätigter mit ihr — und sein Ventil steht dann in der betätigten Stellung. Nimmst du die Betätigung zurück, verschwindet beides wieder. Elektrisch ist es dasselbe Bild — der Kontakt steht im Stromlaufplan, am Zylinder steht der Strich. Die elektromagnetische Betätigung kommt erst mit der Elektropneumatik dazu.</li>
       <li>Der <b>Kipprollentaster</b> hat Leerrücklauf: er gibt nur beim Überfahren in Pfeilrichtung einen kurzen Impuls (Richtung im Fenster umschaltbar) und fällt sofort wieder ab — damit lassen sich Signalüberschneidungen an Impulsventilen auflösen.</li>
+      <li><b>Betätigungen:</b> Jede Ventilseite hat <b>eine</b> Betätigung. Darunter klappt „Zweite Betätigung" ein zweites Feld auf — dort stehen nur die Arten, die daneben wirklich vorkommen: von Hand (Handhilfsbetätigung) oder mit Druckluft. Zweimal dieselbe Art, etwa Hebel und Druckknopf nebeneinander, gibt es an keinem Ventil.</li>
+      <li>Ein <b>Drosselrückschlagventil</b>, das an einer Leitung zum Zylinder abgesetzt wird, dreht sich selbst so herum, dass es die <b>Abluft</b> drosselt: frei zum Zylinder hin, gedrosselt heraus. Mit <kbd>R</kbd> lässt es sich danach anders herum drehen.</li>
       <li>Bezeichnungen (1S1, 1A1 …) werden automatisch vergeben, sind im Fenster änderbar und lassen sich mit der Maus verschieben.</li>
       <li>Beim Löschen eines Bauteils bleiben seine Leitungen als Knoten stehen — ein neues Bauteil passt direkt wieder darauf.</li>
     </ul></details><details class="hsec"><summary>Leitungen</summary><ul>
@@ -1281,7 +1298,7 @@ g.comp{cursor:move}
     <div id="autoDBox" style="margin-top:22px;border-top:1px solid var(--border);padding-top:14px">
       <label class="chk" style="margin:0"><input type="checkbox" id="chkAutoD"> Schalldämpfer automatisch setzen</label>
       <p class="muted" style="font-size:12.5px;margin:6px 0 0 21px">Neue Bauteile werden gleich mit Schalldämpfern an ihren Entlüftungsanschlüssen platziert. Beim Einschalten werden außerdem alle offenen Entlüftungsanschlüsse im aktuellen Plan nachgerüstet — vorhandene kleine Auslassöffnungen werden dabei durch Schalldämpfer ersetzt.</p>
-    </div></details><details class="hsec"><summary>Symbole anpassen</summary><ul><li><b>Wozu:</b> Wenn ein Zeichen anders aussehen soll als hier gezeichnet — etwa genau wie im Tabellenbuch —, lässt es sich unter „Symbole" oben nachzeichnen. Die Änderung gilt dann in allen Plänen und bleibt gespeichert.</li><li><b>So geht es:</b> Links das Bauteil wählen. Auf der Zeichenfläche eine Linie anklicken, ziehen zum Verschieben, an den orangen Punkten die Größe ändern; die Pfeiltasten schieben fein (mit Umschalt um 10). Jede Änderung ist sofort gespeichert.</li><li><b>Verschoben?</b> „Rückgängig" oben (Strg+Z) nimmt Schritt für Schritt zurück; „Original wiederherstellen" setzt das ganze Symbol zurück. Nichts davon kann etwas kaputt machen.</li><li><b>Neue Formen:</b> Linie, Rechteck, Kreis, Bogen oder Dreieck oben wählen und aufziehen. Eine Originalform lässt sich ausblenden, ohne sie zu verlieren.</li><li><b>Weitergeben:</b> „Änderungen als Text" unten im Fenster — zum Sichern oder damit sie fest eingebaut werden können.</li></ul></details><details class="hsec"><summary>Tastenkürzel</summary>
+    </div></details><details class="hsec"><summary>Symbole anpassen</summary><ul><li><b>Wozu:</b> Wenn ein Zeichen anders aussehen soll als hier gezeichnet — etwa genau wie im Tabellenbuch —, lässt es sich unter „Symbole" oben nachzeichnen. Die Änderung gilt dann in allen Plänen und bleibt gespeichert.</li><li><b>So geht es:</b> Links das Bauteil wählen. Auf der Zeichenfläche eine Linie anklicken, ziehen zum Verschieben, an den orangen Punkten die Größe ändern; die Pfeiltasten schieben fein (mit Umschalt um 10). Jede Änderung ist sofort gespeichert.</li><li><b>Verschoben?</b> „Rückgängig" oben (Strg+Z) nimmt Schritt für Schritt zurück; „Original wiederherstellen" setzt das ganze Symbol zurück. Nichts davon kann etwas kaputt machen.</li><li><b>Neue Formen:</b> Linie, Rechteck, Kreis, Bogen oder Dreieck oben wählen und aufziehen. Eine Originalform lässt sich ausblenden, ohne sie zu verlieren.</li><li><b>Weitergeben:</b> „Änderungen als Text" unten im Fenster — zum Sichern oder damit sie fest eingebaut werden können.</li></ul></details><details class="hsec"><summary>Kontaktplan</summary><ul><li><b>Was er ist:</b> Dieselbe Steuerung wie im Stromlaufplan, nur in Sprossen geschrieben: links die 24-V-Schiene, rechts 0 V, jeder Verbraucher (Relais, Magnetspule, Leuchte) bekommt eine Sprosse mit den Kontakten davor. Reihe wird zu „nacheinander", parallel zu „Zweig darunter".</li><li><b>Umschalten:</b> Der Knopf „Kontaktplan" oben in der Fläche des Stromlaufplans. Er ist eine Ansicht — gezeichnet wird weiter im Stromlaufplan, der Kontaktplan folgt von selbst und kann nie davon abweichen.</li><li><b>Simulation:</b> Was Strom führt, leuchtet auch hier; die Taster lassen sich in der Sprosse genauso anklicken wie im Plan.</li><li><b>Drucken:</b> Ist die Ansicht eingeschaltet, kommt sie an Stelle des Stromlaufplans aufs Blatt, mit Rahmen und Schriftfeld.</li><li><b>Grenzen:</b> Ein Verbraucher ohne durchgehenden Weg von 24 V nach 0 V (etwa zwei in Reihe) bekommt eine Sprosse mit Hinweis; ein Kontaktnetz, das sich nicht in Reihe und Parallel zerlegen lässt (Brückenschaltung), ebenso.</li></ul></details><details class="hsec"><summary>Tastenkürzel</summary>
 <table class="ktab">
 <tr><td><kbd>R</kbd></td><td>Bauteil drehen — auch schon den Schatten beim Platzieren</td></tr>
 <tr><td><kbd>X</kbd> · <kbd>Entf</kbd></td><td>Auswahl löschen</td></tr>
@@ -2303,6 +2320,9 @@ const rOffen=()=>Object.keys(PANELS).filter(k=>dockAuf[PANELS[k]]);
 function renderRBar(){
   const auf=dockIn('rechts').length>0;
   el('rbar').classList.toggle('open',auf);
+  /* Wieviel Platz nimmt die Leiste? Danach richten sich die freien Fenster. */
+  document.documentElement.style.setProperty('--rbarraum',
+    (auf?Math.round(el('rbar').getBoundingClientRect().width):0)+'px');
   document.body.classList.toggle('rbaroffen',auf);
   dockPlatz();
   dockKopfSymbole();
@@ -2329,7 +2349,7 @@ let DEFAULT_SNIPS=[{"name":"5/2-Impulsventil","comps":[{"id":1,"type":"ventil","
 let DEFAULT_PLANS=[{"name":"Und-Schaltung","state":{"comps":[{"id":144,"type":"quelle","x":-40,"y":270,"rot":0,"cfg":{},"label":"-AZ1"},{"id":145,"type":"ventil","x":-160,"y":40,"rot":0,"cfg":{"pos":2,"pc":5,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[true,false]},"label":"-SJ1","lblOff":{"dx":23.39447021484375,"dy":12.38531494140625}},{"id":146,"type":"ventil","x":170,"y":40,"rot":0,"cfg":{"pos":2,"pc":5,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[true,false],"rastR":[false,false]},"label":"-SJ2","lblOff":{"dx":28.615509033203125,"dy":8.324493408203125}},{"id":150,"type":"knoten","x":-40,"y":160,"rot":0,"cfg":{},"label":""},{"id":151,"type":"zylinder","x":-30,"y":-280,"rot":0,"cfg":{"typ":"doppelt","daempf":"beid","einstellbar":false},"label":"-MM1"},{"id":153,"type":"knoten","x":20,"y":-110,"rot":0,"cfg":{},"label":""},{"id":154,"type":"knoten","x":100,"y":-110,"rot":0,"cfg":{},"label":""},{"id":155,"type":"knoten","x":60,"y":-140,"rot":0,"cfg":{},"label":""},{"id":156,"type":"knoten","x":-110,"y":-50,"rot":0,"cfg":{},"label":""},{"id":157,"type":"knoten","x":-30,"y":-50,"rot":0,"cfg":{},"label":""},{"id":158,"type":"knoten","x":-70,"y":-80,"rot":0,"cfg":{},"label":""},{"id":170,"type":"zweidruck","x":-70,"y":-50,"rot":0,"cfg":{},"label":"-KH1"},{"id":171,"type":"wechsel","x":60,"y":-110,"rot":0,"cfg":{},"label":"-KH2"},{"id":172,"type":"daempfer","x":-154,"y":102,"rot":0,"cfg":{},"label":"-RQ1"},{"id":173,"type":"daempfer","x":-126,"y":102,"rot":0,"cfg":{},"label":"-RQ2"},{"id":174,"type":"daempfer","x":176,"y":102,"rot":0,"cfg":{},"label":"-RQ3"},{"id":175,"type":"daempfer","x":204,"y":102,"rot":0,"cfg":{},"label":"-RQ4"}],"wires":[{"id":161,"a":{"c":144,"p":"1"},"b":{"c":150,"p":"1"}},{"id":162,"a":{"c":150,"p":"1"},"b":{"c":145,"p":"1"}},{"id":163,"a":{"c":146,"p":"1"},"b":{"c":150,"p":"1"}},{"id":164,"a":{"c":145,"p":"4"},"b":{"c":153,"p":"1"}},{"id":165,"a":{"c":146,"p":"4"},"b":{"c":154,"p":"1"},"adj":{"my":-110}},{"id":166,"a":{"c":145,"p":"2"},"b":{"c":156,"p":"1"},"adj":{"my":-50}},{"id":167,"a":{"c":146,"p":"2"},"b":{"c":157,"p":"1"}},{"id":168,"a":{"c":158,"p":"1"},"b":{"c":151,"p":"1"}},{"id":169,"a":{"c":155,"p":"1"},"b":{"c":151,"p":"2"},"adj":{"my":-200}}],"nextId":176}},{"name":"Oder-Schaltung","state":{"comps":[{"id":111,"type":"quelle","x":-40,"y":270,"rot":0,"cfg":{},"label":"-AZ1"},{"id":112,"type":"ventil","x":-160,"y":40,"rot":0,"cfg":{"pos":2,"pc":5,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[false,false]},"label":"-SJ1","lblOff":{"dx":26.14678955078125,"dy":12.38531494140625}},{"id":113,"type":"ventil","x":170,"y":40,"rot":0,"cfg":{"pos":2,"pc":5,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[false,false],"rastR":[false,false]},"label":"-SJ2","lblOff":{"dx":28.615509033203125,"dy":8.324493408203125}},{"id":118,"type":"knoten","x":-40,"y":160,"rot":0,"cfg":{},"label":""},{"id":128,"type":"zylinder","x":-30,"y":-280,"rot":0,"cfg":{"typ":"doppelt","daempf":"beid","einstellbar":false},"label":"-MM1"},{"id":135,"type":"knoten","x":20,"y":-110,"rot":0,"cfg":{},"label":""},{"id":136,"type":"knoten","x":100,"y":-110,"rot":0,"cfg":{},"label":""},{"id":137,"type":"knoten","x":60,"y":-140,"rot":0,"cfg":{},"label":""},{"id":139,"type":"knoten","x":-110,"y":-50,"rot":0,"cfg":{},"label":""},{"id":140,"type":"knoten","x":-30,"y":-50,"rot":0,"cfg":{},"label":""},{"id":141,"type":"knoten","x":-70,"y":-80,"rot":0,"cfg":{},"label":""},{"id":142,"type":"wechsel","x":-70,"y":-50,"rot":0,"cfg":{},"label":"-KH1"},{"id":143,"type":"zweidruck","x":60,"y":-110,"rot":0,"cfg":{},"label":"-KH2"},{"id":144,"type":"daempfer","x":-154,"y":102,"rot":0,"cfg":{},"label":"-RQ1"},{"id":145,"type":"daempfer","x":-126,"y":102,"rot":0,"cfg":{},"label":"-RQ2"},{"id":146,"type":"daempfer","x":176,"y":102,"rot":0,"cfg":{},"label":"-RQ3"},{"id":147,"type":"daempfer","x":204,"y":102,"rot":0,"cfg":{},"label":"-RQ4"}],"wires":[{"id":119,"a":{"c":111,"p":"1"},"b":{"c":118,"p":"1"}},{"id":120,"a":{"c":118,"p":"1"},"b":{"c":112,"p":"1"}},{"id":121,"a":{"c":113,"p":"1"},"b":{"c":118,"p":"1"}},{"id":124,"a":{"c":112,"p":"4"},"b":{"c":135,"p":"1"}},{"id":125,"a":{"c":113,"p":"4"},"b":{"c":136,"p":"1"},"adj":{"my":-110}},{"id":126,"a":{"c":112,"p":"2"},"b":{"c":139,"p":"1"},"adj":{"my":-50}},{"id":127,"a":{"c":113,"p":"2"},"b":{"c":140,"p":"1"}},{"id":129,"a":{"c":141,"p":"1"},"b":{"c":128,"p":"1"}},{"id":130,"a":{"c":137,"p":"1"},"b":{"c":128,"p":"2"},"adj":{"my":-200}}],"nextId":148}},{"name":"Direkt angesteuerter Zylinder","state":{"comps":[{"id":200,"type":"ventil","x":-30,"y":-20,"rot":0,"cfg":{"pos":2,"pc":3,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[false,false]},"label":"-SJ1"},{"id":201,"type":"quelle","x":-20,"y":150,"rot":0,"cfg":{},"label":"-AZ1","lblOff":{"dx":-15.858978271484375,"dy":11.792572021484375}},{"id":203,"type":"zylinder","x":30,"y":-190,"rot":0,"cfg":{"typ":"einfach","daempf":"keine","einstellbar":false},"label":"-MM1"},{"id":206,"type":"daempfer","x":0,"y":42,"rot":0,"cfg":{},"label":"-RQ1"}],"wires":[{"id":204,"a":{"c":201,"p":"1"},"b":{"c":200,"p":"1"}},{"id":205,"a":{"c":200,"p":"2"},"b":{"c":203,"p":"1"}}],"nextId":207}},{"name":"Indirekt angesteuerter Zylinder","state":{"comps":[{"id":200,"type":"ventil","x":-70,"y":0,"rot":0,"cfg":{"pos":2,"pc":3,"rest":1,"patterns":["a","b"],"actL":["knopf","none"],"actR":["feder","none"],"rastL":[false,false]},"label":"-SJ1"},{"id":201,"type":"quelle","x":-60,"y":170,"rot":0,"cfg":{},"label":"-AZ1","lblOff":{"dx":-15.858978271484375,"dy":11.792572021484375}},{"id":203,"type":"zylinder","x":110,"y":-240,"rot":0,"cfg":{"typ":"einfach","daempf":"keine","einstellbar":false},"label":"-MM1"},{"id":217,"type":"ventil","x":50,"y":-80,"rot":0,"cfg":{"pos":2,"pc":3,"rest":1,"patterns":["a","b"],"actL":["druck","none"],"actR":["feder","none"],"rastL":[false,false]},"label":"-QM1"},{"id":219,"type":"knoten","x":-60,"y":109,"rot":0,"cfg":{},"label":""},{"id":225,"type":"daempfer","x":-40,"y":62,"rot":0,"cfg":{},"label":"-RQ1"},{"id":226,"type":"daempfer","x":80,"y":-18,"rot":0,"cfg":{},"label":"-RQ2"}],"wires":[{"id":218,"a":{"c":200,"p":"2"},"b":{"c":217,"p":"12"}},{"id":220,"a":{"c":200,"p":"1"},"b":{"c":219,"p":"1"}},{"id":221,"a":{"c":219,"p":"1"},"b":{"c":201,"p":"1"}},{"id":222,"a":{"c":217,"p":"1"},"b":{"c":219,"p":"1"},"adj":{"my":110}},{"id":224,"a":{"c":217,"p":"2"},"b":{"c":203,"p":"1"}}],"nextId":227}}];
 function saveWS(){
   try{
-    localStorage.setItem(KEY,JSON.stringify({ws:1,defv:2,active:activeTab,libW,simple:simpleMode,autoD:autoDaempfer,epSplit,wsdSplit,gcSplit,palW,tabs:tabs.map(t=>({name:t.name,state:t.state,ep:!!t.ep,wsd:!!t.wsd,gc:!!t.gc})),snippets:snips,plans:libPlans}));
+    localStorage.setItem(KEY,JSON.stringify({ws:1,defv:2,active:activeTab,libW,simple:simpleMode,autoD:autoDaempfer,epSplit,wsdSplit,gcSplit,palW,tabs:tabs.map(t=>({name:t.name,state:t.state,ep:!!t.ep,wsd:!!t.wsd,gc:!!t.gc,kop:!!t.kop})),snippets:snips,plans:libPlans}));
   }catch(e){}
 }
 const isSel=(kind,id)=>selArr.some(s=>s.kind===kind&&s.id===id);
@@ -2811,6 +2831,16 @@ const LINKACTS=new Set(Object.keys(ACT_GEBER));
 const geberAct=acts=>(acts||[]).find(k=>LINKACTS.has(k))||null;
 const RASTN='<polygon points="3.4,-5 10.6,-5 7,1.4" style="fill:var(--paper);stroke:none"/><polyline points="4,-4 7,1 10,-4"/>';
 const RASTABLE=new Set(['muskel','knopf','hebel','pedal']);
+/* Zu welcher Art eine Betätigung gehört. Je Ventilseite kommt jede Art nur EINMAL vor:
+   zwei Hebel oder Hebel und Druckknopf nebeneinander gibt es an keinem Ventil. */
+const ACTFAM={muskel:'hand',knopf:'hand',hebel:'hand',pedal:'hand',
+  stoessel:'mech',rollenhebel:'mech',kipprolle:'mech',naeherung:'mech',
+  feder:'feder',druck:'luft',vorstufe:'luft',magnet:'magnet',magnetvor:'magnet'};
+/* Als ZWEITE Betätigung einer Seite kommen nur eine von Hand und eine mit Druckluft
+   in Frage — die Handhilfsbetätigung neben der Spule, der Druck neben dem Hebel. */
+const ACT2FAM=new Set(['hand','luft']);
+const act2Erlaubt=(erste,k)=>k==='none'||!k
+  ||(ACT2FAM.has(ACTFAM[k])&&ACTFAM[k]!==ACTFAM[erste||'none']);
 /* Der Strich am Einbauort — dieselbe Geometrie wie die elektrische Marke.
    Steht vor DEFS, weil die Geber ihn als lblBox unmittelbar verwenden. */
 const MARKBOX={x:-8,y:-14,w:16,h:24};
@@ -2861,11 +2891,14 @@ const ACT_DRAW={
   magnetvor:'<line x1="0" y1="0" x2="6" y2="0"/><polygon points="15,-5 15,5 6,0"/>'+
     '<rect x="16" y="-7" width="16" height="14"/><line x1="16" y1="7" x2="32" y2="-7"/>',
   feder:'<polyline points="0,0 4,-7 10,7 16,-7 21,0"/>',
-  /* pneumatischer Näherungsschalter: Gehäuse mit Raute (Stößelventil) und Permanentmagnet */
+  /* pneumatischer Näherungsschalter (im Symbol-Editor gezeichnet): der Permanentmagnet
+     als offenes C, und in seiner Öffnung die Raute des Stößelventils mit ihren beiden
+     Strichen. Beides steht im Gehäuse, das an seinem Platz bleibt (x 0 … 24) — sonst
+     ragte das Zeichen in den Ventilkasten hinein. */
   naeherung:'<rect x="0" y="-8" width="24" height="16"/>'+
-    '<polygon points="9,-6 15,0 9,6 3,0" style="fill:none"/>'+
-    '<line x1="7.6" y1="-4.6" x2="7.6" y2="4.6"/><line x1="10.4" y1="-4.6" x2="10.4" y2="4.6"/>'+
-    '<path d="M21,-6 H16.5 V-3.5 H19 V3.5 H16.5 V6 H21 Z" style="fill:currentColor;stroke:none"/>',
+    '<path d="M11,-5 H4 V5 H11 V4 H5 V-4 H11 Z"/>'+
+    '<polygon points="16,-5 20,-1 16,3 12,-1" style="fill:none"/>'+
+    '<line x1="15" y1="-4" x2="15" y2="2"/><line x1="17" y1="-4" x2="17" y2="2"/>',
   druck:'<line x1="22" y1="0" x2="12" y2="0"/><polygon points="12,-4 12,4 4,0"/><line x1="4" y1="0" x2="0" y2="0"/>',
   vorstufe:'<rect x="2" y="-9" width="18" height="18"/><polygon points="15,-5 15,5 6,0"/>'
 };
@@ -2914,7 +2947,12 @@ function kontPorts(art,bahn){
    Wechsler kippt von einem festen Kontakt auf den anderen. „an“ = betätigt. */
 function kontDraw(art,bahn,an,ver){
   const K=kontNums(art,bahn);
-  let s='',blatt='<line x1="0" y1="9" x2="0" y2="-13"/>',w=0;
+  /* Das Kontaktstueck ist 24 lang: so reicht seine Spitze in Ruhe bis an den
+     Querstrich des festen Anschlusses heran (im Fachkundebuch beruehrt sie ihn).
+     Beim Wechsler bleibt es bei 22 — dort schwenkt es weniger weit, und laenger
+     schoesse es ueber seine beiden Querstriche hinaus. */
+  const bl=art==='wechsler'?-13:-15;
+  let s='',blatt='<line x1="0" y1="9" x2="0" y2="'+bl+'"/>',w=0;
   s+='<line x1="0" y1="30" x2="0" y2="9"/>';
   if(art==='wechsler'){
     s+='<line x1="-16" y1="-30" x2="-16" y2="-11"/><line x1="-16" y1="-11" x2="-6" y2="-11"/>';
@@ -2922,13 +2960,16 @@ function kontDraw(art,bahn,an,ver){
     w=an?22:-22;
     s+='<text x="-20" y="-34" text-anchor="end">'+K.o[0]+'</text><text x="20" y="-34">'+K.o[1]+'</text>';
   }else if(art==='oeffner'){
-    s+='<line x1="0" y1="-30" x2="0" y2="-11"/>';
-    blatt+='<line x1="-5" y1="-11" x2="5" y2="-11"/>';
-    w=an?22:0;
+    /* Der Querstrich gehoert zum festen Anschluss und ragt nach links ueber die
+       Spitze des Kontaktstuecks; betaetigt schwenkt das Stueck darunter weg. */
+    s+='<line x1="0" y1="-30" x2="0" y2="-11"/><line x1="-12" y1="-11" x2="0" y2="-11"/>';
+    w=an?-52:-30;
     s+='<text x="5" y="-32">'+K.o[0]+'</text>';
   }else{
+    /* In Ruhe lehnt das Kontaktstueck nach links (Fachkundebuch, DIN EN 60617),
+       betaetigt steht es senkrecht am festen Anschluss. */
     s+='<line x1="0" y1="-30" x2="0" y2="-13"/>';
-    w=an?0:22;
+    w=an?0:-30;
     s+='<text x="5" y="-32">'+K.o[0]+'</text>';
   }
   /* Fallschirm: zeigt an, in welche Richtung der Kontakt verzögert schaltet */
@@ -3496,7 +3537,8 @@ const DEFS={
       if(simView&&c&&simElOn[c.id])s+='<rect x="-22" y="-12" width="44" height="24" style="fill:var(--hot);stroke:none;opacity:0.3"/>';
       s+='<rect x="-22" y="-12" width="44" height="24"/>';
       s+='<line x1="0" y1="-30" x2="0" y2="-12"/><line x1="0" y1="30" x2="0" y2="12"/>';
-      s+='<text x="5" y="-16">A1</text><text x="5" y="24">A2</text>';
+      /* A1/A2 schreibt der Plan selbst an den Anschluss — mitgedreht waere die
+         Schrift bei einem gedrehten Relais auf dem Kopf gestanden. */
       /* anzugsverzögert: Feld mit Schrägstrich — abfallverzögert: ausgefülltes Feld */
       if(cfg.zeit==='anzug')s+='<rect x="-22" y="-12" width="12" height="24"/><line x1="-22" y1="-12" x2="-10" y2="12"/>';
       else if(cfg.zeit==='abfall')s+='<rect x="-22" y="-12" width="12" height="24" style="fill:currentColor"/>';
@@ -3527,9 +3569,13 @@ const DEFS={
       if(simView&&c&&simElOn[c.id])s+='<rect x="-20" y="-11" width="34" height="22" style="fill:var(--hot);stroke:none;opacity:0.3"/>';
       s+='<rect x="-20" y="-11" width="34" height="22"/><line x1="-20" y1="11" x2="14" y2="-11"/>';
       s+='<line x1="0" y1="-30" x2="0" y2="-11"/><line x1="0" y1="30" x2="0" y2="11"/>';
-      /* der gestrichelte Abgang zeigt, dass die Spule ein Wegeventil betätigt */
+      /* Die gestrichelte Wirkverbindung fuehrt zum Ventil — gezeichnet mit dem
+         allgemeinen Ventilzeichen der Elektrotechnik (DIN EN 60617, Fachkundebuch):
+         zwei Dreiecke Spitze an Spitze, darueber und darunter der Stummel der
+         Leitung, die durch das Ventil laeuft. Masse aus dem Symbol-Editor. */
       s+='<line x1="14" y1="0" x2="24" y2="0" style="stroke-dasharray:3 3"/>';
-      s+='<line x1="24" y1="-6" x2="24" y2="6"/><line x1="21" y1="-6" x2="27" y2="-6"/>';
+      s+='<polygon points="21,-7 27,-7 24,-1"/><polygon points="21,6 27,6 24,0"/>';
+      s+='<line x1="24" y1="-12" x2="24" y2="-8"/><line x1="24" y1="7" x2="24" y2="11"/>';
       return s;
     }
   },
@@ -4705,11 +4751,15 @@ function symIndex(){
   }
   symCache.clear();
 }
-/* Die bis zum 31.08.2026 gezeichneten Korrekturen sind fest eingebaut — die gespeicherte
-   Overlay-Fassung wird darum einmalig verworfen, sonst käme sie doppelt zur Wirkung. */
+/* Die bis zum 01.10.2026 gezeichneten Korrekturen sind fest eingebaut — die gespeicherte
+   Overlay-Fassung wird darum einmalig verworfen, sonst käme sie doppelt zur Wirkung.
+   Beim Kontaktstueck waere das besonders unangenehm: der Schluessel bleibt derselbe,
+   die gespeicherte Fassung wuerde es aus seiner Drehgruppe nehmen und der Kontakt
+   schwenkte beim Schalten nicht mehr. Dasselbe gilt fuer das Relais, dem die beiden
+   Textformen A1/A2 genommen wurden. */
 try{
-  if(localStorage.getItem('pneu-symv')!=='9'){
-    symOvr={};localStorage.removeItem('pneu-symovr');localStorage.setItem('pneu-symv','9');
+  if(localStorage.getItem('pneu-symv')!=='10'){
+    symOvr={};localStorage.removeItem('pneu-symovr');localStorage.setItem('pneu-symv','10');
   }
 }catch(e){}
 /* Altbestand: Schlüssel hießen früher typ:signatur */
@@ -5268,9 +5318,16 @@ const symPxH=()=>Math.max(150,svg.getBoundingClientRect().height||600);
 function symFit(){
   const b=symBox(symCells[symCell]);
   const pad=Math.max(14,Math.max(b.w,b.h)*0.22);
-  /* Rechts liegt das Bearbeitungsfenster über der Fläche — eingepasst wird in den
-     Teil links davon, sonst verschwindet die halbe Zeichnung dahinter. */
-  const se=el('symed'),pw=se&&se.classList.contains('open')?(se.offsetWidth||372)+28:0;
+  /* Das Bearbeitungsfenster liegt über der Fläche — eingepasst wird in den Teil
+     links davon, sonst verschwindet die halbe Zeichnung dahinter. Es laesst sich
+     verschieben und weicht der rechten Leiste aus: also zaehlt, wo seine linke
+     Kante wirklich steht, nicht seine Breite. */
+  const se=el('symed');
+  let pw=0;
+  if(se&&se.classList.contains('open')){
+    const sr=se.getBoundingClientRect(),vr=svg.getBoundingClientRect();
+    pw=(sr.width>4&&sr.left<vr.right)?Math.max(0,vr.right-sr.left+14):0;
+  }
   const W=symPxW(),H=symPxH(),We=Math.max(200,W-pw);
   const ar=We/H;
   let w=b.w+2*pad,h=b.h+2*pad;
@@ -5844,6 +5901,45 @@ function applyJoin(c,j){
     for(const m of j.mehr||[])joinCompToWire(c,m.p,m.w,m.jx,m.jy,true);
   }
   absorbKnoten(c);
+}
+/* Am Zylinder wird die ABLUFT gedrosselt: frei hinein (1→2), gedrosselt heraus.
+   Deshalb dreht sich ein frisch abgesetztes Drosselrückschlagventil selbst so herum,
+   dass Anschluss 2 zum Zylinder zeigt. Gedreht wird um 180°, und die beiden Leitungen
+   tauschen dabei ihren Anschluss — so bleibt alles an seinem Platz und nur die
+   Durchlassrichtung kehrt sich um. Führt keine Seite zu einem Zylinder (oder beide),
+   bleibt es liegen, wie es abgesetzt wurde. */
+function drosselAnZylinder(c){
+  if(!c||c.type!=='drossel')return;
+  if(!zylSeite(c.id,'1')||zylSeite(c.id,'2'))return;
+  c.rot=((c.rot||0)+180)%360;
+  for(const w of state.wires){
+    if(w.a.c===c.id)w.a.p=w.a.p==='1'?'2':'1';
+    if(w.b.c===c.id)w.b.p=w.b.p==='1'?'2':'1';
+  }
+}
+/* Kommt man von diesem Anschluss aus an einem Zylinder an, ohne ein anderes Bauteil
+   zu durchqueren? Leitungen und Knoten zählen als Weg, deckungsgleiche Anschlüsse auch. */
+function zylSeite(cid,pn){
+  const nb={};
+  const add=(a,b)=>{(nb[a]=nb[a]||[]).push(b);(nb[b]=nb[b]||[]).push(a);};
+  for(const w of state.wires)add(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
+  const bk=portGruppen();
+  for(const k in bk){const g=bk[k];for(let i=1;i<g.length;i++)add(g[0],g[i]);}
+  const gesehen=new Set([nk(cid,pn)]);
+  let rand=[nk(cid,pn)];
+  while(rand.length){
+    const weiter=[];
+    for(const k of rand)for(const n2 of nb[k]||[]){
+      if(gesehen.has(n2))continue;
+      gesehen.add(n2);
+      const c2=comp(+String(n2).split(':')[0]);
+      if(!c2||c2.id===cid)continue;
+      if(c2.type==='zylinder')return true;
+      if(c2.type==='knoten')weiter.push(n2);
+    }
+    rand=weiter;
+  }
+  return false;
 }
 /* Ein Knotenpunkt, der nach dem Einbauen im Bauteil selbst liegt (z. B. die alte
    T-Kreuzung), würde dessen Anschlüsse kurzschließen. Die Stummel dorthin fallen weg,
@@ -6688,7 +6784,8 @@ function render(){
   else if(dragJoin)snapMarks(dragJoin);
   else{placeSnapW=null;placeSnapPt=null;}
   svgP.innerHTML=renderPane(0);
-  svgE.innerHTML=epOn()?renderPane(1):'';
+  svgE.innerHTML=epOn()?(kopOn()?renderKOP():renderPane(1)):'';
+  svgE.classList.toggle('kopfest',kopOn()&&!simView);
   svgG.innerHTML=gcOn()?renderPane(2):'';
   renderWSD();
   if(aufgOpen)aufgRender();else tutCheck();
@@ -6856,6 +6953,24 @@ function renderPane(pane){
       }
     }
     s+='</g>';
+    /* Anschlussbezeichnung am Verbraucher. Spule, Relais und Leuchte sehen gedreht
+       genauso aus wie ungedreht — welcher Anschluss A1 und welcher A2 ist, war dem
+       Symbol bisher nicht anzusehen. Dabei haengt daran, ob A2 an 0 V liegt. Also
+       steht die Bezeichnung am Anschluss, wie im Stromlaufplan, und bleibt dabei
+       aufrecht: sie wird ausserhalb der gedrehten Gruppe gezeichnet. */
+    if(ELLOAD.has(c.type)){
+      for(const p of def.ports(c.cfg)){
+        const[ax,ay]=rotP(p.x,p.y,c.rot);
+        const[dx,dy]=rotP(p.d[0],p.d[1],c.rot);
+        /* Die Bezeichnung steht quer neben der Anschlussleitung, nicht auf ihr, und
+           ein Stueck vor dem Anschlusspunkt — dort ist weder Symbol noch Leitung.
+           Bei stehender Leitung also rechts daneben, bei liegender darunter. */
+        let qx=-dy,qy=dx;
+        if(qx<0||(qx===0&&qy<0)){qx=-qx;qy=-qy;}
+        const tx=c.x+ax-dx*5+qx*6,ty=c.y+ay-dy*5+qy*6;
+        s+=`<text class="klbez" text-anchor="${qx?'start':'middle'}" x="${tx.toFixed(1)}" y="${(ty+(qx?3.3:7.5)).toFixed(1)}" pointer-events="none">${p.n}</text>`;
+      }
+    }
     {
       const wn=bauWarn(c),inf=bauInfo(c,dups);
       const bb=(wn||inf)?absBox(c):null;
@@ -7013,6 +7128,43 @@ function renderPane(pane){
     const bx=Math.min(band.x0,mouse.x),by=Math.min(band.y0,mouse.y);
     s+=`<rect class="band" x="${bx}" y="${by}" width="${Math.abs(mouse.x-band.x0)}" height="${Math.abs(mouse.y-band.y0)}" pointer-events="none"/>`;
   }
+  s+=rahmenSvg(pane);
+  if(aktiv)s+=`<path id="temppath" class="temp" d="${pending?tempD():''}"/>`;
+  if(pane===0){
+    const sdComp=(drag&&drag.items&&drag.items.length===1)?comp(drag.items[0].id):null;
+    const senTyp=GEBERTYP.has(placing)?placing
+      :(sdComp&&GEBERTYP.has(sdComp.type)?sdComp.type:null);
+    if(senTyp){
+      const mr=geberFam(senTyp)==='mag'?'<rect x="-7" y="-9" width="14" height="9"':'<rect x="-10" y="-16" width="20" height="16"';
+      for(const sl of sensorSlots(sdComp?sdComp.id:-1,senTyp))
+        s+=`<g transform="translate(${sl.x},${sl.y}) rotate(${sl.rot})" pointer-events="none" opacity="0.55">${mr} fill="none" style="stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3"/></g>`;
+    }
+  }
+  if(placing&&!ZWEIKLICK.has(placing)&&aktiv&&werkzeugHier(placing,pane)){
+    const gp=ghostSnap(),gc=cfgFor(placing,placingVar);
+    /* die Anschlusspunkte gehoeren in den Schatten — sonst zielt man blind */
+    let gs=`<g class="sym">${symDraw(placing,gc)}</g>`;
+    for(const p of DEFS[placing].ports(gc)){
+      if(p.d[0]||p.d[1])gs+=`<line class="pstub" x1="${p.x}" y1="${p.y}" x2="${p.x-p.d[0]*7}" y2="${p.y-p.d[1]*7}"/>`;
+      gs+=`<circle class="port" cx="${p.x}" cy="${p.y}" r="3.4"/>`;
+    }
+    s+=`<g id="ghost" opacity="0.45" pointer-events="none" transform="translate(${gp.x},${gp.y}) rotate(${gp.rot})">${gs}</g>`;
+    for(const q of placeSnapPt||[])
+      s+=`<circle cx="${q.x}" cy="${q.y}" r="6" fill="none" pointer-events="none" style="stroke:var(--sel);stroke-width:1.6"/>`;
+  }
+  if(placingSnip&&aktiv){
+    s+=`<g opacity="0.45" pointer-events="none" transform="translate(${snap(mouse.x)},${snap(mouse.y)})">`;
+    for(const c of placingSnip.comps)
+      s+=`<g transform="translate(${c.x},${c.y}) rotate(${c.rot})"><g class="sym">${symDraw(c.type,c.cfg)}</g></g>`;
+    s+='</g>';
+  }
+  return s;
+}
+
+/* Druckrahmen, Schriftfeld und die farbigen Felder einer Flaeche — fuer den
+   Stromlaufplan wie fuer seine Kontaktplan-Ansicht dasselbe Blatt. */
+function rahmenSvg(pane){
+  let s='';
   /* Der Rahmen im GRAFCET-Plan gilt seinem eigenen Blatt — liegt ein lila Feld auf
      dem Hauptblatt, gibt es dieses eigene Blatt nicht mehr. */
   if(state.frame&&!simView&&(pane===0||(pane===1&&epOn())||(pane===2&&gcOn()&&!state.gframe))){
@@ -7091,38 +7243,279 @@ function renderPane(pane){
       s+='</g>';
     }
   }
-  if(aktiv)s+=`<path id="temppath" class="temp" d="${pending?tempD():''}"/>`;
-  if(pane===0){
-    const sdComp=(drag&&drag.items&&drag.items.length===1)?comp(drag.items[0].id):null;
-    const senTyp=GEBERTYP.has(placing)?placing
-      :(sdComp&&GEBERTYP.has(sdComp.type)?sdComp.type:null);
-    if(senTyp){
-      const mr=geberFam(senTyp)==='mag'?'<rect x="-7" y="-9" width="14" height="9"':'<rect x="-10" y="-16" width="20" height="16"';
-      for(const sl of sensorSlots(sdComp?sdComp.id:-1,senTyp))
-        s+=`<g transform="translate(${sl.x},${sl.y}) rotate(${sl.rot})" pointer-events="none" opacity="0.55">${mr} fill="none" style="stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3"/></g>`;
-    }
-  }
-  if(placing&&!ZWEIKLICK.has(placing)&&aktiv&&werkzeugHier(placing,pane)){
-    const gp=ghostSnap(),gc=cfgFor(placing,placingVar);
-    /* die Anschlusspunkte gehoeren in den Schatten — sonst zielt man blind */
-    let gs=`<g class="sym">${symDraw(placing,gc)}</g>`;
-    for(const p of DEFS[placing].ports(gc)){
-      if(p.d[0]||p.d[1])gs+=`<line class="pstub" x1="${p.x}" y1="${p.y}" x2="${p.x-p.d[0]*7}" y2="${p.y-p.d[1]*7}"/>`;
-      gs+=`<circle class="port" cx="${p.x}" cy="${p.y}" r="3.4"/>`;
-    }
-    s+=`<g id="ghost" opacity="0.45" pointer-events="none" transform="translate(${gp.x},${gp.y}) rotate(${gp.rot})">${gs}</g>`;
-    for(const q of placeSnapPt||[])
-      s+=`<circle cx="${q.x}" cy="${q.y}" r="6" fill="none" pointer-events="none" style="stroke:var(--sel);stroke-width:1.6"/>`;
-  }
-  if(placingSnip&&aktiv){
-    s+=`<g opacity="0.45" pointer-events="none" transform="translate(${snap(mouse.x)},${snap(mouse.y)})">`;
-    for(const c of placingSnip.comps)
-      s+=`<g transform="translate(${c.x},${c.y}) rotate(${c.rot})"><g class="sym">${symDraw(c.type,c.cfg)}</g></g>`;
-    s+='</g>';
-  }
   return s;
 }
-
+/* ---------- Kontaktplan: der Stromlaufplan in Sprossen ----------
+   Keine zweite Zeichnung, sondern dieselbe Steuerung in anderer Schreibweise. Die
+   Klemmen werden zu den beiden Stromschienen, jeder Verbraucher bekommt eine Sprosse:
+   links das Kontaktnetz, das ihn mit 24 V verbindet, rechts die Spule. Reihe wird zu
+   „nacheinander", Parallel zu „Zweig darunter". Alles wird bei jedem Neuzeichnen aus
+   dem Stromlaufplan abgeleitet — es kann also nicht auseinanderlaufen — und in der
+   Simulation leuchtet, was gerade Strom fuehrt. */
+const kopOn=()=>epOn()&&!!(tabs[activeTab]&&tabs[activeTab].kop);
+function toggleKOP(){
+  if(!epOn())return;
+  tabs[activeTab].kop=!tabs[activeTab].kop;
+  selArr=[];pending=null;
+  render();renderPaneHeads();renderProps();saveWS();
+}
+/* Das Kontaktnetz als Multigraph: Knoten sind die Leitungsnetze (ohne ueberbrueckte
+   Kontakte), Kanten die Kontakte. Ein Wechsler ist zwei Kanten. Alle 24-V-Klemmen
+   haengen an EINEM Knoten 'L+', alle 0-V-Klemmen an 'L-'. */
+function kopGraph(){
+  const adj=elNetAdj(),netz={};let n=0;
+  for(const s0 in adj){
+    if(netz[s0]!=null)continue;
+    const nr='n'+(n++),st=[s0];netz[s0]=nr;
+    while(st.length){const x=st.pop();for(const y of adj[x]||[])if(netz[y]==null){netz[y]=nr;st.push(y);}}
+  }
+  const von=k=>{
+    if(netz[k]==null)netz[k]='n'+(n++);   /* ein Anschluss ganz ohne Leitung ist sein eigenes Netz */
+    return netz[k];
+  };
+  /* Klemmen: ihr Netz wird zur Schiene */
+  const schiene={};
+  for(const c of state.comps){
+    if(c.type!=='klemme'||compDom(c)!=='el')continue;
+    schiene[von(nk(c.id,'1'))]=(c.cfg&&c.cfg.pol==='0')?'L-':'L+';
+  }
+  const kn=k=>schiene[von(k)]||von(k);
+  const kanten=[];
+  for(const c of state.comps){
+    if(!ELKONT.has(c.type)||compDom(c)!=='el')continue;
+    if(c.type==='esensor'){kanten.push({u:kn(nk(c.id,'1')),v:kn(nk(c.id,'4')),el:{t:'c',c,art:'schliesser'}});continue;}
+    const art=(c.cfg&&c.cfg.art)||'schliesser';
+    const K=kontNums(art,c.type==='ekontakt'?((c.cfg&&c.cfg.bahn)||1):0);
+    if(art==='wechsler'){
+      kanten.push({u:kn(nk(c.id,K.u)),v:kn(nk(c.id,K.o[0])),el:{t:'c',c,art:'oeffner'}});
+      kanten.push({u:kn(nk(c.id,K.u)),v:kn(nk(c.id,K.o[1])),el:{t:'c',c,art:'schliesser'}});
+    }else kanten.push({u:kn(nk(c.id,K.o[0])),v:kn(nk(c.id,K.u)),el:{t:'c',c,art}});
+  }
+  return{kanten,kn};
+}
+/* Zwei Knoten S und T: das Netz dazwischen zu Reihe und Parallel zusammenfalten.
+   Liefert das Element (t:'c' Kontakt, 's' Reihe, 'p' Parallel), null wenn es keinen
+   Weg gibt, und {t:'x'} wenn das Netz keine Sprosse ist (Bruecke). */
+function kopFalte(kanten,S,T){
+  const kippe=el=>{
+    if(el.t==='s')return{t:'s',items:el.items.slice().reverse().map(kippe)};
+    if(el.t==='p')return{t:'p',items:el.items.map(kippe)};
+    return el;
+  };
+  /* Der Anschluss liegt unmittelbar auf der Schiene: eine blanke Leitung */
+  if(S===T)return{t:'s',items:[]};
+  let E=kanten.map(k=>({u:k.u,v:k.v,el:k.el}));
+  /* nur, was S ueberhaupt erreichen kann */
+  {
+    const adj={};for(const k of E){(adj[k.u]=adj[k.u]||[]).push(k.v);(adj[k.v]=adj[k.v]||[]).push(k.u);}
+    const seen=new Set([S]),st=[S];
+    while(st.length){const x=st.pop();for(const y of adj[x]||[])if(!seen.has(y)){seen.add(y);st.push(y);}}
+    if(!seen.has(T))return null;
+    E=E.filter(k=>seen.has(k.u)&&seen.has(k.v));
+  }
+  for(let runde=0;runde<200;runde++){
+    let aend=false;
+    /* Sackgassen: ein Knoten ausser S und T mit nur einer Kante traegt nichts bei */
+    const grad={};
+    for(const k of E){grad[k.u]=(grad[k.u]||0)+1;grad[k.v]=(grad[k.v]||0)+1;}
+    const vorher=E.length;
+    E=E.filter(k=>!((k.u!==S&&k.u!==T&&grad[k.u]===1)||(k.v!==S&&k.v!==T&&grad[k.v]===1)));
+    if(E.length!==vorher)aend=true;
+    /* Parallel: mehrere Kanten zwischen denselben zwei Knoten */
+    const paar={};
+    for(const k of E){
+      const key=k.u<k.v?k.u+'|'+k.v:k.v+'|'+k.u;
+      (paar[key]=paar[key]||[]).push(k);
+    }
+    for(const key in paar){
+      const g=paar[key];
+      if(g.length<2)continue;
+      const u=g[0].u,v=g[0].v;
+      const items=[];
+      for(const k of g){const el=(k.u===u)?k.el:kippe(k.el);if(el.t==='p')items.push(...el.items);else items.push(el);}
+      E=E.filter(k=>g.indexOf(k)<0);
+      E.push({u,v,el:{t:'p',items}});
+      aend=true;
+    }
+    if(aend)continue;
+    /* Reihe: ein Zwischenknoten mit genau zwei Kanten */
+    const an={};
+    for(const k of E){(an[k.u]=an[k.u]||[]).push(k);(an[k.v]=an[k.v]||[]).push(k);}
+    for(const x in an){
+      if(x===S||x===T||an[x].length!==2)continue;
+      const[a,b]=an[x];
+      if(a===b)continue;
+      const ea=a.v===x?a.el:kippe(a.el),ka=a.v===x?a.u:a.v;  /* ka -> x */
+      const eb=b.u===x?b.el:kippe(b.el),kb=b.u===x?b.v:b.u;  /* x -> kb */
+      const items=[];
+      for(const el of[ea,eb]){if(el.t==='s')items.push(...el.items);else items.push(el);}
+      E=E.filter(k=>k!==a&&k!==b);
+      E.push({u:ka,v:kb,el:{t:'s',items}});
+      aend=true;break;
+    }
+    if(!aend)break;
+  }
+  if(E.length===1&&((E[0].u===S&&E[0].v===T)||(E[0].u===T&&E[0].v===S)))
+    return E[0].u===S?E[0].el:kippe(E[0].el);
+  if(!E.length)return null;
+  return{t:'x'};
+}
+/* Alle Sprossen: je Verbraucher das Netz links (24 V -> heisse Seite) und rechts
+   (kalte Seite -> 0 V). Welche Seite heiss ist, entscheidet, wo 24 V erreichbar ist. */
+function kopSprossen(){
+  const G=kopGraph();
+  const lasten=state.comps.filter(c=>ELLOAD.has(c.type)&&compDom(c)==='el')
+    .slice().sort((a,b)=>(a.x-b.x)||(a.y-b.y));
+  const out=[];
+  for(const c of lasten){
+    const a=G.kn(nk(c.id,'A1')),b=G.kn(nk(c.id,'A2'));
+    let links=kopFalte(G.kanten,'L+',a),rechts=kopFalte(G.kanten,b,'L-'),heiss='A1';
+    if(!links||!rechts){
+      const l2=kopFalte(G.kanten,'L+',b),r2=kopFalte(G.kanten,a,'L-');
+      if(l2&&r2){links=l2;rechts=r2;heiss='A2';}
+    }
+    out.push({c,links,rechts,heiss});
+  }
+  return out;
+}
+/* ---- Masse und Zeichnung, in Sprossen-Einheiten ---- */
+const KOP={CW:66,RH:54,LW:80,JW:12};
+function kopMass(el){
+  if(!el)return{w:0,h:KOP.RH};
+  if(el.t==='c')return{w:KOP.CW,h:KOP.RH};
+  if(el.t==='s'){let w=0,h=KOP.RH;for(const it of el.items){const m=kopMass(it);w+=m.w;h=Math.max(h,m.h);}return{w,h};}
+  if(el.t==='p'){let w=0,h=0;for(const it of el.items){const m=kopMass(it);w=Math.max(w,m.w);h+=m.h;}return{w:w+2*KOP.JW,h};}
+  return{w:KOP.CW,h:KOP.RH};
+}
+/* Fuehrt dieser Kontakt gerade Strom? (nur in der Simulation von Belang) */
+function kopLeitet(el){
+  if(!simView)return false;
+  const an=kontAn(el.c);
+  return el.art==='oeffner'?!an:an;
+}
+function kopKontaktSvg(el,cx,cy){
+  const hot=kopLeitet(el),st=hot?'var(--hot)':'var(--ink)';
+  const c=el.c,name=esc(c.label||'');
+  let s=`<g class="comp kopk" data-comp="${c.id}" style="stroke:${st};color:${st}">`+
+    `<title>${name} — ${el.art==='oeffner'?'Öffner':'Schließer'}${simView?' (anklicken = betätigen)':''}</title>`+
+    `<line x1="${cx-KOP.CW/2}" y1="${cy}" x2="${cx-9}" y2="${cy}"/><line x1="${cx+9}" y1="${cy}" x2="${cx+KOP.CW/2}" y2="${cy}"/>`+
+    `<line x1="${cx-9}" y1="${cy-11}" x2="${cx-9}" y2="${cy+11}"/><line x1="${cx+9}" y1="${cy-11}" x2="${cx+9}" y2="${cy+11}"/>`;
+  if(el.art==='oeffner')s+=`<line x1="${cx-12}" y1="${cy+13}" x2="${cx+12}" y2="${cy-13}"/>`;
+  s+=`<rect x="${cx-16}" y="${cy-16}" width="32" height="32" style="fill:transparent;stroke:none"/>`;
+  s+=`<text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:11px;fill:${st};stroke:none">${name}</text></g>`;
+  return s;
+}
+function kopLastSvg(c,cx,cy){
+  const hot=simView&&!!simElOn[c.id],st=hot?'var(--hot)':'var(--ink)';
+  const name=esc(c.label||''),z=(c.cfg&&c.cfg.zeit)||'keine';
+  let s=`<g class="comp kopl" data-comp="${c.id}" style="stroke:${st};color:${st}"><title>${name}</title>`+
+    `<line x1="${cx-KOP.LW/2}" y1="${cy}" x2="${cx-12}" y2="${cy}"/><line x1="${cx+12}" y1="${cy}" x2="${cx+KOP.LW/2}" y2="${cy}"/>`;
+  if(c.type==='elampe'){
+    s+=`<circle cx="${cx}" cy="${cy}" r="12" style="fill:none"/>`+
+       `<line x1="${cx-8.5}" y1="${cy-8.5}" x2="${cx+8.5}" y2="${cy+8.5}"/><line x1="${cx-8.5}" y1="${cy+8.5}" x2="${cx+8.5}" y2="${cy-8.5}"/>`;
+  }else{
+    s+=`<path d="M${cx-9},${cy-13} A16,16 0 0 0 ${cx-9},${cy+13}" style="fill:none"/>`+
+       `<path d="M${cx+9},${cy-13} A16,16 0 0 1 ${cx+9},${cy+13}" style="fill:none"/>`;
+  }
+  s+=`<text x="${cx}" y="${cy-16}" text-anchor="middle" style="font-size:11px;fill:${st};stroke:none">${name}</text>`;
+  if(c.type==='relais'&&z!=='keine')
+    s+=`<text x="${cx}" y="${cy+26}" text-anchor="middle" style="font-size:9.5px;fill:var(--muted);stroke:none">${z==='anzug'?'anzugsverzögert':'abfallverzögert'} ${String((c.cfg.t!=null?c.cfg.t:2)).replace('.',',')} s</text>`;
+  s+='</g>';
+  return s;
+}
+/* Ein Element von x bis x+w auf der Hoehe y zeichnen; y ist die erste Zeile */
+function kopElSvg(el,x,y,w){
+  if(!el)return`<line x1="${x}" y1="${y}" x2="${x+w}" y2="${y}"/>`;
+  if(el.t==='c'){
+    const rest=w-KOP.CW;
+    return kopKontaktSvg(el,x+KOP.CW/2,y)+(rest>0.5?`<line x1="${x+KOP.CW}" y1="${y}" x2="${x+w}" y2="${y}"/>`:'');
+  }
+  if(el.t==='s'){
+    let s='',cx=x;
+    for(const it of el.items){const m=kopMass(it);s+=kopElSvg(it,cx,y,m.w);cx+=m.w;}
+    if(w-(cx-x)>0.5)s+=`<line x1="${cx}" y1="${y}" x2="${x+w}" y2="${y}"/>`;
+    return s;
+  }
+  if(el.t==='p'){
+    let s='',yy=y,letzte=y;
+    const xi=x+KOP.JW,wi=w-2*KOP.JW;
+    for(const it of el.items){const m=kopMass(it);s+=kopElSvg(it,xi,yy,wi);letzte=yy;yy+=m.h;}
+    s+=`<line x1="${x}" y1="${y}" x2="${xi}" y2="${y}"/><line x1="${x+w-KOP.JW}" y1="${y}" x2="${x+w}" y2="${y}"/>`+
+       `<line x1="${xi}" y1="${y}" x2="${xi}" y2="${letzte}"/><line x1="${x+w-KOP.JW}" y1="${y}" x2="${x+w-KOP.JW}" y2="${letzte}"/>`;
+    return s;
+  }
+  return`<line x1="${x}" y1="${y}" x2="${x+w}" y2="${y}" style="stroke-dasharray:4 3"/>`;
+}
+/* Wo der Kontaktplan aufs Blatt kommt: in das Feld des Stromlaufplans, sonst dorthin,
+   wo der Stromlaufplan gerade liegt. */
+function kopBlatt(){
+  if(state.frame){const f=frameOf(1),z=frameZone(1);return{x:f.x+z.x,y:f.y+z.y,w:z.w,h:z.h};}
+  const cs=state.comps.filter(c=>compDom(c)==='el');
+  if(cs.length){
+    const xs=cs.map(c=>c.x),ys=cs.map(c=>c.y);
+    const x=Math.min(...xs)-40,y=Math.min(...ys)-40;
+    return{x,y,w:Math.max(560,Math.max(...xs)-x+120),h:Math.max(420,Math.max(...ys)-y+120)};
+  }
+  return{x:viewE.x+viewE.w*0.1,y:viewE.y+viewE.h*0.1,w:viewE.w*0.8,h:viewE.h*0.8};
+}
+function renderKOP(){
+  const pane=1,gid='grid1';
+  let s='<defs>'+
+    `<pattern id="${gid}" x="-1" y="-1" width="${GRID*2}" height="${GRID*2}" patternUnits="userSpaceOnUse">`+
+    `<circle cx="1" cy="1" r="1.05" style="fill:var(--grid)"/></pattern></defs>`+
+    `<rect id="gridBgE" x="-5000" y="-5000" width="14000" height="14000" fill="url(#${gid})"/>`;
+  const B=kopBlatt(),sp=kopSprossen();
+  /* Masse in Sprossen-Einheiten */
+  let natW=440,natH=70;
+  const zeilen=[];
+  for(const r of sp){
+    const ml=kopMass(r.links),mr=kopMass(r.rechts);
+    const h=Math.max(ml.h,mr.h,KOP.RH);
+    zeilen.push({r,ml,mr,h});
+    natW=Math.max(natW,ml.w+mr.w+KOP.LW+140);
+    natH+=h+14;
+  }
+  const rand=Math.min(B.w,B.h)*0.05;
+  const sc=Math.min((B.w-2*rand)/natW,(B.h-2*rand)/natH,1.15);
+  const ox=B.x+rand,oy=B.y+rand;
+  s+=`<g class="kop" transform="translate(${ox},${oy}) scale(${sc})" style="stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round">`;
+  s+=`<text x="0" y="14" style="font-size:12px;fill:var(--ink);stroke:none;font-weight:600">Kontaktplan</text>`+
+     `<text x="0" y="28" style="font-size:9.5px;fill:var(--muted);stroke:none">abgeleitet aus dem Stromlaufplan — jede Sprosse ein Verbraucher</text>`;
+  if(!sp.length){
+    s+=`<text x="${natW/2}" y="${natH/2+30}" text-anchor="middle" style="font-size:12px;fill:var(--muted);stroke:none">`+
+       `Der Stromlaufplan hat noch keinen Verbraucher —</text>`+
+       `<text x="${natW/2}" y="${natH/2+46}" text-anchor="middle" style="font-size:12px;fill:var(--muted);stroke:none">`+
+       `sobald ein Relais, eine Magnetspule oder eine Leuchte angeschlossen ist, erscheint hier seine Sprosse.</text></g>`;
+    return s+rahmenSvg(pane);
+  }
+  const xL=40,xR=natW-20,y0=62;
+  /* Schienen */
+  s+=`<line x1="${xL}" y1="${y0-14}" x2="${xL}" y2="${natH}" style="stroke-width:2.2"/>`+
+     `<line x1="${xR}" y1="${y0-14}" x2="${xR}" y2="${natH}" style="stroke-width:2.2"/>`+
+     `<text x="${xL}" y="${y0-20}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink);stroke:none">24 V</text>`+
+     `<text x="${xR}" y="${y0-20}" text-anchor="middle" style="font-size:10.5px;fill:var(--ink);stroke:none">0 V</text>`;
+  let y=y0;
+  zeilen.forEach((z,i)=>{
+    const{r,ml,mr}=z;
+    const xSp=xR-KOP.LW/2-(mr.w?mr.w+8:0);            /* Mitte der Spule */
+    s+=`<text x="${xL-12}" y="${y+4}" text-anchor="end" style="font-size:10px;fill:var(--muted);stroke:none">${i+1}</text>`;
+    if(!r.links||!r.rechts||r.links.t==='x'||r.rechts.t==='x'){
+      /* keine Sprosse: die Spule steht da, der Grund daneben */
+      s+=`<line x1="${xL}" y1="${y}" x2="${xSp-KOP.LW/2}" y2="${y}" style="stroke-dasharray:4 3;stroke:var(--muted)"/>`;
+      s+=kopLastSvg(r.c,xSp,y);
+      s+=`<line x1="${xSp+KOP.LW/2}" y1="${y}" x2="${xR}" y2="${y}" style="stroke-dasharray:4 3;stroke:var(--muted)"/>`;
+      const grund=(!r.links||!r.rechts)?'kein durchgehender Weg von 24 V über den Verbraucher nach 0 V':'Kontaktnetz lässt sich nicht in Reihe und Parallel zerlegen (Brücke)';
+      s+=`<text x="${xL+8}" y="${y+22}" style="font-size:9.5px;fill:var(--muted);stroke:none">${grund}</text>`;
+    }else{
+      s+=kopElSvg(r.links,xL,y,xSp-KOP.LW/2-xL);
+      s+=kopLastSvg(r.c,xSp,y);
+      s+=kopElSvg(r.rechts,xSp+KOP.LW/2,y,xR-(xSp+KOP.LW/2));
+    }
+    y+=z.h+14;
+  });
+  s+='</g>';
+  return s+rahmenSvg(pane);
+}
 /* ---------- Druckrahmen (A4) ----------
    Der grüne Rahmen ist das Blatt. Im Elektropneumatik-Modus liegt er auf beiden Plänen in
    derselben Größe — also im selben Maßstab — und teilt sich in zwei Flächen: blau für den
@@ -7270,11 +7663,11 @@ function toggleFrame(){
 }
 function positionFrmBar(){
   const b=el('frmBar');
-  if(!state.frame||simView){b.style.display='none';return;}
+  if(!state.frame||simView||symMode){b.style.display='none';return;}
   const pane=epOn()?activePane:0;
   const f=frameOf(pane),m=svgOf(pane).getScreenCTM();
   if(!m){b.style.display='none';return;}
-  const wrap=el('canvasWrap').getBoundingClientRect();
+  const wrap=wrapSicht();
   b.style.display='flex';
   const bw=el('frmWsd');
   if(bw){
@@ -7525,15 +7918,26 @@ function actSvg(k,mir){
     `<g fill="none" color="#1c1c1c" stroke="#1c1c1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"${mir?' transform="scale(-1,1)"':''}>${symApply('act:'+k,ACT_DRAW[k])}</g></svg>`;
 }
 function actTiles(side,arr,slot){
-  const cur=(arr||[])[slot]||'none';
+  const a=arr||[],cur=a[slot]||'none';
   const mir=side==='L';
-  return`<label>Betätigung ${side==='L'?'links':'rechts'} — ${slot+1}${slot===1?'. (zusätzlich)':'.'}</label><div class="tiles">`+
-    Object.keys(ACTS).filter(k=>k==='none'||k===cur||((!tutOn||tutFrei().akte.has(k))&&!(simpleMode&&ADVACTS.has(k)))).map(k=>k==='none'
+  /* Die zweite Betätigung zeigt nur, was neben der ersten wirklich vorkommt:
+     von Hand oder mit Druckluft, und nie noch einmal dieselbe Art. Was schon
+     eingestellt ist, bleibt sichtbar — sonst verschwände es lautlos. */
+  const frei=k=>k==='none'||k===cur||((!tutOn||tutFrei().akte.has(k))
+    &&!(simpleMode&&ADVACTS.has(k))&&(slot!==1||act2Erlaubt(a[0],k)));
+  return(slot===1?'':`<label>Betätigung ${side==='L'?'links':'rechts'}</label>`)+`<div class="tiles">`+
+    Object.keys(ACTS).filter(frei).map(k=>k==='none'
       ?`<button type="button" class="tile atile none${cur==='none'?' on':''}" data-act="${side}" data-slot="${slot}" data-v="none" title="keine Betätigung">—</button>`
       :`<button type="button" class="tile atile${cur===k?' on':''}" data-act="${side}" data-slot="${slot}" data-v="${k}" title="${ACTS[k]}">${actSvg(k,mir)}</button>`).join('')+
     `</div><div class="tilecap">${cur==='none'?'— keine —':ACTS[cur]}</div>`;
 }
 let floatOff={dx:0,dy:0},lastSelKey='',advOpen=false;
+/* Je Ventilseite: steht die zweite Betätigung aufgeklappt da? */
+let act2Open={L:false,R:false};
+/* Wo das Fenster ohne Versatz staende und wo es wirklich steht. Beides braucht das
+   Ziehen: am Blattrand wird der Versatz auf die gezeigte Stelle zurueckgesetzt,
+   sonst waechst er unsichtbar weiter und das Fenster haengt beim Zurueckziehen fest. */
+let floatBase={x:0,y:0},floatPos={x:0,y:0},floatZieht=false;
 /* ---------- Info-Fenster während der Simulation ---------- */
 let simInfoId=null,simInfoPin=false;
 /* Angeheftete Fenster: eigene Kopien, die stehen bleiben, während man weiterschaut.
@@ -7766,6 +8170,18 @@ function renderSimInfo(){
   p.style.display='block';
   positionFloat();
 }
+/* Wie breit ist die Zeichenflaeche wirklich? Die rechte Leiste liegt darueber —
+   ein Fenster, das sich an der vollen Breite ausrichtet, verschwindet darunter. */
+function wrapSicht(){
+  const wrap=el('canvasWrap').getBoundingClientRect();
+  const rb=el('rbar');
+  let w=wrap.width;
+  if(rb&&rb.classList.contains('open')){
+    const rr=rb.getBoundingClientRect();
+    if(rr.left>wrap.left)w=Math.min(w,rr.left-wrap.left);
+  }
+  return{left:wrap.left,top:wrap.top,width:Math.max(120,w),height:wrap.height,voll:wrap.width};
+}
 function positionFloat(){
   const p=el('float');
   if(p.style.display==='none')return;
@@ -7794,17 +8210,22 @@ function positionFloat(){
     ax=(A.x+B.x)/2+16;ay=(A.y+B.y)/2;
   }
   /* Das Fenster gehört zur Seite des Bauteils — sonst stünde es über dem falschen Plan */
-  const m=svgOf(pane).getScreenCTM(),wrap=el('canvasWrap').getBoundingClientRect();
+  const m=svgOf(pane).getScreenCTM(),wrap=wrapSicht();
   if(!m)return;
-  let left=m.a*ax+m.c*ay+m.e-wrap.left+floatOff.dx;
-  let top=m.b*ax+m.d*ay+m.f-wrap.top+floatOff.dy;
-  /* Passt es rechts nicht mehr hin, stellt es sich links daneben statt davor */
-  if(lx!=null&&!floatOff.dx&&left>wrap.width-p.offsetWidth-4){
+  /* Die Stelle, an der das Fenster ohne Versatz stuende — daran misst sich der Versatz */
+  const bx=m.a*ax+m.c*ay+m.e-wrap.left,by=m.b*ax+m.d*ay+m.f-wrap.top;
+  let left=bx+floatOff.dx;
+  let top=by+floatOff.dy;
+  /* Passt es rechts nicht mehr hin, stellt es sich links daneben statt davor.
+     Waehrend es jemand zieht, bleibt diese Automatik aus — sie wuerde mitten im Zug
+     springen, sobald der Versatz durch null geht. */
+  if(lx!=null&&!floatOff.dx&&!floatZieht&&left>wrap.width-p.offsetWidth-4){
     const links=m.a*lx+m.c*ay+m.e-wrap.left-p.offsetWidth-16;
     if(links>4)left=links;
   }
   left=Math.max(4,Math.min(left,wrap.width-p.offsetWidth-4));
   top=Math.max(4,Math.min(top,wrap.height-p.offsetHeight-4));
+  floatBase={x:bx,y:by};floatPos={x:left,y:top};
   p.style.left=left+'px';p.style.top=top+'px';
 }
 function renderProps(){
@@ -7819,7 +8240,7 @@ function renderProps(){
     if(s1.kind==='wire'||(comp(s1.id)||{}).type==='knoten'){p.style.display='none';lastSelKey='';return;}
   }
   const key=selArr.map(s=>s.kind+':'+s.id).join(',');
-  if(key!==lastSelKey){floatOff={dx:0,dy:0};lastSelKey=key;advOpen=false;}
+  if(key!==lastSelKey){floatOff={dx:0,dy:0};lastSelKey=key;advOpen=false;act2Open={L:false,R:false};}
   const single=selArr.length===1?selArr[0]:null;
   let title='',body='',c=null;
   if(!single){
@@ -7879,13 +8300,22 @@ function renderProps(){
         const on=Array.isArray(rA)?!!rA[slot]:(slot===0&&!!rA);
         return`<label class="chk${en?'':' dis'}"><input type="checkbox" data-k="rast${side}${slot}"${on&&en?' checked':''}${en?'':' disabled'}> rastend</label>`;
       };
+      /* Die zweite Betätigung steht zugeklappt da: gebraucht wird sie selten, und
+         ausgeklappt füllt sie jede Ventilseite mit einer zweiten Kachelwand. Ist eine
+         eingestellt, klappt sie von selbst auf und steht im Titel. */
+      const act2=(side,arr)=>{
+        const a=arr||[],zweit=a[1]&&a[1]!=='none'?a[1]:null;
+        return`<details class="adv act2" data-act2="${side}"${(zweit||act2Open[side])?' open':''}>`+
+          `<summary>Zweite Betätigung${zweit?' · '+ACTS[zweit]:''}</summary>`+
+          actTiles(side,a,1)+rastChk(side,1)+`</details>`;
+      };
       let colL=patHtml(0);
       colL+=actTiles('L',g.actL,0)+rastChk('L',0);
-      colL+=actTiles('L',g.actL,1)+rastChk('L',1);
+      colL+=act2('L',g.actL);
       colL+=gebFelder('L');
       let colR=patHtml(g.pos-1);
       colR+=actTiles('R',g.actR,0)+rastChk('R',0);
-      colR+=actTiles('R',g.actR,1)+rastChk('R',1);
+      colR+=act2('R',g.actR);
       colR+=gebFelder('R');
       body+=g.pos===3
         ?`<div class="cols"><div>${colL}</div><div>${patHtml(1)}</div><div>${colR}</div></div>`
@@ -8238,8 +8668,10 @@ function renderProps(){
     gNameFarbeSetz(b.dataset.gnname,b.dataset.gnfarbe);
     render();renderProps();
   }));
-  const dv=p.querySelector('details.adv');
+  const dv=p.querySelector('details.adv:not(.act2)');
   if(dv)dv.addEventListener('toggle',()=>{advOpen=dv.open;});
+  p.querySelectorAll('details[data-act2]').forEach(d2=>
+    d2.addEventListener('toggle',()=>{act2Open[d2.dataset.act2]=d2.open;}));
   p.querySelectorAll('[data-lock]').forEach(btn=>{
     btn.addEventListener('click',()=>{
       if(!c)return;
@@ -8288,10 +8720,13 @@ function renderProps(){
       while(arr.length<2)arr.push('none');
       const slot=+btn.dataset.slot;
       arr[slot]=btn.dataset.v;
+      /* Je Seite nur eine Betätigung jeder Art: passt die zweite nicht mehr zur
+         ersten, fällt sie weg — aufgeklappt, damit man sieht, dass dort etwas fehlt. */
+      if(slot===0&&!act2Erlaubt(arr[0],arr[1])){arr[1]='none';act2Open[btn.dataset.act]=true;}
       c.cfg[aKey]=arr;
       const rkk=aKey==='actL'?'rastL':'rastR';
       const ra=Array.isArray(c.cfg[rkk])?c.cfg[rkk].slice():[!!c.cfg[rkk],false];
-      if(!RASTABLE.has(arr[slot]))ra[slot]=false;
+      for(let i=0;i<2;i++)if(!RASTABLE.has(arr[i]))ra[i]=false;
       c.cfg[rkk]=ra;
       /* Bauform der Betätigung gewechselt: Bezeichnung und Anbauteil ziehen mit.
          Ohne das bliebe am Ventil der Grenztaster der ALTEN Bauform hängen — die
@@ -10566,7 +11001,10 @@ function renderPaneHeads(){
     if(!t)continue;
     const zu=!!dockZu[PLANDOCK[p]];
     const voll=planVoll===p;
-    t.innerHTML=`<span class="pnam">${ICO[PLANICO[p]]}${PLANNAME[p]}</span>`+
+    const kop=p==='e'&&kopOn();
+    t.innerHTML=`<span class="pnam">${ICO[PLANICO[p]]}${kop?'Kontaktplan':PLANNAME[p]}</span>`+
+      (p==='e'?`<button data-phc="e.kop" class="ptxt${kop?' an':''}" title="${kop
+        ?'Zurück zum Stromlaufplan':'Dieselbe Steuerung als Kontaktplan zeigen — Sprossen, abgeleitet aus dem Stromlaufplan'}">${kop?'Stromlaufplan':'Kontaktplan'}</button>`:'')+
       `<button data-phc="${p}.dock" class="${zu?'':'aus'}" title="${zu
         ?'Baukasten dieses Plans wieder öffnen':'Der Baukasten ist offen'}">${ICO.kasten}</button>`+
       (mehr?`<button data-phc="${p}.voll" title="${voll
@@ -10587,6 +11025,8 @@ function dockPlatz(){
   const frei=el('dockFrei');
   /* Wieviel Platz nehmen die Docks am Diagramm weg? */
   const wRand={l:0,r:0};
+  /* dasselbe je Plan — die Kopfzeile jedes Plans weicht seinen Randstapeln aus */
+  const pRand={p:{l:0,r:0},e:{l:0,r:0},w:{l:0,r:0},g:{l:0,r:0}};
   for(const id of DOCKID){
     const bx=el(id);
     if(!bx)continue;
@@ -10657,7 +11097,18 @@ function dockPlatz(){
       box.style.right=(6+Math.max(0,v.voll-v.right))+'px';
     }
     if(p==='w')wRand[se]+=w+12;
+    /* Die Kopfzeile des Plans liegt links oben — sie muss dem Stapel ausweichen */
+    pRand[p][se]+=w+12;
     stapelBau(box,ids,g);
+  }
+  for(const p of['p','e','w','g']){
+    const pe=el(PANEID[p]);
+    if(!pe)continue;
+    /* Die rechte Leiste liegt ueber der Flaeche, ohne sie zu verkleinern —
+       fuer die Kopfzeile ist sie damit genauso ein Rand wie ein Dock. */
+    const v=dockPlanRect(pe);
+    pe.style.setProperty('--pdockL',pRand[p].l+'px');
+    pe.style.setProperty('--pdockR',(pRand[p].r+Math.max(0,Math.round(v.voll-v.right)))+'px');
   }
   /* Das Diagramm macht den Docks an seinem Rand wirklich Platz */
   const pw=el('paneW');
@@ -11070,6 +11521,9 @@ onCanvas('pointerdown',e=>{
   }
   if(e.button!==0)return;
   if(symMode){symPointerDown(e);return;}
+  /* Der Kontaktplan ist eine Ansicht: dort wird nichts gesetzt und nichts gezogen.
+     Nur der Druckrahmen laesst sich verschieben — und in der Simulation die Taster. */
+  if(curPane===1&&kopOn()&&!simView&&!(e.target.closest&&e.target.closest('[data-frame]'))){e.preventDefault();return;}
   /* Wartet das Diagramm auf ein Bauteil, geht dieser Klick dorthin */
   if(wsdStartPick!=null){
     const gg=e.target.closest&&e.target.closest('[data-comp]');
@@ -11267,7 +11721,7 @@ onCanvas('pointerdown',e=>{
     }
     {
       const j=(!VENTP.has(placing)&&!GEBERTYP.has(placing))?placeJoin(placing,cfg0,c.x,c.y,c.rot):null;
-      if(j){c.x=j.cx;c.y=j.cy;state.comps.push(c);applyJoin(c,j);tidyKnoten();}
+      if(j){c.x=j.cx;c.y=j.cy;state.comps.push(c);applyJoin(c,j);tidyKnoten();drosselAnZylinder(c);}
       else state.comps.push(c);
     }
     selArr=[{kind:'comp',id:c.id}];
@@ -11819,6 +12273,7 @@ window.addEventListener('pointerup',()=>{
   if(symMode){symPointerUp();pan=null;return;}
   const dEnd=drag,wEnd=wdrag,pfEnd=pfdrag;
   drag=null;pan=null;hdrag=null;wdrag=null;ldrag=null;fdrag=null;pgrip=null;fgrip=null;simHeld={};
+  floatZieht=false;
   if(!dEnd)gRast=null;
   pfdrag=null;pfeilZiel=null;
   if(pfEnd){render();renderProps();}
@@ -11846,7 +12301,8 @@ window.addEventListener('pointerup',()=>{
     }
     const joinTo=knotenSnapW,jn=dragJoin;
     knotenSnapW=null;dragJoin=null;
-    if(jn&&dEnd.items.length===1){applyJoin(comp(dEnd.items[0].id),jn);tidyKnoten();}
+    if(jn&&dEnd.items.length===1){applyJoin(comp(dEnd.items[0].id),jn);tidyKnoten();
+      drosselAnZylinder(comp(dEnd.items[0].id));}
     for(const it of dEnd.items){
       const c=comp(it.id);
       if(c&&c.type==='knoten'&&joinTo!=null&&dEnd.items.length===1)joinKnotenToWire(c);
@@ -11882,6 +12338,9 @@ window.addEventListener('pointerup',()=>{
 el('float').addEventListener('pointerdown',e=>{
   const h=e.target.closest('header');
   if(!h||e.target.closest('button'))return;
+  /* Von der Stelle aus weiterziehen, an der das Fenster wirklich steht */
+  floatOff={dx:floatPos.x-floatBase.x,dy:floatPos.y-floatBase.y};
+  floatZieht=true;
   hdrag={mx:e.clientX,my:e.clientY,ox:floatOff.dx,oy:floatOff.dy};
   e.preventDefault();
 });
@@ -11890,6 +12349,11 @@ window.addEventListener('pointermove',e=>{
     floatOff.dx=hdrag.ox+e.clientX-hdrag.mx;
     floatOff.dy=hdrag.oy+e.clientY-hdrag.my;
     positionFloat();
+    /* Was der Rand abgeschnitten hat, faellt aus dem Versatz heraus: das Fenster
+       folgt der Maus wieder, sobald sie zurueckkommt. */
+    hdrag.ox+=(floatPos.x-floatBase.x)-floatOff.dx;
+    hdrag.oy+=(floatPos.y-floatBase.y)-floatOff.dy;
+    floatOff={dx:floatPos.x-floatBase.x,dy:floatPos.y-floatBase.y};
   }
 });
 onCanvas('dblclick',e=>{
@@ -12616,8 +13080,22 @@ function aufgCtx(){
   /* Zwei Schaltglieder nebeneinander: oben wie unten am selben Punkt */
   const parallel=(a,b)=>!!a&&!!b&&a!==b&&
     verb(nk(a.id,eOben(a)),nk(b.id,eOben(b)))&&verb(nk(a.id,eUnten(a)),nk(b.id,eUnten(b)));
+  /* Haengt dieser Verbraucher an diesem Punkt? Einer seiner beiden Anschluesse
+     liegt im selben Netz, der andere nicht. Welcher von beiden es ist, haengt
+     allein daran, wie herum das Symbol gedreht wurde — fuer die Frage „haengt
+     er dort" sagt das nichts. Die Simulation sieht es genauso: sie laesst einen
+     Verbraucher in beiden Lagen brennen. Liegen beide Anschluesse im selben
+     Netz, ist er kurzgeschlossen und haengt eben nicht dort. */
+  /* Eine Versorgungsschiene zaehlt nicht als Anschlusspunkt: an 24 V und an 0 V
+     haengt jeder Verbraucher, das sagt ueber kein einzelnes Schaltglied etwas. */
+  const schiene=pk=>cs.some(q=>q.type==='klemme'&&verb(nk(q.id,'1'),pk));
+  const haengtAn=(pk,l)=>{
+    if(!l||schiene(pk))return false;
+    const a=verb(pk,nk(l.id,'A1')),b=verb(pk,nk(l.id,'A2'));
+    return(a||b)&&!(a&&b);
+  };
   /* Ein Schaltglied speist einen Verbraucher (Spule, Relais, Leuchte) */
-  const speist=(k,l)=>!!k&&!!l&&verb(nk(k.id,eUnten(k)),nk(l.id,'A1'));
+  const speist=(k,l)=>!!k&&haengtAn(nk(k.id,eUnten(k)),l);
   const amPlus=c=>cs.some(q=>q.type==='klemme'&&((q.cfg&&q.cfg.pol)||'24')==='24'&&
     verb(nk(q.id,'1'),nk(c.id,eOben(c))));
   const amMinus=l=>cs.some(q=>q.type==='klemme'&&q.cfg&&q.cfg.pol==='0'&&
@@ -12626,7 +13104,7 @@ function aufgCtx(){
     cs.some(c=>c.type==='klemme'&&c.cfg&&c.cfg.pol==='0');
   return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt,
     stromAn,eOben,eUnten,eschalt,relais,kont,spulen,spuleVen,magVen,egeb,eglied,last,
-    reihe,parallel,speist,amPlus,amMinus,klemmenDa};
+    reihe,parallel,haengtAn,speist,amPlus,amMinus,klemmenDa};
 }
 const AUFG=[
 {g:'Stufe 1 — Geschwindigkeit und Kraft beherrschen',a:[
@@ -12863,7 +13341,10 @@ const AUFG=[
        f:S=>S.eglied().some(c=>{
          if(((c.cfg&&c.cfg.art)||'')!=='wechsler')return false;
          const K=kontNums('wechsler',c.type==='ekontakt'?((c.cfg&&c.cfg.bahn)||1):0);
-         return K.o.every(p=>S.typ('elampe').some(l=>S.verb(nk(c.id,p),nk(l.id,'A1'))));})},
+         const an=p=>S.typ('elampe').filter(l=>S.haengtAn(nk(c.id,p),l));
+         const a=an(K.o[0]),b=an(K.o[1]);
+         /* an jedem festen Anschluss eine — und nicht zweimal dieselbe */
+         return a.length>0&&b.length>0&&(a.length>1||b.length>1||a[0]!==b[0]);})},
       {t:'Eine Leuchte hat im Versuch gebrannt',f:S=>S.typ('elampe').some(S.stromAn)},
       {t:'Beobachtet: es brennt immer genau eine',man:1}]}
 ]},
@@ -14399,6 +14880,10 @@ window.addEventListener('pointermove',e=>{
   }
   const d=docks[dockDrag.id];
   d.x=e.clientX-dockDrag.dx;d.y=e.clientY-dockDrag.dy;
+  /* Am Bildschirmrand gleich auf den Platz zurueckschreiben, der auch gezeigt wird:
+     sonst waechst der Wert ins Leere weiter und das Fenster folgt der Maus beim
+     Zurueckziehen erst nach einem ganzen Stueck wieder. */
+  {const b=dockFreiMasse(d);d.x=b.x;d.y=b.y;}
   dockPlatz();
   dockVorschau(dockZoneUnter(e.clientX,e.clientY));
 });
@@ -14451,6 +14936,7 @@ document.addEventListener('click',e=>{
   const ph=e.target.closest('[data-phc]');
   if(ph){
     const[p,k]=ph.dataset.phc.split('.');
+    if(k==='kop'){toggleKOP();return;}
     if(k==='dock'){
       if(dockZu[PLANDOCK[p]]){
         dockZu[PLANDOCK[p]]=false;planFokus=p;
@@ -14586,7 +15072,7 @@ try{
       defV=o.defv||1;
       /* wsd stand im Arbeitsstand, wurde beim Laden aber verschluckt — dann war das
          Diagramm nach jedem Neuladen zu. */
-      tabs=o.tabs.map(t=>({name:t.name||'Plan',state:t.state,ep:!!t.ep,wsd:!!t.wsd,gc:!!t.gc,undo:[],redo:[]}));
+      tabs=o.tabs.map(t=>({name:t.name||'Plan',state:t.state,ep:!!t.ep,wsd:!!t.wsd,gc:!!t.gc,kop:!!t.kop,undo:[],redo:[]}));
       if(o.epSplit)epSplit=Math.max(0.18,Math.min(0.82,o.epSplit));
       if(o.wsdSplit)wsdSplit=Math.max(0.15,Math.min(0.85,o.wsdSplit));
       if(o.gcSplit)gcSplit=Math.max(0.15,Math.min(0.85,o.gcSplit));
