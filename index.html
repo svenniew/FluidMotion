@@ -1,4 +1,8 @@
+<!DOCTYPE html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
 <title>FluidMotion Editor</title>
 <style>
 :root{
@@ -83,7 +87,7 @@
 .farbgrid button:hover{border-color:var(--accent)}
 .farbgrid button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 0 1px var(--panel) inset}
 /* Symbol-Editor */
-#symed{position:fixed;right:14px;top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
+#symed{position:fixed;right:calc(14px + var(--rbarraum,0px));top:64px;z-index:60;width:372px;max-height:80vh;display:none;flex-direction:column;
   background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.3);font-size:var(--fs-neben)}
 #symed.open{display:flex}
 #symed header{cursor:move;padding:7px 9px;border-bottom:1px solid var(--border);display:flex;gap:6px;align-items:center;justify-content:space-between;font-weight:600;user-select:none}
@@ -140,6 +144,9 @@
 #symed .srow{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
 #btnSym.picking{outline:2px solid var(--accent);outline-offset:-1px}
 #symList{display:none;flex:1;min-height:0;flex-direction:column}
+/* Im Symbol-Editor zeigt die Flaeche Symbole, keinen Plan — sein Namensschild
+   und die Leiste am Druckrahmen gehoeren dann nicht dorthin. */
+body.symmode .panetag{display:none}
 body.symmode #palette>*{display:none}
 body.symmode #palette>#symList{display:flex}
 #symList .slhead{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;border-bottom:1px solid var(--border)}
@@ -460,7 +467,9 @@ body.rbaroffen #paneW.amrand{margin-right:var(--rbarw,360px)}
 .fgrip .fg{fill:var(--panel);stroke:var(--accent);stroke-width:1.4;opacity:0}
 .fgrip .fh{fill:transparent;stroke:none}
 [data-comp]:hover .fgrip .fg,.fgrip.gewaehlt .fg{opacity:1}
-.pgrip .ph{fill:transparent;cursor:ew-resize}
+/* Die Griff-Flaeche faengt nur die Maus — gezeichnet wird sie nie: sonst stehen
+   an beiden Enden der Versorgungsleitung Kaestchen, die es in keinem Plan gibt. */
+.pgrip .ph{fill:transparent;stroke:none;cursor:ew-resize}
 [data-comp]:hover .pgrip .pg{opacity:1}
 /* Das Punktraster des Diagramms — dieselbe Anmutung wie in den anderen Plänen */
 #svgW .rp,.wsd .rp{fill:var(--grid);stroke:none}
@@ -632,8 +641,11 @@ body.wsdpick #paneL,body.wsdpick #paneE{cursor:copy}
   background:color-mix(in srgb,var(--paper) 82%,transparent);
   border:1px solid color-mix(in srgb,var(--accent) 34%,var(--border));border-radius:6px;
   padding:2px 4px 2px 8px}
+.panetag{overflow:hidden}
 .panetag .pnam{font-weight:600;pointer-events:none;opacity:.95;white-space:nowrap;
-  display:flex;align-items:center;gap:5px}
+  display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Die Knoepfe sind das Wichtige — sie schrumpfen nie mit */
+.panetag button{flex:none}
 .panetag button{border:none;background:none;color:var(--accent);padding:2px 3px;border-radius:4px;
   display:flex;align-items:center;cursor:pointer}
 .panetag button:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
@@ -823,6 +835,8 @@ textarea{resize:vertical}
 #helpBox li{margin:4px 0}
 #helpBox kbd{background:var(--bg);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:1px 6px;font:12.5px ui-monospace,monospace}
 .clabel{font:12px system-ui,sans-serif;fill:var(--lbl);user-select:none;cursor:move}
+/* Anschlussbezeichnung am Verbraucher (A1/A2) — klein und ruhig wie im Stromlaufplan */
+.klbez{font:9.5px system-ui,sans-serif;fill:var(--inkmuted);stroke:none;user-select:none}
 input[type=checkbox]{appearance:none;width:15px;height:15px;flex-shrink:0;border:1px solid var(--border);border-radius:4px;background:var(--panel);cursor:pointer;position:relative;margin:0;vertical-align:-3px}
 input[type=checkbox]:hover:not(:disabled){border-color:var(--accent)}
 input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
@@ -1101,9 +1115,80 @@ g.comp{cursor:move}
   #printArea svg{width:100%;height:100vh;display:block;break-after:page;page-break-after:always}
   #printArea svg:last-child{break-after:auto;page-break-after:auto}
 }
+/* ================= Handy und Tablet =================
+   Am Schreibtisch liegen die Plaene nebeneinander, links der Baukasten, rechts die
+   Aufgaben. Auf einem Handy ist dafuer kein Platz: dort steht immer genau ein Plan
+   im Bild, Baukasten und Aufgaben fahren als Schublade von unten herein, und unten
+   laeuft eine Leiste mit, ueber die man zwischen den Plaenen wechselt. */
+#handybar{display:none}
+#hschirm{display:none}
+@media (max-width:860px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+  #tabbar{grid-column:1;grid-row:1;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #tabbar::-webkit-scrollbar{display:none}
+  #tabbar>*{flex-shrink:0}
+  #mid{grid-column:1;grid-row:2;min-width:0}
+  /* Baukasten und Aufgabenleiste werden zu Schubladen von unten. Sie liegen immer
+     im Aufbau — nur verschoben —, sonst gaebe es nichts zu gleiten. */
+  #palette{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:min(70vh,560px);
+    z-index:60;border-right:none;border-top:1px solid var(--border);
+    border-radius:16px 16px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.34);
+    transform:translateY(103%);transition:transform .22s ease;
+    padding-bottom:env(safe-area-inset-bottom,0)}
+  body.palauf #palette{transform:none}
+  #rbar{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto!important;height:min(70vh,560px);
+    z-index:61;display:flex;border-left:none;border-top:1px solid var(--border);
+    border-radius:16px 16px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.34);
+    transform:translateY(103%);transition:transform .22s ease;
+    padding-bottom:env(safe-area-inset-bottom,0)}
+  body.rbarauf #rbar{transform:none}
+  /* Die Griffe zum Breiterziehen haben auf dem Handy keinen Sinn */
+  #palGrip,#rGrip{display:none}
+  /* Ein Streifen oben an der Schublade sagt, dass sie sich wegwischen laesst */
+  #palette::before,#rbar::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;
+    margin-left:-20px;border-radius:2px;background:var(--muted);opacity:.5;z-index:2}
+  #palParts,#rbody{padding-top:14px}
+  #hschirm{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.38);
+    opacity:0;pointer-events:none;transition:opacity .22s ease}
+  body.palauf #hschirm,body.rbaroffen #hschirm{opacity:1;pointer-events:auto}
+  /* Untere Leiste: Baukasten, Planwechsel, Aufgaben */
+  #handybar{display:flex;grid-column:1;grid-row:3;z-index:50;align-items:stretch;gap:2px;
+    background:var(--panel);border-top:1px solid var(--border);padding:4px 4px;
+    padding-bottom:calc(4px + env(safe-area-inset-bottom,0))}
+  #handybar button{flex:1 1 0;min-width:0;min-height:46px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;border:1px solid transparent;
+    border-radius:9px;background:transparent;color:var(--text);font:600 11px system-ui,sans-serif;
+    padding:2px 1px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #handybar button.an{background:var(--bg);border-color:var(--accent);color:var(--accent)}
+  #handybar button:disabled{opacity:.35}
+  #handybar .hsym{font-size:16px;line-height:1}
+  /* Schwebende Fenster werden auf dem Handy zu Blaettern ueber der ganzen Breite */
+  #float,#symed{left:8px!important;right:8px!important;width:auto!important;max-width:none!important;
+    top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0))!important;
+    max-height:62vh;overflow:auto;z-index:62}
+  #layMenu{left:8px!important;right:8px!important;width:auto!important}
+  .panetag{font-size:11px}
+  #tabbar>button{min-height:38px;min-width:38px}
+  .pal{min-height:44px;display:flex;align-items:center}
+  #svg,#svgE,#svgG,#svgW{touch-action:none;-webkit-user-select:none;user-select:none}
+  body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+}
+/* Mit dem Finger bedient: groessere Tippflaechen, kein Schweben, keine Browsergesten
+   auf der Zeichenflaeche. */
+@media (pointer:coarse){
+  #tabbar>button{min-height:40px;min-width:40px}
+  .pal{min-height:44px;display:flex;align-items:center}
+  #handybar button,#palette button,#rbar button{touch-action:manipulation}
+  #svg,#svgE,#svgG,#svgW{touch-action:none;-webkit-user-select:none;user-select:none}
+  body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  .port.phit{r:12}
+  .wirehit{stroke-width:22}
+}
 </style>
 
 <div id="tabbar"></div>
+<div id="hschirm"></div>
 <div id="palette">
   <div id="palParts">
   <div id="simBox" class="dock dockpanel">
@@ -1250,6 +1335,8 @@ g.comp{cursor:move}
       <li><b>Zusammengehörendes finden:</b> Zeigt die Maus auf ein Bauteil, das mit einem anderen verknüpft ist — Ventil und Magnetspule, Relaiskontakt und Spule, Geber und Zylinder —, werden beide grün umrandet. Liegt der Partner außerhalb des sichtbaren Ausschnitts, erscheint am Rand seines Plans ein grüner Wegweiser mit seiner Bezeichnung, der in seine Richtung zeigt.</li>
       <li>Schalldämpfer rasten direkt auf Anschlüssen ein. <b>Grenztaster</b> stellt man nicht hin — das Gerät ist das Wegeventil in der Signalebene. Wähle dort als Betätigung „Stößel", „Rollenhebel", „Kipprolle" oder „Näherungsschalter" und darunter den Zylinder und die Endlage. Am Zylinder erscheint dann nur der <b>Einbauort als Strich</b> mit derselben Bezeichnung. Die <b>Nocke</b> am Ventil steht nur dort, wo sie wirklich drückt: ein unbetätigter Grenztaster wird ohne sie gezeichnet, ein betätigter mit ihr — und sein Ventil steht dann in der betätigten Stellung. Nimmst du die Betätigung zurück, verschwindet beides wieder. Elektrisch ist es dasselbe Bild — der Kontakt steht im Stromlaufplan, am Zylinder steht der Strich. Die elektromagnetische Betätigung kommt erst mit der Elektropneumatik dazu.</li>
       <li>Der <b>Kipprollentaster</b> hat Leerrücklauf: er gibt nur beim Überfahren in Pfeilrichtung einen kurzen Impuls (Richtung im Fenster umschaltbar) und fällt sofort wieder ab — damit lassen sich Signalüberschneidungen an Impulsventilen auflösen.</li>
+      <li><b>Betätigungen:</b> Jede Ventilseite hat <b>eine</b> Betätigung. Darunter klappt „Zweite Betätigung" ein zweites Feld auf — dort stehen nur die Arten, die daneben wirklich vorkommen: von Hand (Handhilfsbetätigung) oder mit Druckluft. Zweimal dieselbe Art, etwa Hebel und Druckknopf nebeneinander, gibt es an keinem Ventil.</li>
+      <li>Ein <b>Drosselrückschlagventil</b>, das an einer Leitung zum Zylinder abgesetzt wird, dreht sich selbst so herum, dass es die <b>Abluft</b> drosselt: frei zum Zylinder hin, gedrosselt heraus. Mit <kbd>R</kbd> lässt es sich danach anders herum drehen.</li>
       <li>Bezeichnungen (1S1, 1A1 …) werden automatisch vergeben, sind im Fenster änderbar und lassen sich mit der Maus verschieben.</li>
       <li>Beim Löschen eines Bauteils bleiben seine Leitungen als Knoten stehen — ein neues Bauteil passt direkt wieder darauf.</li>
     </ul></details><details class="hsec"><summary>Leitungen</summary><ul>
@@ -1356,6 +1443,7 @@ g.comp{cursor:move}
 
 
 
+<div id="handybar"></div>
 <script>
 'use strict';
 /* App-Icon (Favicon + Manifest): das Zeichen der Marke — ein F und ein M,
@@ -2308,6 +2396,9 @@ const rOffen=()=>Object.keys(PANELS).filter(k=>dockAuf[PANELS[k]]);
 function renderRBar(){
   const auf=dockIn('rechts').length>0;
   el('rbar').classList.toggle('open',auf);
+  /* Wieviel Platz nimmt die Leiste? Danach richten sich die freien Fenster. */
+  document.documentElement.style.setProperty('--rbarraum',
+    (auf?Math.round(el('rbar').getBoundingClientRect().width):0)+'px');
   document.body.classList.toggle('rbaroffen',auf);
   dockPlatz();
   dockKopfSymbole();
@@ -2816,6 +2907,16 @@ const LINKACTS=new Set(Object.keys(ACT_GEBER));
 const geberAct=acts=>(acts||[]).find(k=>LINKACTS.has(k))||null;
 const RASTN='<polygon points="3.4,-5 10.6,-5 7,1.4" style="fill:var(--paper);stroke:none"/><polyline points="4,-4 7,1 10,-4"/>';
 const RASTABLE=new Set(['muskel','knopf','hebel','pedal']);
+/* Zu welcher Art eine Betätigung gehört. Je Ventilseite kommt jede Art nur EINMAL vor:
+   zwei Hebel oder Hebel und Druckknopf nebeneinander gibt es an keinem Ventil. */
+const ACTFAM={muskel:'hand',knopf:'hand',hebel:'hand',pedal:'hand',
+  stoessel:'mech',rollenhebel:'mech',kipprolle:'mech',naeherung:'mech',
+  feder:'feder',druck:'luft',vorstufe:'luft',magnet:'magnet',magnetvor:'magnet'};
+/* Als ZWEITE Betätigung einer Seite kommen nur eine von Hand und eine mit Druckluft
+   in Frage — die Handhilfsbetätigung neben der Spule, der Druck neben dem Hebel. */
+const ACT2FAM=new Set(['hand','luft']);
+const act2Erlaubt=(erste,k)=>k==='none'||!k
+  ||(ACT2FAM.has(ACTFAM[k])&&ACTFAM[k]!==ACTFAM[erste||'none']);
 /* Der Strich am Einbauort — dieselbe Geometrie wie die elektrische Marke.
    Steht vor DEFS, weil die Geber ihn als lblBox unmittelbar verwenden. */
 const MARKBOX={x:-8,y:-14,w:16,h:24};
@@ -2866,11 +2967,14 @@ const ACT_DRAW={
   magnetvor:'<line x1="0" y1="0" x2="6" y2="0"/><polygon points="15,-5 15,5 6,0"/>'+
     '<rect x="16" y="-7" width="16" height="14"/><line x1="16" y1="7" x2="32" y2="-7"/>',
   feder:'<polyline points="0,0 4,-7 10,7 16,-7 21,0"/>',
-  /* pneumatischer Näherungsschalter: Gehäuse mit Raute (Stößelventil) und Permanentmagnet */
+  /* pneumatischer Näherungsschalter (im Symbol-Editor gezeichnet): der Permanentmagnet
+     als offenes C, und in seiner Öffnung die Raute des Stößelventils mit ihren beiden
+     Strichen. Beides steht im Gehäuse, das an seinem Platz bleibt (x 0 … 24) — sonst
+     ragte das Zeichen in den Ventilkasten hinein. */
   naeherung:'<rect x="0" y="-8" width="24" height="16"/>'+
-    '<polygon points="9,-6 15,0 9,6 3,0" style="fill:none"/>'+
-    '<line x1="7.6" y1="-4.6" x2="7.6" y2="4.6"/><line x1="10.4" y1="-4.6" x2="10.4" y2="4.6"/>'+
-    '<path d="M21,-6 H16.5 V-3.5 H19 V3.5 H16.5 V6 H21 Z" style="fill:currentColor;stroke:none"/>',
+    '<path d="M11,-5 H4 V5 H11 V4 H5 V-4 H11 Z"/>'+
+    '<polygon points="16,-5 20,-1 16,3 12,-1" style="fill:none"/>'+
+    '<line x1="15" y1="-4" x2="15" y2="2"/><line x1="17" y1="-4" x2="17" y2="2"/>',
   druck:'<line x1="22" y1="0" x2="12" y2="0"/><polygon points="12,-4 12,4 4,0"/><line x1="4" y1="0" x2="0" y2="0"/>',
   vorstufe:'<rect x="2" y="-9" width="18" height="18"/><polygon points="15,-5 15,5 6,0"/>'
 };
@@ -2919,7 +3023,12 @@ function kontPorts(art,bahn){
    Wechsler kippt von einem festen Kontakt auf den anderen. „an“ = betätigt. */
 function kontDraw(art,bahn,an,ver){
   const K=kontNums(art,bahn);
-  let s='',blatt='<line x1="0" y1="9" x2="0" y2="-13"/>',w=0;
+  /* Das Kontaktstueck ist 24 lang: so reicht seine Spitze in Ruhe bis an den
+     Querstrich des festen Anschlusses heran (im Fachkundebuch beruehrt sie ihn).
+     Beim Wechsler bleibt es bei 22 — dort schwenkt es weniger weit, und laenger
+     schoesse es ueber seine beiden Querstriche hinaus. */
+  const bl=art==='wechsler'?-13:-15;
+  let s='',blatt='<line x1="0" y1="9" x2="0" y2="'+bl+'"/>',w=0;
   s+='<line x1="0" y1="30" x2="0" y2="9"/>';
   if(art==='wechsler'){
     s+='<line x1="-16" y1="-30" x2="-16" y2="-11"/><line x1="-16" y1="-11" x2="-6" y2="-11"/>';
@@ -3504,7 +3613,8 @@ const DEFS={
       if(simView&&c&&simElOn[c.id])s+='<rect x="-22" y="-12" width="44" height="24" style="fill:var(--hot);stroke:none;opacity:0.3"/>';
       s+='<rect x="-22" y="-12" width="44" height="24"/>';
       s+='<line x1="0" y1="-30" x2="0" y2="-12"/><line x1="0" y1="30" x2="0" y2="12"/>';
-      s+='<text x="5" y="-16">A1</text><text x="5" y="24">A2</text>';
+      /* A1/A2 schreibt der Plan selbst an den Anschluss — mitgedreht waere die
+         Schrift bei einem gedrehten Relais auf dem Kopf gestanden. */
       /* anzugsverzögert: Feld mit Schrägstrich — abfallverzögert: ausgefülltes Feld */
       if(cfg.zeit==='anzug')s+='<rect x="-22" y="-12" width="12" height="24"/><line x1="-22" y1="-12" x2="-10" y2="12"/>';
       else if(cfg.zeit==='abfall')s+='<rect x="-22" y="-12" width="12" height="24" style="fill:currentColor"/>';
@@ -3529,7 +3639,7 @@ const DEFS={
     label:'Magnetspule',
     cfg:()=>({}),
     ports:()=>[{n:'A1',x:0,y:-30,d:[0,-1]},{n:'A2',x:0,y:30,d:[0,1]}],
-    box:()=>({x:-24,y:-34,w:66,h:68}),
+    box:()=>({x:-24,y:-34,w:56,h:68}),
     draw(cfg,c){
       let s='';
       if(simView&&c&&simElOn[c.id])s+='<rect x="-20" y="-11" width="34" height="22" style="fill:var(--hot);stroke:none;opacity:0.3"/>';
@@ -3537,9 +3647,11 @@ const DEFS={
       s+='<line x1="0" y1="-30" x2="0" y2="-11"/><line x1="0" y1="30" x2="0" y2="11"/>';
       /* Die gestrichelte Wirkverbindung fuehrt zum Ventil — gezeichnet mit dem
          allgemeinen Ventilzeichen der Elektrotechnik (DIN EN 60617, Fachkundebuch):
-         zwei Dreiecke Spitze an Spitze. */
-      s+='<line x1="14" y1="0" x2="32" y2="0" style="stroke-dasharray:3 3"/>';
-      s+='<polygon points="26,-10 38,-10 32,0"/><polygon points="26,10 38,10 32,0"/>';
+         zwei Dreiecke Spitze an Spitze, darueber und darunter der Stummel der
+         Leitung, die durch das Ventil laeuft. Masse aus dem Symbol-Editor. */
+      s+='<line x1="14" y1="0" x2="24" y2="0" style="stroke-dasharray:3 3"/>';
+      s+='<polygon points="21,-7 27,-7 24,-1"/><polygon points="21,6 27,6 24,0"/>';
+      s+='<line x1="24" y1="-12" x2="24" y2="-8"/><line x1="24" y1="7" x2="24" y2="11"/>';
       return s;
     }
   },
@@ -4715,11 +4827,15 @@ function symIndex(){
   }
   symCache.clear();
 }
-/* Die bis zum 31.08.2026 gezeichneten Korrekturen sind fest eingebaut — die gespeicherte
-   Overlay-Fassung wird darum einmalig verworfen, sonst käme sie doppelt zur Wirkung. */
+/* Die bis zum 01.10.2026 gezeichneten Korrekturen sind fest eingebaut — die gespeicherte
+   Overlay-Fassung wird darum einmalig verworfen, sonst käme sie doppelt zur Wirkung.
+   Beim Kontaktstueck waere das besonders unangenehm: der Schluessel bleibt derselbe,
+   die gespeicherte Fassung wuerde es aus seiner Drehgruppe nehmen und der Kontakt
+   schwenkte beim Schalten nicht mehr. Dasselbe gilt fuer das Relais, dem die beiden
+   Textformen A1/A2 genommen wurden. */
 try{
-  if(localStorage.getItem('pneu-symv')!=='9'){
-    symOvr={};localStorage.removeItem('pneu-symovr');localStorage.setItem('pneu-symv','9');
+  if(localStorage.getItem('pneu-symv')!=='10'){
+    symOvr={};localStorage.removeItem('pneu-symovr');localStorage.setItem('pneu-symv','10');
   }
 }catch(e){}
 /* Altbestand: Schlüssel hießen früher typ:signatur */
@@ -5278,9 +5394,16 @@ const symPxH=()=>Math.max(150,svg.getBoundingClientRect().height||600);
 function symFit(){
   const b=symBox(symCells[symCell]);
   const pad=Math.max(14,Math.max(b.w,b.h)*0.22);
-  /* Rechts liegt das Bearbeitungsfenster über der Fläche — eingepasst wird in den
-     Teil links davon, sonst verschwindet die halbe Zeichnung dahinter. */
-  const se=el('symed'),pw=se&&se.classList.contains('open')?(se.offsetWidth||372)+28:0;
+  /* Das Bearbeitungsfenster liegt über der Fläche — eingepasst wird in den Teil
+     links davon, sonst verschwindet die halbe Zeichnung dahinter. Es laesst sich
+     verschieben und weicht der rechten Leiste aus: also zaehlt, wo seine linke
+     Kante wirklich steht, nicht seine Breite. */
+  const se=el('symed');
+  let pw=0;
+  if(se&&se.classList.contains('open')){
+    const sr=se.getBoundingClientRect(),vr=svg.getBoundingClientRect();
+    pw=(sr.width>4&&sr.left<vr.right)?Math.max(0,vr.right-sr.left+14):0;
+  }
   const W=symPxW(),H=symPxH(),We=Math.max(200,W-pw);
   const ar=We/H;
   let w=b.w+2*pad,h=b.h+2*pad;
@@ -5854,6 +5977,45 @@ function applyJoin(c,j){
     for(const m of j.mehr||[])joinCompToWire(c,m.p,m.w,m.jx,m.jy,true);
   }
   absorbKnoten(c);
+}
+/* Am Zylinder wird die ABLUFT gedrosselt: frei hinein (1→2), gedrosselt heraus.
+   Deshalb dreht sich ein frisch abgesetztes Drosselrückschlagventil selbst so herum,
+   dass Anschluss 2 zum Zylinder zeigt. Gedreht wird um 180°, und die beiden Leitungen
+   tauschen dabei ihren Anschluss — so bleibt alles an seinem Platz und nur die
+   Durchlassrichtung kehrt sich um. Führt keine Seite zu einem Zylinder (oder beide),
+   bleibt es liegen, wie es abgesetzt wurde. */
+function drosselAnZylinder(c){
+  if(!c||c.type!=='drossel')return;
+  if(!zylSeite(c.id,'1')||zylSeite(c.id,'2'))return;
+  c.rot=((c.rot||0)+180)%360;
+  for(const w of state.wires){
+    if(w.a.c===c.id)w.a.p=w.a.p==='1'?'2':'1';
+    if(w.b.c===c.id)w.b.p=w.b.p==='1'?'2':'1';
+  }
+}
+/* Kommt man von diesem Anschluss aus an einem Zylinder an, ohne ein anderes Bauteil
+   zu durchqueren? Leitungen und Knoten zählen als Weg, deckungsgleiche Anschlüsse auch. */
+function zylSeite(cid,pn){
+  const nb={};
+  const add=(a,b)=>{(nb[a]=nb[a]||[]).push(b);(nb[b]=nb[b]||[]).push(a);};
+  for(const w of state.wires)add(nk(w.a.c,w.a.p),nk(w.b.c,w.b.p));
+  const bk=portGruppen();
+  for(const k in bk){const g=bk[k];for(let i=1;i<g.length;i++)add(g[0],g[i]);}
+  const gesehen=new Set([nk(cid,pn)]);
+  let rand=[nk(cid,pn)];
+  while(rand.length){
+    const weiter=[];
+    for(const k of rand)for(const n2 of nb[k]||[]){
+      if(gesehen.has(n2))continue;
+      gesehen.add(n2);
+      const c2=comp(+String(n2).split(':')[0]);
+      if(!c2||c2.id===cid)continue;
+      if(c2.type==='zylinder')return true;
+      if(c2.type==='knoten')weiter.push(n2);
+    }
+    rand=weiter;
+  }
+  return false;
 }
 /* Ein Knotenpunkt, der nach dem Einbauen im Bauteil selbst liegt (z. B. die alte
    T-Kreuzung), würde dessen Anschlüsse kurzschließen. Die Stummel dorthin fallen weg,
@@ -6867,6 +7029,24 @@ function renderPane(pane){
       }
     }
     s+='</g>';
+    /* Anschlussbezeichnung am Verbraucher. Spule, Relais und Leuchte sehen gedreht
+       genauso aus wie ungedreht — welcher Anschluss A1 und welcher A2 ist, war dem
+       Symbol bisher nicht anzusehen. Dabei haengt daran, ob A2 an 0 V liegt. Also
+       steht die Bezeichnung am Anschluss, wie im Stromlaufplan, und bleibt dabei
+       aufrecht: sie wird ausserhalb der gedrehten Gruppe gezeichnet. */
+    if(ELLOAD.has(c.type)){
+      for(const p of def.ports(c.cfg)){
+        const[ax,ay]=rotP(p.x,p.y,c.rot);
+        const[dx,dy]=rotP(p.d[0],p.d[1],c.rot);
+        /* Die Bezeichnung steht quer neben der Anschlussleitung, nicht auf ihr, und
+           ein Stueck vor dem Anschlusspunkt — dort ist weder Symbol noch Leitung.
+           Bei stehender Leitung also rechts daneben, bei liegender darunter. */
+        let qx=-dy,qy=dx;
+        if(qx<0||(qx===0&&qy<0)){qx=-qx;qy=-qy;}
+        const tx=c.x+ax-dx*5+qx*6,ty=c.y+ay-dy*5+qy*6;
+        s+=`<text class="klbez" text-anchor="${qx?'start':'middle'}" x="${tx.toFixed(1)}" y="${(ty+(qx?3.3:7.5)).toFixed(1)}" pointer-events="none">${p.n}</text>`;
+      }
+    }
     {
       const wn=bauWarn(c),inf=bauInfo(c,dups);
       const bb=(wn||inf)?absBox(c):null;
@@ -7559,11 +7739,11 @@ function toggleFrame(){
 }
 function positionFrmBar(){
   const b=el('frmBar');
-  if(!state.frame||simView){b.style.display='none';return;}
+  if(!state.frame||simView||symMode){b.style.display='none';return;}
   const pane=epOn()?activePane:0;
   const f=frameOf(pane),m=svgOf(pane).getScreenCTM();
   if(!m){b.style.display='none';return;}
-  const wrap=el('canvasWrap').getBoundingClientRect();
+  const wrap=wrapSicht();
   b.style.display='flex';
   const bw=el('frmWsd');
   if(bw){
@@ -7814,15 +7994,26 @@ function actSvg(k,mir){
     `<g fill="none" color="#1c1c1c" stroke="#1c1c1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"${mir?' transform="scale(-1,1)"':''}>${symApply('act:'+k,ACT_DRAW[k])}</g></svg>`;
 }
 function actTiles(side,arr,slot){
-  const cur=(arr||[])[slot]||'none';
+  const a=arr||[],cur=a[slot]||'none';
   const mir=side==='L';
-  return`<label>Betätigung ${side==='L'?'links':'rechts'} — ${slot+1}${slot===1?'. (zusätzlich)':'.'}</label><div class="tiles">`+
-    Object.keys(ACTS).filter(k=>k==='none'||k===cur||((!tutOn||tutFrei().akte.has(k))&&!(simpleMode&&ADVACTS.has(k)))).map(k=>k==='none'
+  /* Die zweite Betätigung zeigt nur, was neben der ersten wirklich vorkommt:
+     von Hand oder mit Druckluft, und nie noch einmal dieselbe Art. Was schon
+     eingestellt ist, bleibt sichtbar — sonst verschwände es lautlos. */
+  const frei=k=>k==='none'||k===cur||((!tutOn||tutFrei().akte.has(k))
+    &&!(simpleMode&&ADVACTS.has(k))&&(slot!==1||act2Erlaubt(a[0],k)));
+  return(slot===1?'':`<label>Betätigung ${side==='L'?'links':'rechts'}</label>`)+`<div class="tiles">`+
+    Object.keys(ACTS).filter(frei).map(k=>k==='none'
       ?`<button type="button" class="tile atile none${cur==='none'?' on':''}" data-act="${side}" data-slot="${slot}" data-v="none" title="keine Betätigung">—</button>`
       :`<button type="button" class="tile atile${cur===k?' on':''}" data-act="${side}" data-slot="${slot}" data-v="${k}" title="${ACTS[k]}">${actSvg(k,mir)}</button>`).join('')+
     `</div><div class="tilecap">${cur==='none'?'— keine —':ACTS[cur]}</div>`;
 }
 let floatOff={dx:0,dy:0},lastSelKey='',advOpen=false;
+/* Je Ventilseite: steht die zweite Betätigung aufgeklappt da? */
+let act2Open={L:false,R:false};
+/* Wo das Fenster ohne Versatz staende und wo es wirklich steht. Beides braucht das
+   Ziehen: am Blattrand wird der Versatz auf die gezeigte Stelle zurueckgesetzt,
+   sonst waechst er unsichtbar weiter und das Fenster haengt beim Zurueckziehen fest. */
+let floatBase={x:0,y:0},floatPos={x:0,y:0},floatZieht=false;
 /* ---------- Info-Fenster während der Simulation ---------- */
 let simInfoId=null,simInfoPin=false;
 /* Angeheftete Fenster: eigene Kopien, die stehen bleiben, während man weiterschaut.
@@ -8055,6 +8246,18 @@ function renderSimInfo(){
   p.style.display='block';
   positionFloat();
 }
+/* Wie breit ist die Zeichenflaeche wirklich? Die rechte Leiste liegt darueber —
+   ein Fenster, das sich an der vollen Breite ausrichtet, verschwindet darunter. */
+function wrapSicht(){
+  const wrap=el('canvasWrap').getBoundingClientRect();
+  const rb=el('rbar');
+  let w=wrap.width;
+  if(rb&&rb.classList.contains('open')){
+    const rr=rb.getBoundingClientRect();
+    if(rr.left>wrap.left)w=Math.min(w,rr.left-wrap.left);
+  }
+  return{left:wrap.left,top:wrap.top,width:Math.max(120,w),height:wrap.height,voll:wrap.width};
+}
 function positionFloat(){
   const p=el('float');
   if(p.style.display==='none')return;
@@ -8083,17 +8286,22 @@ function positionFloat(){
     ax=(A.x+B.x)/2+16;ay=(A.y+B.y)/2;
   }
   /* Das Fenster gehört zur Seite des Bauteils — sonst stünde es über dem falschen Plan */
-  const m=svgOf(pane).getScreenCTM(),wrap=el('canvasWrap').getBoundingClientRect();
+  const m=svgOf(pane).getScreenCTM(),wrap=wrapSicht();
   if(!m)return;
-  let left=m.a*ax+m.c*ay+m.e-wrap.left+floatOff.dx;
-  let top=m.b*ax+m.d*ay+m.f-wrap.top+floatOff.dy;
-  /* Passt es rechts nicht mehr hin, stellt es sich links daneben statt davor */
-  if(lx!=null&&!floatOff.dx&&left>wrap.width-p.offsetWidth-4){
+  /* Die Stelle, an der das Fenster ohne Versatz stuende — daran misst sich der Versatz */
+  const bx=m.a*ax+m.c*ay+m.e-wrap.left,by=m.b*ax+m.d*ay+m.f-wrap.top;
+  let left=bx+floatOff.dx;
+  let top=by+floatOff.dy;
+  /* Passt es rechts nicht mehr hin, stellt es sich links daneben statt davor.
+     Waehrend es jemand zieht, bleibt diese Automatik aus — sie wuerde mitten im Zug
+     springen, sobald der Versatz durch null geht. */
+  if(lx!=null&&!floatOff.dx&&!floatZieht&&left>wrap.width-p.offsetWidth-4){
     const links=m.a*lx+m.c*ay+m.e-wrap.left-p.offsetWidth-16;
     if(links>4)left=links;
   }
   left=Math.max(4,Math.min(left,wrap.width-p.offsetWidth-4));
   top=Math.max(4,Math.min(top,wrap.height-p.offsetHeight-4));
+  floatBase={x:bx,y:by};floatPos={x:left,y:top};
   p.style.left=left+'px';p.style.top=top+'px';
 }
 function renderProps(){
@@ -8108,7 +8316,7 @@ function renderProps(){
     if(s1.kind==='wire'||(comp(s1.id)||{}).type==='knoten'){p.style.display='none';lastSelKey='';return;}
   }
   const key=selArr.map(s=>s.kind+':'+s.id).join(',');
-  if(key!==lastSelKey){floatOff={dx:0,dy:0};lastSelKey=key;advOpen=false;}
+  if(key!==lastSelKey){floatOff={dx:0,dy:0};lastSelKey=key;advOpen=false;act2Open={L:false,R:false};}
   const single=selArr.length===1?selArr[0]:null;
   let title='',body='',c=null;
   if(!single){
@@ -8168,13 +8376,22 @@ function renderProps(){
         const on=Array.isArray(rA)?!!rA[slot]:(slot===0&&!!rA);
         return`<label class="chk${en?'':' dis'}"><input type="checkbox" data-k="rast${side}${slot}"${on&&en?' checked':''}${en?'':' disabled'}> rastend</label>`;
       };
+      /* Die zweite Betätigung steht zugeklappt da: gebraucht wird sie selten, und
+         ausgeklappt füllt sie jede Ventilseite mit einer zweiten Kachelwand. Ist eine
+         eingestellt, klappt sie von selbst auf und steht im Titel. */
+      const act2=(side,arr)=>{
+        const a=arr||[],zweit=a[1]&&a[1]!=='none'?a[1]:null;
+        return`<details class="adv act2" data-act2="${side}"${(zweit||act2Open[side])?' open':''}>`+
+          `<summary>Zweite Betätigung${zweit?' · '+ACTS[zweit]:''}</summary>`+
+          actTiles(side,a,1)+rastChk(side,1)+`</details>`;
+      };
       let colL=patHtml(0);
       colL+=actTiles('L',g.actL,0)+rastChk('L',0);
-      colL+=actTiles('L',g.actL,1)+rastChk('L',1);
+      colL+=act2('L',g.actL);
       colL+=gebFelder('L');
       let colR=patHtml(g.pos-1);
       colR+=actTiles('R',g.actR,0)+rastChk('R',0);
-      colR+=actTiles('R',g.actR,1)+rastChk('R',1);
+      colR+=act2('R',g.actR);
       colR+=gebFelder('R');
       body+=g.pos===3
         ?`<div class="cols"><div>${colL}</div><div>${patHtml(1)}</div><div>${colR}</div></div>`
@@ -8527,8 +8744,10 @@ function renderProps(){
     gNameFarbeSetz(b.dataset.gnname,b.dataset.gnfarbe);
     render();renderProps();
   }));
-  const dv=p.querySelector('details.adv');
+  const dv=p.querySelector('details.adv:not(.act2)');
   if(dv)dv.addEventListener('toggle',()=>{advOpen=dv.open;});
+  p.querySelectorAll('details[data-act2]').forEach(d2=>
+    d2.addEventListener('toggle',()=>{act2Open[d2.dataset.act2]=d2.open;}));
   p.querySelectorAll('[data-lock]').forEach(btn=>{
     btn.addEventListener('click',()=>{
       if(!c)return;
@@ -8577,10 +8796,13 @@ function renderProps(){
       while(arr.length<2)arr.push('none');
       const slot=+btn.dataset.slot;
       arr[slot]=btn.dataset.v;
+      /* Je Seite nur eine Betätigung jeder Art: passt die zweite nicht mehr zur
+         ersten, fällt sie weg — aufgeklappt, damit man sieht, dass dort etwas fehlt. */
+      if(slot===0&&!act2Erlaubt(arr[0],arr[1])){arr[1]='none';act2Open[btn.dataset.act]=true;}
       c.cfg[aKey]=arr;
       const rkk=aKey==='actL'?'rastL':'rastR';
       const ra=Array.isArray(c.cfg[rkk])?c.cfg[rkk].slice():[!!c.cfg[rkk],false];
-      if(!RASTABLE.has(arr[slot]))ra[slot]=false;
+      for(let i=0;i<2;i++)if(!RASTABLE.has(arr[i]))ra[i]=false;
       c.cfg[rkk]=ra;
       /* Bauform der Betätigung gewechselt: Bezeichnung und Anbauteil ziehen mit.
          Ohne das bliebe am Ventil der Grenztaster der ALTEN Bauform hängen — die
@@ -10816,6 +11038,7 @@ function applySplit(){
      an der Aufteilung. */
   el('paneW').classList.toggle('amrand',amRechtsRand('w',liste));
   renderPaneHeads();
+  if(handyBereit)handyBar();
   griffeSetz();
 }
 /* Wo sitzt die Marke eines waagerechten Trenners? In der Mitte dessen, was man von
@@ -10958,8 +11181,11 @@ function dockPlatz(){
   for(const p of['p','e','w','g']){
     const pe=el(PANEID[p]);
     if(!pe)continue;
+    /* Die rechte Leiste liegt ueber der Flaeche, ohne sie zu verkleinern —
+       fuer die Kopfzeile ist sie damit genauso ein Rand wie ein Dock. */
+    const v=dockPlanRect(pe);
     pe.style.setProperty('--pdockL',pRand[p].l+'px');
-    pe.style.setProperty('--pdockR',pRand[p].r+'px');
+    pe.style.setProperty('--pdockR',(pRand[p].r+Math.max(0,Math.round(v.voll-v.right)))+'px');
   }
   /* Das Diagramm macht den Docks an seinem Rand wirklich Platz */
   const pw=el('paneW');
@@ -11572,7 +11798,7 @@ onCanvas('pointerdown',e=>{
     }
     {
       const j=(!VENTP.has(placing)&&!GEBERTYP.has(placing))?placeJoin(placing,cfg0,c.x,c.y,c.rot):null;
-      if(j){c.x=j.cx;c.y=j.cy;state.comps.push(c);applyJoin(c,j);tidyKnoten();}
+      if(j){c.x=j.cx;c.y=j.cy;state.comps.push(c);applyJoin(c,j);tidyKnoten();drosselAnZylinder(c);}
       else state.comps.push(c);
     }
     selArr=[{kind:'comp',id:c.id}];
@@ -12124,6 +12350,7 @@ window.addEventListener('pointerup',()=>{
   if(symMode){symPointerUp();pan=null;return;}
   const dEnd=drag,wEnd=wdrag,pfEnd=pfdrag;
   drag=null;pan=null;hdrag=null;wdrag=null;ldrag=null;fdrag=null;pgrip=null;fgrip=null;simHeld={};
+  floatZieht=false;
   if(!dEnd)gRast=null;
   pfdrag=null;pfeilZiel=null;
   if(pfEnd){render();renderProps();}
@@ -12151,7 +12378,8 @@ window.addEventListener('pointerup',()=>{
     }
     const joinTo=knotenSnapW,jn=dragJoin;
     knotenSnapW=null;dragJoin=null;
-    if(jn&&dEnd.items.length===1){applyJoin(comp(dEnd.items[0].id),jn);tidyKnoten();}
+    if(jn&&dEnd.items.length===1){applyJoin(comp(dEnd.items[0].id),jn);tidyKnoten();
+      drosselAnZylinder(comp(dEnd.items[0].id));}
     for(const it of dEnd.items){
       const c=comp(it.id);
       if(c&&c.type==='knoten'&&joinTo!=null&&dEnd.items.length===1)joinKnotenToWire(c);
@@ -12187,6 +12415,9 @@ window.addEventListener('pointerup',()=>{
 el('float').addEventListener('pointerdown',e=>{
   const h=e.target.closest('header');
   if(!h||e.target.closest('button'))return;
+  /* Von der Stelle aus weiterziehen, an der das Fenster wirklich steht */
+  floatOff={dx:floatPos.x-floatBase.x,dy:floatPos.y-floatBase.y};
+  floatZieht=true;
   hdrag={mx:e.clientX,my:e.clientY,ox:floatOff.dx,oy:floatOff.dy};
   e.preventDefault();
 });
@@ -12195,6 +12426,11 @@ window.addEventListener('pointermove',e=>{
     floatOff.dx=hdrag.ox+e.clientX-hdrag.mx;
     floatOff.dy=hdrag.oy+e.clientY-hdrag.my;
     positionFloat();
+    /* Was der Rand abgeschnitten hat, faellt aus dem Versatz heraus: das Fenster
+       folgt der Maus wieder, sobald sie zurueckkommt. */
+    hdrag.ox+=(floatPos.x-floatBase.x)-floatOff.dx;
+    hdrag.oy+=(floatPos.y-floatBase.y)-floatOff.dy;
+    floatOff={dx:floatPos.x-floatBase.x,dy:floatPos.y-floatBase.y};
   }
 });
 onCanvas('dblclick',e=>{
@@ -12843,9 +13079,19 @@ function aufgCtx(){
   const belegt=(c,pn)=>state.wires.some(w=>(w.a.c===c.id&&w.a.p===pn)||(w.b.c===c.id&&w.b.p===pn));
   const anZyl=(c,pn)=>zyl().some(z=>DEFS.zylinder.ports(z.cfg).some(p=>verb(nk(c.id,pn),nk(z.id,p.n))));
   const hand=()=>cs.filter(c=>c.type==='ventil'&&['L','R'].some(sd=>sideActs(c,sd).some(k=>MANUAL.has(k))));
+  /* Ein Impulsventil ist bistabil: zwei Stellungen, an beiden Seiten eine
+     Betaetigung, an keiner eine Feder — dann bleibt es stehen, wo es hingeschaltet
+     wurde. Womit betaetigt wird, gehoert nicht zur Sache: pneumatisch vorgesteuert,
+     von Hand oder von einer Magnetspule. Hier stand frueher hasPilot(), das nur die
+     pneumatische Vorsteuerung kennt — damit war ausgerechnet das elektrische
+     Impulsventil nie zu erfuellen, obwohl die Aufgaben 25 und 29 es ausdruecklich
+     mit zwei Magnetspulen verlangen. */
+  const betaetigt=a=>(a||[]).some(k=>k&&k!=='none'&&k!=='feder');
   const impuls=()=>cs.filter(c=>c.type==='ventil'&&c.cfg.pos===2
-    &&hasPilot(sideActs(c,'L'))&&hasPilot(sideActs(c,'R'))
+    &&betaetigt(sideActs(c,'L'))&&betaetigt(sideActs(c,'R'))
     &&!sideActs(c,'L').includes('feder')&&!sideActs(c,'R').includes('feder'));
+  /* Wo eine Aufgabe ausdruecklich die pneumatische Vorsteuerung verlangt */
+  const impulsVorg=()=>impuls().filter(v=>hasPilot(sideActs(v,'L'))&&hasPilot(sideActs(v,'R')));
   const dros=()=>{
     const out=[];
     for(const d of cs){
@@ -12921,17 +13167,31 @@ function aufgCtx(){
   /* Zwei Schaltglieder nebeneinander: oben wie unten am selben Punkt */
   const parallel=(a,b)=>!!a&&!!b&&a!==b&&
     verb(nk(a.id,eOben(a)),nk(b.id,eOben(b)))&&verb(nk(a.id,eUnten(a)),nk(b.id,eUnten(b)));
+  /* Haengt dieser Verbraucher an diesem Punkt? Einer seiner beiden Anschluesse
+     liegt im selben Netz, der andere nicht. Welcher von beiden es ist, haengt
+     allein daran, wie herum das Symbol gedreht wurde — fuer die Frage „haengt
+     er dort" sagt das nichts. Die Simulation sieht es genauso: sie laesst einen
+     Verbraucher in beiden Lagen brennen. Liegen beide Anschluesse im selben
+     Netz, ist er kurzgeschlossen und haengt eben nicht dort. */
+  /* Eine Versorgungsschiene zaehlt nicht als Anschlusspunkt: an 24 V und an 0 V
+     haengt jeder Verbraucher, das sagt ueber kein einzelnes Schaltglied etwas. */
+  const schiene=pk=>cs.some(q=>q.type==='klemme'&&verb(nk(q.id,'1'),pk));
+  const haengtAn=(pk,l)=>{
+    if(!l||schiene(pk))return false;
+    const a=verb(pk,nk(l.id,'A1')),b=verb(pk,nk(l.id,'A2'));
+    return(a||b)&&!(a&&b);
+  };
   /* Ein Schaltglied speist einen Verbraucher (Spule, Relais, Leuchte) */
-  const speist=(k,l)=>!!k&&!!l&&verb(nk(k.id,eUnten(k)),nk(l.id,'A1'));
+  const speist=(k,l)=>!!k&&haengtAn(nk(k.id,eUnten(k)),l);
   const amPlus=c=>cs.some(q=>q.type==='klemme'&&((q.cfg&&q.cfg.pol)||'24')==='24'&&
     verb(nk(q.id,'1'),nk(c.id,eOben(c))));
   const amMinus=l=>cs.some(q=>q.type==='klemme'&&q.cfg&&q.cfg.pol==='0'&&
     verb(nk(q.id,'1'),nk(l.id,'A2')));
   const klemmenDa=()=>cs.some(c=>c.type==='klemme'&&((c.cfg&&c.cfg.pol)||'24')==='24')&&
     cs.some(c=>c.type==='klemme'&&c.cfg&&c.cfg.pol==='0');
-  return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt,
+  return{cs,verb,weg,typ,zyl,zylDW,ven,belegt,anZyl,hand,impuls,impulsVorg,dros,geber,gebVen,ev,druck,hub,muster,halt,ohneQuelle,akt:simLog.akt,
     stromAn,eOben,eUnten,eschalt,relais,kont,spulen,spuleVen,magVen,egeb,eglied,last,
-    reihe,parallel,speist,amPlus,amMinus,klemmenDa};
+    reihe,parallel,haengtAn,speist,amPlus,amMinus,klemmenDa};
 }
 const AUFG=[
 {g:'Stufe 1 — Geschwindigkeit und Kraft beherrschen',a:[
@@ -12982,7 +13242,7 @@ const AUFG=[
  {n:6,t:'Impulsventil statt Federrückstellung',
   x:'Ersetze das federrückgestellte 5/2-Ventil durch ein Impulsventil mit zwei Tastern. Lass die Simulation laufen und lass beide Taster los.',
   w:'Der Unterschied zwischen Tast- und Speicherverhalten — das Impulsventil behält seine Stellung.',
-  pr:[{t:'Ein 5/2-Impulsventil (beidseitig vorgesteuert, ohne Feder)',f:S=>S.impuls().some(v=>v.cfg.pc===5)},
+  pr:[{t:'Ein 5/2-Impulsventil (beidseitig vorgesteuert, ohne Feder)',f:S=>S.impulsVorg().some(v=>v.cfg.pc===5)},
       {t:'Zwei handbetätigte Ventile liegen im Plan',f:S=>S.hand().length>=2},
       {t:'Der Zylinder ist aus- und wieder eingefahren',f:S=>S.muster('A+A-')},
       {t:'Nach dem Loslassen bleibt die Stellung erhalten — beobachtet',man:1}]},
@@ -13168,7 +13428,10 @@ const AUFG=[
        f:S=>S.eglied().some(c=>{
          if(((c.cfg&&c.cfg.art)||'')!=='wechsler')return false;
          const K=kontNums('wechsler',c.type==='ekontakt'?((c.cfg&&c.cfg.bahn)||1):0);
-         return K.o.every(p=>S.typ('elampe').some(l=>S.verb(nk(c.id,p),nk(l.id,'A1'))));})},
+         const an=p=>S.typ('elampe').filter(l=>S.haengtAn(nk(c.id,p),l));
+         const a=an(K.o[0]),b=an(K.o[1]);
+         /* an jedem festen Anschluss eine — und nicht zweimal dieselbe */
+         return a.length>0&&b.length>0&&(a.length>1||b.length>1||a[0]!==b[0]);})},
       {t:'Eine Leuchte hat im Versuch gebrannt',f:S=>S.typ('elampe').some(S.stromAn)},
       {t:'Beobachtet: es brennt immer genau eine',man:1}]}
 ]},
@@ -14704,6 +14967,10 @@ window.addEventListener('pointermove',e=>{
   }
   const d=docks[dockDrag.id];
   d.x=e.clientX-dockDrag.dx;d.y=e.clientY-dockDrag.dy;
+  /* Am Bildschirmrand gleich auf den Platz zurueckschreiben, der auch gezeigt wird:
+     sonst waechst der Wert ins Leere weiter und das Fenster folgt der Maus beim
+     Zurueckziehen erst nach einem ganzen Stueck wieder. */
+  {const b=dockFreiMasse(d);d.x=b.x;d.y=b.y;}
   dockPlatz();
   dockVorschau(dockZoneUnter(e.clientX,e.clientY));
 });
@@ -15006,5 +15273,189 @@ applyMode();
 applySpeed();
 applyView();
 render();renderProps();
-window.addEventListener('resize',()=>{applyView();positionFrmBar();});
+
+/* ================= Mit dem Finger bedienen =================
+   Am Schreibtisch gibt es ein Mausrad und eine mittlere Taste - auf einem Handy
+   nicht. Deshalb hier: zwei Finger ziehen den Massstab und schieben zugleich das
+   Blatt, ein Finger auf freier Flaeche schiebt es ebenfalls. Auf einem Bauteil
+   bleibt der eine Finger, was er war: anfassen und verschieben.
+   Gezoomt und geschoben wird nicht in eigenen Feldern, sondern in denselben, die
+   Mausrad und Mitteltaste benutzen (`view` und `pan`) - so kann nichts
+   auseinanderlaufen. */
+(function(){
+  if(!window.PointerEvent)return;
+  const FING=new Map();
+  let griff=null,einz=null,sperre=false;
+  /* Alles, was man unmittelbar anfassen kann - dort schiebt ein Finger nicht das Blatt */
+  const FEST='[data-comp],[data-wire],[data-frame],[data-fgrip],[data-lbl-comp],'+
+    '.port,.phit,.wirehit,.pgrip,.fgrip,.wslbl,.gmark,.bwarn,.binfo,.kbadge,.linkmark';
+  const aufEtwas=e=>!!(e.target.closest&&e.target.closest(FEST));
+  const werkzeugAn=()=>!!(placing||placingSnip||pending||wsdPick||wsdStartPick);
+  const punkte=()=>Array.from(FING.values());
+  function mitte(){
+    const a=punkte();let x=0,y=0;
+    for(const q of a){x+=q.x;y+=q.y;}
+    return{x:x/a.length,y:y/a.length};
+  }
+  function spanne(){
+    const a=punkte();
+    return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  }
+  function planPkt(sv,cx,cy){
+    const m=sv.getScreenCTM();
+    if(!m)return{x:0,y:0};
+    const q=sv.createSVGPoint();q.x=cx;q.y=cy;
+    return q.matrixTransform(m.inverse());
+  }
+  /* Was der erste Finger angefangen hatte, gilt nicht mehr, sobald der zweite kommt */
+  function abbrechen(){
+    drag=null;band=null;wdrag=null;ldrag=null;fdrag=null;pgrip=null;fgrip=null;hdrag=null;
+  }
+  for(const sv of[svgP,svgE,svgG]){
+    const nr=(sv===svgG)?2:((sv===svgE)?1:0);
+    sv.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse')return;
+      usePane(nr);
+      FING.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(FING.size>=2){
+        abbrechen();pan=null;einz=null;sperre=true;
+        griff={d:Math.max(1,spanne()),m:mitte()};
+        e.preventDefault();e.stopPropagation();
+        return;
+      }
+      einz={id:e.pointerId,x:e.clientX,y:e.clientY,los:false,
+        frei:!aufEtwas(e)&&!werkzeugAn()&&!(simOn&&activeTab===simTabIdx)};
+    },{capture:true,passive:false});
+
+    sv.addEventListener('pointermove',function(e){
+      if(e.pointerType==='mouse')return;
+      const f=FING.get(e.pointerId);
+      if(f){f.x=e.clientX;f.y=e.clientY;}
+      if(griff&&FING.size>=2){
+        usePane(nr);
+        const d=Math.max(1,spanne()),m=mitte();
+        /* Massstab: der Punkt unter der Fingermitte bleibt liegen */
+        const a=planPkt(sv,m.x,m.y);
+        const nw=Math.max(symMode?6:250,Math.min(9000,view.w*griff.d/d));
+        const k=nw/view.w;
+        view.x=a.x-(a.x-view.x)*k;
+        view.y=a.y-(a.y-view.y)*k;
+        view.w=nw;view.h=view.h*k;
+        applyView();
+        /* und danach das blosse Wandern der Fingermitte */
+        const ctm=sv.getScreenCTM();
+        const sc=(ctm&&ctm.a)?1/ctm.a:1;
+        view.x-=(m.x-griff.m.x)*sc;
+        view.y-=(m.y-griff.m.y)*sc;
+        applyView();
+        griff.d=d;griff.m=m;
+        e.preventDefault();e.stopPropagation();
+        return;
+      }
+      if(sperre){e.preventDefault();e.stopPropagation();return;}
+      /* Ein Finger auf freier Flaeche: erst ab einem Stueck Weg wird daraus ein
+         Schieben - sonst waere jedes Antippen schon eines. */
+      if(einz&&einz.frei&&!einz.los&&e.pointerId===einz.id&&!pan){
+        if(Math.hypot(e.clientX-einz.x,e.clientY-einz.y)>10){
+          usePane(nr);abbrechen();
+          const ctm=sv.getScreenCTM();
+          pan={mx:einz.x,my:einz.y,vx:view.x,vy:view.y,sc:(ctm&&ctm.a)?1/ctm.a:1};
+          einz.los=true;
+        }
+      }
+    },{capture:true,passive:false});
+
+    const weg=function(e){
+      if(e.pointerType==='mouse')return;
+      FING.delete(e.pointerId);
+      if(FING.size<2)griff=null;
+      if(!FING.size){sperre=false;einz=null;}
+    };
+    sv.addEventListener('pointerup',weg,{capture:true});
+    sv.addEventListener('pointercancel',weg,{capture:true});
+  }
+})();
+
+/* ================= Untere Leiste auf dem Handy =================
+   Baukasten und Aufgaben fahren als Schublade herein, dazwischen steht fuer jeden
+   offenen Plan ein Knopf. Umgeschaltet wird ueber `planVoll` - dasselbe Feld, das
+   am Schreibtisch der Knopf "nur diesen Plan" setzt. Dadurch gibt es keine zweite
+   Aufteilung, die auseinanderlaufen koennte. */
+/* Steht erst am Ende des Blocks auf wahr. Davor ruft applySplit() die Leiste nicht
+   auf - ihre Konstanten gibt es dann noch nicht. */
+var handyBereit=false;
+const handyAn=()=>matchMedia('(max-width:860px)').matches;
+const HPLANKURZ={p:'Pneumatik',e:'Strom',w:'Diagramm',g:'GRAFCET'};
+/* Am Schreibtisch sagt `.open`, ob die rechte Leiste steht. Auf dem Handy ist das
+   etwas anderes: dort liegt sie als Schublade ueber dem Plan und soll nur kommen,
+   wenn jemand sie holt. Darum ein eigener Schalter - der Inhalt der Leiste bleibt
+   davon unberuehrt, und am Schreibtisch aendert sich nichts. */
+const rbarAuf=()=>document.body.classList.contains('rbarauf');
+function rbarSchub(auf){
+  document.body.classList.toggle('rbarauf',auf);
+  if(auf){
+    document.body.classList.remove('palauf');
+    if(!el('rbar').classList.contains('open'))rShow('aufg');
+  }
+  handyBar();
+}
+function palSchub(auf){
+  document.body.classList.toggle('palauf',auf);
+  if(auf)document.body.classList.remove('rbarauf');
+  handyBar();
+}
+let hbarLauf=false;
+function handyBar(){
+  const bar=el('handybar');
+  if(!bar||hbarLauf)return;
+  if(!handyAn()){bar.innerHTML='';return;}
+  hbarLauf=true;
+  try{handyBarBau(bar);}finally{hbarLauf=false;}
+}
+function handyBarBau(bar){
+  const offen=['p','e','w','g'].filter(planAuf);
+  /* Auf dem Handy ist immer genau ein Plan zu sehen - steht keiner im Vollbild,
+     waehlt die Leiste den ersten. */
+  if(!planVoll||!planAuf(planVoll)){planVoll=offen[0]||'p';applySplit();}
+  let h='<button data-h="pal" class="'+(document.body.classList.contains('palauf')?'an':'')+
+    '"><span class="hsym">+</span>Bauteile</button>';
+  for(const q of offen)
+    h+='<button data-h="plan" data-p="'+q+'" class="'+(planVoll===q?'an':'')+
+       '"><span class="hsym">'+q.toUpperCase()+'</span>'+HPLANKURZ[q]+'</button>';
+  h+='<button data-h="aufg" class="'+(rbarAuf()?'an':'')+
+    '"><span class="hsym">!</span>Aufgaben</button>';
+  bar.innerHTML=h;
+}
+el('handybar').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('button[data-h]');
+  if(!b)return;
+  const k=b.dataset.h;
+  if(k==='pal')palSchub(!document.body.classList.contains('palauf'));
+  else if(k==='aufg')rbarSchub(!rbarAuf());
+  else if(k==='plan'){
+    const q=b.dataset.p;
+    planVoll=q;
+    if(q!=='w'){usePane(q==='g'?2:(q==='e'?1:0));setActivePane(curPane);}
+    document.body.classList.remove('palauf','rbarauf');
+    applySplit();applyView();render();positionFrmBar();handyBar();
+  }
+});
+/* Der dunkle Schirm hinter einer Schublade schliesst sie */
+el('hschirm').addEventListener('click',()=>{
+  document.body.classList.remove('palauf','rbarauf');
+  handyBar();
+});
+/* Ein Bauteil aus dem Baukasten gewaehlt: die Schublade muss weg, sonst ist die
+   Flaeche, auf die es soll, verdeckt. */
+el('palParts').addEventListener('click',e=>{
+  if(handyAn()&&e.target.closest&&e.target.closest('.pal'))palSchub(false);
+},true);
+matchMedia('(max-width:860px)').addEventListener('change',()=>{
+  if(!handyAn()){document.body.classList.remove('palauf','rbarauf');planVoll=null;applySplit();}
+  handyBar();applyView();render();
+});
+handyBereit=true;
+handyBar();
+
+window.addEventListener('resize',()=>{applyView();positionFrmBar();handyBar();});
 </script>
