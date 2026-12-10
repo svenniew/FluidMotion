@@ -1,0 +1,374 @@
+{
+ "comps": [
+  {
+   "id": 1,
+   "type": "zylinder",
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "cfg": {
+    "typ": "doppelt",
+    "daempf": "keine",
+    "einstellbar": false,
+    "mindruck": 0.5,
+    "kb": ""
+   },
+   "label": "-MM1"
+  },
+  {
+   "id": 2,
+   "type": "quelle",
+   "x": 0,
+   "y": 900,
+   "rot": 0,
+   "cfg": {
+    "druck": 6
+   },
+   "label": "-GQA1"
+  },
+  {
+   "id": 3,
+   "type": "rollentaster",
+   "x": 72,
+   "y": -16,
+   "rot": 0,
+   "cfg": {
+    "target": 1,
+    "mode": "ein"
+   },
+   "label": "-BG1"
+  },
+  {
+   "id": 4,
+   "type": "rollentaster",
+   "x": 128,
+   "y": -16,
+   "rot": 0,
+   "cfg": {
+    "target": 1,
+    "mode": "aus"
+   },
+   "label": "-BG2"
+  },
+  {
+   "id": 5,
+   "type": "stoesseltaster",
+   "x": -160,
+   "y": -16,
+   "rot": 0,
+   "cfg": {
+    "target": "andere",
+    "mode": "aus"
+   },
+   "label": "-BG3"
+  },
+  {
+   "id": 6,
+   "type": "ventil",
+   "x": 0,
+   "y": 600,
+   "rot": 0,
+   "cfg": {
+    "pos": 2,
+    "pc": 5,
+    "rest": 0,
+    "patterns": [
+     "a",
+     "b"
+    ],
+    "actL": [
+     "magnet",
+     "none"
+    ],
+    "actR": [
+     "magnet",
+     "none"
+    ]
+   },
+   "label": "-QM1"
+  },
+  {
+   "id": 7,
+   "type": "ventil",
+   "x": -300,
+   "y": 600,
+   "rot": 0,
+   "cfg": {
+    "pos": 2,
+    "pc": 3,
+    "rest": 1,
+    "patterns": [
+     "a",
+     "b"
+    ],
+    "actL": [
+     "knopf",
+     "none"
+    ],
+    "actR": [
+     "feder",
+     "none"
+    ]
+   },
+   "label": "-SJ1"
+  },
+  {
+   "id": 8,
+   "type": "gschritt",
+   "x": 900,
+   "y": 60,
+   "rot": 0,
+   "cfg": {
+    "nr": 0,
+    "start": true
+   },
+   "label": "",
+   "gr": true
+  },
+  {
+   "id": 9,
+   "type": "gtrans",
+   "x": 900,
+   "y": 160,
+   "rot": 0,
+   "cfg": {
+    "bed": "-SJ1 · -BG1 · -BG3"
+   },
+   "label": "",
+   "gr": true
+  },
+  {
+   "id": 10,
+   "type": "gschritt",
+   "x": 900,
+   "y": 260,
+   "rot": 0,
+   "cfg": {
+    "nr": 1,
+    "start": false
+   },
+   "label": "",
+   "gr": true
+  },
+  {
+   "id": 11,
+   "type": "gaktion",
+   "x": 960,
+   "y": 260,
+   "rot": 0,
+   "cfg": {
+    "text": "-QM1-14",
+    "art": "kont",
+    "zeit": "5s",
+    "bed": ""
+   },
+   "label": "",
+   "gr": true
+  },
+  {
+   "id": 12,
+   "type": "gtrans",
+   "x": 900,
+   "y": 360,
+   "rot": 0,
+   "cfg": {
+    "bed": "-BG2 + -̅B̅G̅3̅"
+   },
+   "label": "",
+   "gr": true
+  },
+  {
+   "id": 13,
+   "type": "gschritt",
+   "x": 900,
+   "y": 460,
+   "rot": 0,
+   "cfg": {
+    "nr": 2,
+    "start": false
+   },
+   "label": "",
+   "gr": true
+  },
+  {
+   "id": 14,
+   "type": "gaktion",
+   "x": 960,
+   "y": 460,
+   "rot": 0,
+   "cfg": {
+    "text": "-QM1-12",
+    "art": "bed",
+    "zeit": "5s",
+    "bed": "2s/X2 + -̅B̅G̅3̅"
+   },
+   "label": "",
+   "gr": true
+  },
+  {
+   "id": 15,
+   "type": "gtrans",
+   "x": 900,
+   "y": 560,
+   "rot": 0,
+   "cfg": {
+    "bed": "-BG1"
+   },
+   "label": "",
+   "gr": true
+  }
+ ],
+ "wires": [
+  {
+   "id": 16,
+   "a": {
+    "c": 8,
+    "p": "2"
+   },
+   "b": {
+    "c": 9,
+    "p": "1"
+   }
+  },
+  {
+   "id": 17,
+   "a": {
+    "c": 9,
+    "p": "2"
+   },
+   "b": {
+    "c": 10,
+    "p": "1"
+   }
+  },
+  {
+   "id": 18,
+   "a": {
+    "c": 10,
+    "p": "3"
+   },
+   "b": {
+    "c": 11,
+    "p": "1"
+   }
+  },
+  {
+   "id": 19,
+   "a": {
+    "c": 10,
+    "p": "2"
+   },
+   "b": {
+    "c": 12,
+    "p": "1"
+   }
+  },
+  {
+   "id": 20,
+   "a": {
+    "c": 12,
+    "p": "2"
+   },
+   "b": {
+    "c": 13,
+    "p": "1"
+   }
+  },
+  {
+   "id": 21,
+   "a": {
+    "c": 13,
+    "p": "3"
+   },
+   "b": {
+    "c": 14,
+    "p": "1"
+   }
+  },
+  {
+   "id": 22,
+   "a": {
+    "c": 13,
+    "p": "2"
+   },
+   "b": {
+    "c": 15,
+    "p": "1"
+   }
+  },
+  {
+   "id": 23,
+   "a": {
+    "c": 15,
+    "p": "2"
+   },
+   "b": {
+    "c": 8,
+    "p": "1"
+   },
+   "via": [
+    {
+     "x": 900,
+     "y": 620
+    },
+    {
+     "x": 790,
+     "y": 620
+    },
+    {
+     "x": 790,
+     "y": 20
+    },
+    {
+     "x": 900,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "a": {
+    "c": 2,
+    "p": "1"
+   },
+   "b": {
+    "c": 6,
+    "p": "1"
+   }
+  },
+  {
+   "id": 25,
+   "a": {
+    "c": 6,
+    "p": "4"
+   },
+   "b": {
+    "c": 1,
+    "p": "1"
+   }
+  },
+  {
+   "id": 26,
+   "a": {
+    "c": 6,
+    "p": "2"
+   },
+   "b": {
+    "c": 1,
+    "p": "2"
+   }
+  },
+  {
+   "id": 27,
+   "a": {
+    "c": 2,
+    "p": "1"
+   },
+   "b": {
+    "c": 7,
+    "p": "1"
+   }
+  }
+ ],
+ "nextId": 25
+}

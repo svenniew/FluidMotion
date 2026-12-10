@@ -1,4 +1,8 @@
+<!DOCTYPE html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
 <title>FluidMotion Editor</title>
 <style>
 :root{
@@ -1111,9 +1115,80 @@ g.comp{cursor:move}
   #printArea svg{width:100%;height:100vh;display:block;break-after:page;page-break-after:always}
   #printArea svg:last-child{break-after:auto;page-break-after:auto}
 }
+/* ================= Handy und Tablet =================
+   Am Schreibtisch liegen die Plaene nebeneinander, links der Baukasten, rechts die
+   Aufgaben. Auf einem Handy ist dafuer kein Platz: dort steht immer genau ein Plan
+   im Bild, Baukasten und Aufgaben fahren als Schublade von unten herein, und unten
+   laeuft eine Leiste mit, ueber die man zwischen den Plaenen wechselt. */
+#handybar{display:none}
+#hschirm{display:none}
+@media (max-width:860px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+  #tabbar{grid-column:1;grid-row:1;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #tabbar::-webkit-scrollbar{display:none}
+  #tabbar>*{flex-shrink:0}
+  #mid{grid-column:1;grid-row:2;min-width:0}
+  /* Baukasten und Aufgabenleiste werden zu Schubladen von unten. Sie liegen immer
+     im Aufbau — nur verschoben —, sonst gaebe es nichts zu gleiten. */
+  #palette{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:min(70vh,560px);
+    z-index:60;border-right:none;border-top:1px solid var(--border);
+    border-radius:16px 16px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.34);
+    transform:translateY(103%);transition:transform .22s ease;
+    padding-bottom:env(safe-area-inset-bottom,0)}
+  body.palauf #palette{transform:none}
+  #rbar{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto!important;height:min(70vh,560px);
+    z-index:61;display:flex;border-left:none;border-top:1px solid var(--border);
+    border-radius:16px 16px 0 0;box-shadow:0 -12px 34px rgba(0,0,0,.34);
+    transform:translateY(103%);transition:transform .22s ease;
+    padding-bottom:env(safe-area-inset-bottom,0)}
+  body.rbarauf #rbar{transform:none}
+  /* Die Griffe zum Breiterziehen haben auf dem Handy keinen Sinn */
+  #palGrip,#rGrip{display:none}
+  /* Ein Streifen oben an der Schublade sagt, dass sie sich wegwischen laesst */
+  #palette::before,#rbar::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;
+    margin-left:-20px;border-radius:2px;background:var(--muted);opacity:.5;z-index:2}
+  #palParts,#rbody{padding-top:14px}
+  #hschirm{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.38);
+    opacity:0;pointer-events:none;transition:opacity .22s ease}
+  body.palauf #hschirm,body.rbaroffen #hschirm{opacity:1;pointer-events:auto}
+  /* Untere Leiste: Baukasten, Planwechsel, Aufgaben */
+  #handybar{display:flex;grid-column:1;grid-row:3;z-index:50;align-items:stretch;gap:2px;
+    background:var(--panel);border-top:1px solid var(--border);padding:4px 4px;
+    padding-bottom:calc(4px + env(safe-area-inset-bottom,0))}
+  #handybar button{flex:1 1 0;min-width:0;min-height:46px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;border:1px solid transparent;
+    border-radius:9px;background:transparent;color:var(--text);font:600 11px system-ui,sans-serif;
+    padding:2px 1px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #handybar button.an{background:var(--bg);border-color:var(--accent);color:var(--accent)}
+  #handybar button:disabled{opacity:.35}
+  #handybar .hsym{font-size:16px;line-height:1}
+  /* Schwebende Fenster werden auf dem Handy zu Blaettern ueber der ganzen Breite */
+  #float,#symed{left:8px!important;right:8px!important;width:auto!important;max-width:none!important;
+    top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0))!important;
+    max-height:62vh;overflow:auto;z-index:62}
+  #layMenu{left:8px!important;right:8px!important;width:auto!important}
+  .panetag{font-size:11px}
+  #tabbar>button{min-height:38px;min-width:38px}
+  .pal{min-height:44px;display:flex;align-items:center}
+  #svg,#svgE,#svgG,#svgW{touch-action:none;-webkit-user-select:none;user-select:none}
+  body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+}
+/* Mit dem Finger bedient: groessere Tippflaechen, kein Schweben, keine Browsergesten
+   auf der Zeichenflaeche. */
+@media (pointer:coarse){
+  #tabbar>button{min-height:40px;min-width:40px}
+  .pal{min-height:44px;display:flex;align-items:center}
+  #handybar button,#palette button,#rbar button{touch-action:manipulation}
+  #svg,#svgE,#svgG,#svgW{touch-action:none;-webkit-user-select:none;user-select:none}
+  body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  .port.phit{r:12}
+  .wirehit{stroke-width:22}
+}
 </style>
 
 <div id="tabbar"></div>
+<div id="hschirm"></div>
 <div id="palette">
   <div id="palParts">
   <div id="simBox" class="dock dockpanel">
@@ -1368,6 +1443,7 @@ g.comp{cursor:move}
 
 
 
+<div id="handybar"></div>
 <script>
 'use strict';
 /* App-Icon (Favicon + Manifest): das Zeichen der Marke — ein F und ein M,
@@ -10962,6 +11038,7 @@ function applySplit(){
      an der Aufteilung. */
   el('paneW').classList.toggle('amrand',amRechtsRand('w',liste));
   renderPaneHeads();
+  if(handyBereit)handyBar();
   griffeSetz();
 }
 /* Wo sitzt die Marke eines waagerechten Trenners? In der Mitte dessen, was man von
@@ -15196,5 +15273,189 @@ applyMode();
 applySpeed();
 applyView();
 render();renderProps();
-window.addEventListener('resize',()=>{applyView();positionFrmBar();});
+
+/* ================= Mit dem Finger bedienen =================
+   Am Schreibtisch gibt es ein Mausrad und eine mittlere Taste - auf einem Handy
+   nicht. Deshalb hier: zwei Finger ziehen den Massstab und schieben zugleich das
+   Blatt, ein Finger auf freier Flaeche schiebt es ebenfalls. Auf einem Bauteil
+   bleibt der eine Finger, was er war: anfassen und verschieben.
+   Gezoomt und geschoben wird nicht in eigenen Feldern, sondern in denselben, die
+   Mausrad und Mitteltaste benutzen (`view` und `pan`) - so kann nichts
+   auseinanderlaufen. */
+(function(){
+  if(!window.PointerEvent)return;
+  const FING=new Map();
+  let griff=null,einz=null,sperre=false;
+  /* Alles, was man unmittelbar anfassen kann - dort schiebt ein Finger nicht das Blatt */
+  const FEST='[data-comp],[data-wire],[data-frame],[data-fgrip],[data-lbl-comp],'+
+    '.port,.phit,.wirehit,.pgrip,.fgrip,.wslbl,.gmark,.bwarn,.binfo,.kbadge,.linkmark';
+  const aufEtwas=e=>!!(e.target.closest&&e.target.closest(FEST));
+  const werkzeugAn=()=>!!(placing||placingSnip||pending||wsdPick||wsdStartPick);
+  const punkte=()=>Array.from(FING.values());
+  function mitte(){
+    const a=punkte();let x=0,y=0;
+    for(const q of a){x+=q.x;y+=q.y;}
+    return{x:x/a.length,y:y/a.length};
+  }
+  function spanne(){
+    const a=punkte();
+    return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  }
+  function planPkt(sv,cx,cy){
+    const m=sv.getScreenCTM();
+    if(!m)return{x:0,y:0};
+    const q=sv.createSVGPoint();q.x=cx;q.y=cy;
+    return q.matrixTransform(m.inverse());
+  }
+  /* Was der erste Finger angefangen hatte, gilt nicht mehr, sobald der zweite kommt */
+  function abbrechen(){
+    drag=null;band=null;wdrag=null;ldrag=null;fdrag=null;pgrip=null;fgrip=null;hdrag=null;
+  }
+  for(const sv of[svgP,svgE,svgG]){
+    const nr=(sv===svgG)?2:((sv===svgE)?1:0);
+    sv.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse')return;
+      usePane(nr);
+      FING.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(FING.size>=2){
+        abbrechen();pan=null;einz=null;sperre=true;
+        griff={d:Math.max(1,spanne()),m:mitte()};
+        e.preventDefault();e.stopPropagation();
+        return;
+      }
+      einz={id:e.pointerId,x:e.clientX,y:e.clientY,los:false,
+        frei:!aufEtwas(e)&&!werkzeugAn()&&!(simOn&&activeTab===simTabIdx)};
+    },{capture:true,passive:false});
+
+    sv.addEventListener('pointermove',function(e){
+      if(e.pointerType==='mouse')return;
+      const f=FING.get(e.pointerId);
+      if(f){f.x=e.clientX;f.y=e.clientY;}
+      if(griff&&FING.size>=2){
+        usePane(nr);
+        const d=Math.max(1,spanne()),m=mitte();
+        /* Massstab: der Punkt unter der Fingermitte bleibt liegen */
+        const a=planPkt(sv,m.x,m.y);
+        const nw=Math.max(symMode?6:250,Math.min(9000,view.w*griff.d/d));
+        const k=nw/view.w;
+        view.x=a.x-(a.x-view.x)*k;
+        view.y=a.y-(a.y-view.y)*k;
+        view.w=nw;view.h=view.h*k;
+        applyView();
+        /* und danach das blosse Wandern der Fingermitte */
+        const ctm=sv.getScreenCTM();
+        const sc=(ctm&&ctm.a)?1/ctm.a:1;
+        view.x-=(m.x-griff.m.x)*sc;
+        view.y-=(m.y-griff.m.y)*sc;
+        applyView();
+        griff.d=d;griff.m=m;
+        e.preventDefault();e.stopPropagation();
+        return;
+      }
+      if(sperre){e.preventDefault();e.stopPropagation();return;}
+      /* Ein Finger auf freier Flaeche: erst ab einem Stueck Weg wird daraus ein
+         Schieben - sonst waere jedes Antippen schon eines. */
+      if(einz&&einz.frei&&!einz.los&&e.pointerId===einz.id&&!pan){
+        if(Math.hypot(e.clientX-einz.x,e.clientY-einz.y)>10){
+          usePane(nr);abbrechen();
+          const ctm=sv.getScreenCTM();
+          pan={mx:einz.x,my:einz.y,vx:view.x,vy:view.y,sc:(ctm&&ctm.a)?1/ctm.a:1};
+          einz.los=true;
+        }
+      }
+    },{capture:true,passive:false});
+
+    const weg=function(e){
+      if(e.pointerType==='mouse')return;
+      FING.delete(e.pointerId);
+      if(FING.size<2)griff=null;
+      if(!FING.size){sperre=false;einz=null;}
+    };
+    sv.addEventListener('pointerup',weg,{capture:true});
+    sv.addEventListener('pointercancel',weg,{capture:true});
+  }
+})();
+
+/* ================= Untere Leiste auf dem Handy =================
+   Baukasten und Aufgaben fahren als Schublade herein, dazwischen steht fuer jeden
+   offenen Plan ein Knopf. Umgeschaltet wird ueber `planVoll` - dasselbe Feld, das
+   am Schreibtisch der Knopf "nur diesen Plan" setzt. Dadurch gibt es keine zweite
+   Aufteilung, die auseinanderlaufen koennte. */
+/* Steht erst am Ende des Blocks auf wahr. Davor ruft applySplit() die Leiste nicht
+   auf - ihre Konstanten gibt es dann noch nicht. */
+var handyBereit=false;
+const handyAn=()=>matchMedia('(max-width:860px)').matches;
+const HPLANKURZ={p:'Pneumatik',e:'Strom',w:'Diagramm',g:'GRAFCET'};
+/* Am Schreibtisch sagt `.open`, ob die rechte Leiste steht. Auf dem Handy ist das
+   etwas anderes: dort liegt sie als Schublade ueber dem Plan und soll nur kommen,
+   wenn jemand sie holt. Darum ein eigener Schalter - der Inhalt der Leiste bleibt
+   davon unberuehrt, und am Schreibtisch aendert sich nichts. */
+const rbarAuf=()=>document.body.classList.contains('rbarauf');
+function rbarSchub(auf){
+  document.body.classList.toggle('rbarauf',auf);
+  if(auf){
+    document.body.classList.remove('palauf');
+    if(!el('rbar').classList.contains('open'))rShow('aufg');
+  }
+  handyBar();
+}
+function palSchub(auf){
+  document.body.classList.toggle('palauf',auf);
+  if(auf)document.body.classList.remove('rbarauf');
+  handyBar();
+}
+let hbarLauf=false;
+function handyBar(){
+  const bar=el('handybar');
+  if(!bar||hbarLauf)return;
+  if(!handyAn()){bar.innerHTML='';return;}
+  hbarLauf=true;
+  try{handyBarBau(bar);}finally{hbarLauf=false;}
+}
+function handyBarBau(bar){
+  const offen=['p','e','w','g'].filter(planAuf);
+  /* Auf dem Handy ist immer genau ein Plan zu sehen - steht keiner im Vollbild,
+     waehlt die Leiste den ersten. */
+  if(!planVoll||!planAuf(planVoll)){planVoll=offen[0]||'p';applySplit();}
+  let h='<button data-h="pal" class="'+(document.body.classList.contains('palauf')?'an':'')+
+    '"><span class="hsym">+</span>Bauteile</button>';
+  for(const q of offen)
+    h+='<button data-h="plan" data-p="'+q+'" class="'+(planVoll===q?'an':'')+
+       '"><span class="hsym">'+q.toUpperCase()+'</span>'+HPLANKURZ[q]+'</button>';
+  h+='<button data-h="aufg" class="'+(rbarAuf()?'an':'')+
+    '"><span class="hsym">!</span>Aufgaben</button>';
+  bar.innerHTML=h;
+}
+el('handybar').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('button[data-h]');
+  if(!b)return;
+  const k=b.dataset.h;
+  if(k==='pal')palSchub(!document.body.classList.contains('palauf'));
+  else if(k==='aufg')rbarSchub(!rbarAuf());
+  else if(k==='plan'){
+    const q=b.dataset.p;
+    planVoll=q;
+    if(q!=='w'){usePane(q==='g'?2:(q==='e'?1:0));setActivePane(curPane);}
+    document.body.classList.remove('palauf','rbarauf');
+    applySplit();applyView();render();positionFrmBar();handyBar();
+  }
+});
+/* Der dunkle Schirm hinter einer Schublade schliesst sie */
+el('hschirm').addEventListener('click',()=>{
+  document.body.classList.remove('palauf','rbarauf');
+  handyBar();
+});
+/* Ein Bauteil aus dem Baukasten gewaehlt: die Schublade muss weg, sonst ist die
+   Flaeche, auf die es soll, verdeckt. */
+el('palParts').addEventListener('click',e=>{
+  if(handyAn()&&e.target.closest&&e.target.closest('.pal'))palSchub(false);
+},true);
+matchMedia('(max-width:860px)').addEventListener('change',()=>{
+  if(!handyAn()){document.body.classList.remove('palauf','rbarauf');planVoll=null;applySplit();}
+  handyBar();applyView();render();
+});
+handyBereit=true;
+handyBar();
+
+window.addEventListener('resize',()=>{applyView();positionFrmBar();handyBar();});
 </script>
