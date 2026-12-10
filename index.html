@@ -344,6 +344,7 @@ body:not(.ep) #palP>.dockhead>span:first-child{opacity:.75}
 #btnMode{min-width:126px}
 #btnTheme{min-width:94px}
 #btnLib{min-width:100px}
+@media (max-width:600px){#btnHome span{display:none}}
 #btnEP.picking{outline:2px solid #b45309;outline-offset:-1px}
 #btnWSD.picking{outline:2px solid #2f7a24;outline-offset:-1px}
 #btnGC.picking{outline:2px solid #6b21a8;outline-offset:-1px}
@@ -1662,6 +1663,7 @@ const KEY='pneumatik-editor-v1';
 /* Einheitliche Strich-Icons statt Emoji */
 const SVGI=p=>`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${p}</svg>`;
 const ICO={
+  home:SVGI('<path d="M2.5 7.5 8 3l5.5 4.5"/><path d="M4 6.5V13h3V9.5h2V13h3V6.5"/>'),
   notiz:SVGI('<path d="M3.4 2.2h6.4l2.8 2.8v8.8H3.4z"/><path d="M9.6 2.4v3h3"/>'+
     '<path d="M5.6 8h5M5.6 10.6h3.4"/>'),
   book:SVGI('<path d="M2 3h3.6a2 2 0 0 1 2 2v8.2a2 2 0 0 0-2-1.6H2z"/><path d="M14 3h-3.6a2 2 0 0 0-2 2v8.2a2 2 0 0 1 2-1.6H14z"/>'),
@@ -12598,7 +12600,8 @@ function renderTabs(){
     :`<button id="btnMode" class="${simpleMode?'':'an'}" title="${simpleMode?'Einfacher Modus: nur Grundbauteile, keine Detaileinstellungen — klicken für den vollständigen Modus':'Vollständiger Modus: alle Bauteile und Detaileinstellungen — klicken für den einfachen Modus'}">${simpleMode?ICO.modeS+'<span>Einfach</span>':ICO.modeF+'<span>Vollständig</span>'}</button>`)+
   `<button id="btnTheme" title="Design: ${themePref==='auto'?'automatisch':themePref==='dark'?'dunkel':'hell'} (klicken zum Wechseln)">${themePref==='auto'?ICO.auto+'<span>Auto</span>':themePref==='dark'?ICO.moon+'<span>Dunkel</span>':ICO.sun+'<span>Hell</span>'}</button>`+
   (tutOn?`<button id="btnLib" disabled title="Im Tutorial gesperrt — die Schaltungen sollen selbst entstehen">${ICO.book}<span>Bibliothek</span></button>`
-    :`<button id="btnLib" class="${dockAuf.lib?'an':''}">${ICO.book}<span>Bibliothek</span></button>`);
+    :`<button id="btnLib" class="${dockAuf.lib?'an':''}">${ICO.book}<span>Bibliothek</span></button>`)+
+  `<button id="btnHome" title="Alle Werkzeuge (neuer Tab)">${ICO.home}<span>Werkzeuge</span></button>`;
 }
 function applyMode(){
   /* Im Tutorial zeigt die Palette nur, was schon freigeschaltet ist */
@@ -12703,6 +12706,7 @@ el('tabbar').addEventListener('click',e=>{
        muss dafür nicht mehr weichen. */
     rShow('aufg');aufgRender(true);return;
   }
+  if(e.target.closest('#btnHome')){window.open('https://svenniew.github.io/','_blank','noopener');return;}
   if(e.target.closest('#btnLib')){
     if(tutOn)return;
     aufgClose();
