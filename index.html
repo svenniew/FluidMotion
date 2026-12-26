@@ -1152,7 +1152,7 @@ g.comp{cursor:move}
   #palParts,#rbody{padding-top:14px}
   #hschirm{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.38);
     opacity:0;pointer-events:none;transition:opacity .22s ease}
-  body.palauf #hschirm,body.rbaroffen #hschirm{opacity:1;pointer-events:auto}
+  body.palauf #hschirm,body.rbarauf #hschirm{opacity:1;pointer-events:auto}
   /* Untere Leiste: Baukasten, Planwechsel, Aufgaben */
   #handybar{display:flex;grid-column:1;grid-row:3;z-index:50;align-items:stretch;gap:2px;
     background:var(--panel);border-top:1px solid var(--border);padding:4px 4px;
@@ -2402,6 +2402,11 @@ function renderRBar(){
   document.documentElement.style.setProperty('--rbarraum',
     (auf?Math.round(el('rbar').getBoundingClientRect().width):0)+'px');
   document.body.classList.toggle('rbaroffen',auf);
+  /* Handy: ohne Inhalt in der Leiste darf auch die Schublade nicht offen bleiben */
+  if(!auf&&document.body.classList.contains('rbarauf')){
+    document.body.classList.remove('rbarauf');
+    if(handyBereit)handyBar();
+  }
   dockPlatz();
   dockKopfSymbole();
   palLinksSetz();
@@ -15399,7 +15404,7 @@ function rbarSchub(auf){
   document.body.classList.toggle('rbarauf',auf);
   if(auf){
     document.body.classList.remove('palauf');
-    if(!el('rbar').classList.contains('open'))rShow('aufg');
+    if(!el('rbar').classList.contains('open')){rShow('aufg');aufgRender(true);}
   }
   handyBar();
 }
@@ -15460,6 +15465,8 @@ matchMedia('(max-width:860px)').addEventListener('change',()=>{
 });
 handyBereit=true;
 handyBar();
+/* Erster Besuch am Handy: die Begruessung steckt in der Schublade, also zeigen */
+if(aufgFirst&&handyAn())rbarSchub(true);
 
 window.addEventListener('resize',()=>{applyView();positionFrmBar();handyBar();});
 </script>
