@@ -1186,9 +1186,19 @@ g.comp{cursor:move}
   .port.phit{r:12}
   .wirehit{stroke-width:22}
 }
+/* @@std:handy v1 */
+@media (max-width:480px){
+  .std-spalte{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+  .std-leiste{flex-wrap:wrap;min-width:0}
+  .std-leiste>*{min-width:0}
+  .std-scroll{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;min-width:0}
+  .std-scroll>*{flex:none}
+  .std-scroll>*:focus-visible{outline-offset:-2px}   /* Fokusrahmen am Rand nicht abschneiden */
+}
+/* @@ende:handy */
 </style>
 
-<div id="tabbar"></div>
+<div id="tabbar" class="std-scroll"></div>
 <div id="hschirm"></div>
 <div id="palette">
   <div id="palParts">
